@@ -1,0 +1,16 @@
+challenge_name: sanity_Read the rules!
+category: misc
+tags:
+- sanity
+summary: Challenge writeup for sanity_Read the rules!
+solution_steps:
+- 'Challenge prompt: "Have you read the rules? Join our Discord server if you haven''t
+  done so already!"'
+- Inspected Discord server `1310330503496466442` channels via Discord API with existing
+  session.
+- "Channel `1310330868996243577` (`\U0001F4D6\u30FBrules`) had topic:"
+- '`Make sure to read the rules! It is very important. Very very important. ||FLAG{...}||`.'
+- "Status**: Solved & Submitted \u2714"
+signals:
+- Artifact category match for misc
+source_hash: 08ff0792efddf044

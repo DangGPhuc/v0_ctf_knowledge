@@ -1,0 +1,10 @@
+challenge_name: crypto_Crypto Party 2
+category: crypto
+tags:
+- cryptography
+summary: Challenge writeup for crypto_Crypto Party 2
+solution_steps:
+- Reverse engineering / static triage
+signals:
+- Artifact category match for crypto
+source_hash: ebe58caa4afd7e2f

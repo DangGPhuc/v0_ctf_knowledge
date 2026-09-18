@@ -1,0 +1,10 @@
+challenge_name: misc_Dot matrix
+category: misc
+tags:
+- misc
+summary: Challenge writeup for misc_Dot matrix
+solution_steps:
+- Reverse engineering / static triage
+signals:
+- Artifact category match for misc
+source_hash: 12da834fbe70d9ba

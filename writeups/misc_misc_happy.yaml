@@ -1,0 +1,10 @@
+challenge_name: misc_happy
+category: misc
+tags:
+- misc
+summary: Challenge writeup for misc_happy
+solution_steps:
+- Reverse engineering / static triage
+signals:
+- Artifact category match for misc
+source_hash: 271c736e0ab36757

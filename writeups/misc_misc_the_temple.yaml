@@ -1,0 +1,10 @@
+challenge_name: misc_The Temple
+category: misc
+tags:
+- misc
+summary: Challenge writeup for misc_The Temple
+solution_steps:
+- Reverse engineering / static triage
+signals:
+- Artifact category match for misc
+source_hash: bf2ad7f5241944bf

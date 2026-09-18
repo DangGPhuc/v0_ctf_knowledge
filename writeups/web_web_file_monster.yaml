@@ -1,0 +1,10 @@
+challenge_name: web_File Monster
+category: web
+tags:
+- web
+summary: Challenge writeup for web_File Monster
+solution_steps:
+- Reverse engineering / static triage
+signals:
+- Artifact category match for web
+source_hash: 1f4d7fcff87a28de
