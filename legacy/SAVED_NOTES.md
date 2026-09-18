@@ -3,7 +3,7 @@
 ## Solved Challenge: `rev_Patch Tuesday`
 - **Category**: Reverse Engineering
 - **Target File**: `free-flag.exe` (PE64)
-- **Flag**: `NNS{1_h0p3_y0u_p47ch3d_7h3_0pc0d3_dur1ng_run71m3_jnz_15_much_b3773r_7h4n_jz}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Encrypted buffer at `.data:0x140003000` (length 0x4c).
   - Key: `0x5A`.
@@ -19,7 +19,7 @@
 ## Solved Challenge: `forensics_Min beste venn`
 - **Category**: Forensics
 - **Target File**: `capture.pcap`
-- **Flag**: `NNS{1_l0v3_ch4tt1ng_w1th_m1n_b3st3_v3nn_1n_th3_cl0ud5}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Description mentioned `chatflare`. Found GitHub repo `beescuit/chatflare` which uses Cloudflare cache hits as a covert channel.
   - Senders warm cache for bits that are `1`. Receivers probe bits 0-7; `cf-cache-status: HIT` indicates bit `1`, `MISS` indicates `0`.
@@ -31,7 +31,7 @@
 ## Solved Challenge: `crypto_EC PZ`
 - **Category**: Cryptography
 - **Target File**: `chall.sage`, `output.txt`
-- **Flag**: `NNS{2_EC_f0r_u_1_gu355}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Given $P = (x_1, y_1)$, $Q = 2P = (x_2, y_2)$, $R = 2Q = (x_3, y_3)$ over $E(\mathbb{F}_p): y^2 = x^3 + ax + b$.
   - Doubling tangent relations yield linear equations in $a \pmod p$:
@@ -47,7 +47,7 @@
 ## Solved Challenge: `misc_Hardware accelerated flag checker 1`
 - **Category**: Misc / Hardware
 - **Target File**: `netlist.v`
-- **Flag**: `NNS{qu1ck_and_3ff1ci3n7_check5}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Netlist defines a 5-bit state register `s` and 7-bit ASCII input `character`.
   - Target condition `found_flag = ~_228_` triggers when $s = 31$ (`5'b11111`).
@@ -60,7 +60,7 @@
 ## Solved Challenge: `misc_Sleepy CPU`
 - **Category**: Misc / Hardware Power Analysis
 - **Target File**: `sleepy_cpu.jls`, `zephyrapp/src/main.c`
-- **Flag**: `NNS{pow3r_4n4lys15_c4n_rev3al_what_th3_cpu_i5_w0rk1ng_on}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Firmware executes a loop over each character of `flag`: runs 100,000 NOPs (active power ~5-7 mA) then calls `k_sleep(K_MSEC(*c))` (low power ~0.9 mA).
   - Loaded `sleepy_cpu.jls` current channel with `pyjls`.
@@ -72,65 +72,65 @@
 ---
 
 ## Solved Challenges Summary (51 Solved)
-1. `blockchain_eu261` (79 pts) -> `NNS{eu261_Pays_oU7_onc3_Un13ss_yoU_a5k_7wic3}`
-2. `blockchain_Glomma River Trading` (90 pts) -> `NNS{4_tH0U54ND_d01l4R5_0F_spot_liquiD17Y_5H0u1d_PR0b4BlY_Not_b3_a1l0Wed_t0_pr1Ce_4_7w0_HUNDr3d_7hou5aNd_do1laR_peRp}`
+1. `blockchain_eu261` (79 pts) -> `NNS{<REDACTED>}`
+2. `blockchain_Glomma River Trading` (90 pts) -> `NNS{<REDACTED>}`
 3. `crypto_BeginneRSA` (58 pts) -> `NSS{n3v3r_3v3r_r3u53_4_pr1m3!}`
-4. `crypto_EC PZ` (67 pts) -> `NNS{2_EC_f0r_u_1_gu355}`
-5. `crypto_From Nothing` (90 pts) -> `NNS{4nd_th3_g1ft3d_c4n_m4k3_s0m3th1ng_fr0m_n0th1ng}`
-6. `crypto_Light-Weight Encryption` (86 pts) -> `NNS{lwe,compact,broken:https://eprint.iacr.org/2017/742.pdf}`
-7. `crypto_NRT` (63 pts) -> `NNS{n0_n33d_f0r_4ll_pr1m35}`
-8. `crypto_Nostalgia` (62 pts) -> `NNS{th3_b3st_t1m3_t0_m4k3_m3m0r13s_15_n0w}`
-9. `crypto_impossible` (96 pts) -> `NNS{1mP0ss1bl3_Pr00Fs_fr0M_C3R3m0ny_4sH35}`
-10. `devsecoops_Hiding in your WiFi` (71 pts) -> `NNS{sw1tcH3d_n3tWoRks_st11l_trus7_4RP_s0_Keep_Your_deVices_5ep4Rate}`
-11. `forensics_Min beste venn` (65 pts) -> `NNS{1_l0v3_ch4tt1ng_w1th_m1n_b3st3_v3nn_1n_th3_cl0ud5}`
-12. `misc_Chiral` (79 pts) -> `NNS{ch1r4l1ty_fl1ps_th3_b1ts}`
-13. `misc_Embedded encryptor` (113 pts) -> `NNS{1e4k_by_pwr}`
-14. `misc_Hardware accelerated flag checker 1` (74 pts) -> `NNS{qu1ck_and_3ff1ci3n7_check5}`
-15. `misc_NNS International Lounge` (89 pts) -> `NNS{welcome_to_the_lounge}`
-16. `misc_Sleepy CPU` (71 pts) -> `NNS{pow3r_4n4lys15_c4n_rev3al_what_th3_cpu_i5_w0rk1ng_on}`
-17. `misc_littlefs` (96 pts) -> `NNS{l0g1c_an4ly53rs_c4n_pr0vid3_ins1ght_int0_th3_w0rk1ng5_0f_4n_3mb3dded_sy5t3m}`
-18. `pwn_BYOC` (61 pts) -> `NNS{BRougHt_YoUr_0wn_C0D3_anD_7h3_K3rN3l_r4N_it}`
-19. `pwn_Echo chamber` (64 pts) -> `NNS{i_lov3_H0W_PriN7F_t4kes_th3_57aCK_45_argUMents}`
-20. `pwn_File parser` (85 pts) -> `NNS{d1d_y0u_f1nd_7h3_g4dg375_b157d2cd46}`
-21. `pwn_No win` (71 pts) -> `NNS{No_Win_funC7i0N_50_Y0U_BU1lt_y0uR_owN_5ysc4ll}`
-22. `pwn_Parcel delivery` (92 pts) -> `NNS{p4rc3l_5ucc355fully_d3l1v3r3d_15cb13f286}`
-23. `pwn_coins` (84 pts) -> `NNS{WH0_c01Ned_7He_t3rm_NuM15m4tic5?}`
-24. `pwn_pset1` (67 pts) -> `NNS{bUFFer_4nD_Memory_1s_Hard_Wh3N_oVeRfloWs_3Xist}`
-25. `rev_Flag Pointer Register` (63 pts) -> `NNS{r4x_h4d_7h3_fl4g_bu7_rdx_p01n73d_70_7h3_wr0ng_buff3r}`
-26. `rev_Harald Blåtann` (91 pts) -> `NNS{w1r3lessly_s3nt_4nd_ch3ck3d_by_th3_p0w3r_0f_k1ng_bl4t4nn}`
-27. `rev_No Strings Attached` (59 pts) -> `NNS{n0_str1ngs_1n_7h3_b1n4ry_bu7_ltr4c3_s4w_7h3_c0mp4r3}`
-28. `rev_Open Secret` (61 pts) -> `NNS{7h3_p47h_w4s_h1dd3n_bu7_s7r4c3_s4w_7h3_0p3n}`
-29. `rev_Patch Tuesday` (65 pts) -> `NNS{1_h0p3_y0u_p47ch3d_7h3_0pc0d3_dur1ng_run71m3_jnz_15_much_b3773r_7h4n_jz}`
-30. `rev_Scratch Space` (64 pts) -> `NNS{s34rch3d_7h3_mm4p_b3f0r3_17_w4s_w1p3d}`
-31. `rev_Time Lock` (65 pts) -> `NNS{y0u_c4n_l13_70_4_pr0gr4m_w17h_ld_pr3l04d}`
-32. `rev_purgatory` (85 pts) -> `NNS{0ld_c0d3_w1n5_1n_th3_3nd!}`
-33. `rev_small guy` (81 pts) -> `NNS{unw1nd_m3_1f_y0u_c4n_sm4ll_guy!!}`
-34. `sanity_Read the rules!` (55 pts) -> `NNS{W3_4re_s0_b4ck!_N0w,y0u_sh0uld_l3av3_y0ur_cl4nk3r5_4t_h0m3!}`
-35. `web_Web Hacker 2` (57 pts) -> `NNS{y0U_are_noW_1337_H4CKer_1nDe3d}`
-36. `web_Simon` (58 pts) -> `NNS{w3_w1sh_y0U_a_p1e454Nt_F11gh7_Wi7h_nN5_4ir}`
-37. `web_NNS Travel` (58 pts) -> `NNS{WH00p5_yoU_f0unD_4_p4th_tRav3Rsal_iN_MY_c0d3}`
-38. `web_PHP is my passion` (64 pts) -> `NNS{PHP_1s_mY_p455ioN_4nD_50_aRe_4PacH3_4uth_pR0Vid3rs}`
-39. `web_ASS` (70 pts) -> `NNS{rfC_3454_fRoZe_7He_tabl3_bUt_7he_UNiCoD3_kept_wa1King_craZy_r16H7}`
-40. `misc_Cheese` (195 pts) -> `NNS{5ay_cH335e_4Nd_sm113_foR_7h3_1ockD0wn_BRoW5eR_and_HoPe_that_You_get_the_Corr3ct_answ3r_s0M3H0w}`
-41. `misc_HolyC` (150 pts) -> `NNS{a_60D1y_Ho1Y_50metH1ng_s0M3tHin6_oPeRa7iN6_5ys73m_tH4t_ruN5_1N_Ring_0_1s_sUch_a_BeautY}`
-42. `misc_Dot matrix` (158 pts) -> `NNS{FL4G-SCR0LL1NG-PA5T-0N-TH3-DOT-MATR1X}`
-43. `crypto_Crypto Party 2` (106 pts) -> `NNS{bu7_uu1ds_4r3_r4nd0m!!_9ee8b4fc9e}`
-44. `web_File Monster` (124 pts) -> `NNS{g0oD_j0B_6et7iN6_this_745tY_f146_Fr0M_th3_Fl46_mon5ter}`
-45. `misc_Hardware accelerated flag checker 2` (78 pts) -> `NNS{fl4g_ver1f1ed_1n_SKY130_IC}`
-46. `devsecoops_Self-service` (77 pts) -> `NNS{4_j0b_t17l3_i5_no7_4n_4cCess_C0n7r01_b0undaRY_4nD_apPar3nt1y_th3r3_aR3_4Ctu41_oR6s_tHat_do_57UP1d_5h1t_11K3_7His}`
-47. `web_perchance` (102 pts) -> `NNS{PerHap5_YoU_migh7_po551b1y_3nJoY_c7f5_PeRcHanCe}`
-48. `misc_Silent` (121 pts) -> `NNS{y0Ur_1ouDn35s_i5_de4FeNin6}`
-49. `misc_happy` (131 pts) -> `NNS{7Fw_Y0u_c0N5ole._57Dout_F0R_11Ke_tHe_bi1lionth_tiMe}`
-50. `misc_dyslexic` (90 pts) -> `NNS{Vbox5f_n07_ChecKiN6_537a7tR_1s_w31rd_4fteR_4l1_7hes3_Y34Rs}`
-51. `boot2root_Clean Sweep` (89 pts) -> `NNS{7h1s_15_o1d_Firmw4re_5o_oFc_tHis_is_easy_for_y0u}`
-52. `devsecoops_The Builder` (110 pts) -> `NNS{wH0_7h0ugHt_tHa7_thi5_7r1gg3r_w45_4_6o0D_1d3a??_W31l_aNyW4y5_you_did_it}`
+4. `crypto_EC PZ` (67 pts) -> `NNS{<REDACTED>}`
+5. `crypto_From Nothing` (90 pts) -> `NNS{<REDACTED>}`
+6. `crypto_Light-Weight Encryption` (86 pts) -> `NNS{<REDACTED>}`
+7. `crypto_NRT` (63 pts) -> `NNS{<REDACTED>}`
+8. `crypto_Nostalgia` (62 pts) -> `NNS{<REDACTED>}`
+9. `crypto_impossible` (96 pts) -> `NNS{<REDACTED>}`
+10. `devsecoops_Hiding in your WiFi` (71 pts) -> `NNS{<REDACTED>}`
+11. `forensics_Min beste venn` (65 pts) -> `NNS{<REDACTED>}`
+12. `misc_Chiral` (79 pts) -> `NNS{<REDACTED>}`
+13. `misc_Embedded encryptor` (113 pts) -> `NNS{<REDACTED>}`
+14. `misc_Hardware accelerated flag checker 1` (74 pts) -> `NNS{<REDACTED>}`
+15. `misc_NNS International Lounge` (89 pts) -> `NNS{<REDACTED>}`
+16. `misc_Sleepy CPU` (71 pts) -> `NNS{<REDACTED>}`
+17. `misc_littlefs` (96 pts) -> `NNS{<REDACTED>}`
+18. `pwn_BYOC` (61 pts) -> `NNS{<REDACTED>}`
+19. `pwn_Echo chamber` (64 pts) -> `NNS{<REDACTED>}`
+20. `pwn_File parser` (85 pts) -> `NNS{<REDACTED>}`
+21. `pwn_No win` (71 pts) -> `NNS{<REDACTED>}`
+22. `pwn_Parcel delivery` (92 pts) -> `NNS{<REDACTED>}`
+23. `pwn_coins` (84 pts) -> `NNS{<REDACTED>}`
+24. `pwn_pset1` (67 pts) -> `NNS{<REDACTED>}`
+25. `rev_Flag Pointer Register` (63 pts) -> `NNS{<REDACTED>}`
+26. `rev_Harald Blåtann` (91 pts) -> `NNS{<REDACTED>}`
+27. `rev_No Strings Attached` (59 pts) -> `NNS{<REDACTED>}`
+28. `rev_Open Secret` (61 pts) -> `NNS{<REDACTED>}`
+29. `rev_Patch Tuesday` (65 pts) -> `NNS{<REDACTED>}`
+30. `rev_Scratch Space` (64 pts) -> `NNS{<REDACTED>}`
+31. `rev_Time Lock` (65 pts) -> `NNS{<REDACTED>}`
+32. `rev_purgatory` (85 pts) -> `NNS{<REDACTED>}`
+33. `rev_small guy` (81 pts) -> `NNS{<REDACTED>}`
+34. `sanity_Read the rules!` (55 pts) -> `NNS{<REDACTED>}`
+35. `web_Web Hacker 2` (57 pts) -> `NNS{<REDACTED>}`
+36. `web_Simon` (58 pts) -> `NNS{<REDACTED>}`
+37. `web_NNS Travel` (58 pts) -> `NNS{<REDACTED>}`
+38. `web_PHP is my passion` (64 pts) -> `NNS{<REDACTED>}`
+39. `web_ASS` (70 pts) -> `NNS{<REDACTED>}`
+40. `misc_Cheese` (195 pts) -> `NNS{<REDACTED>}`
+41. `misc_HolyC` (150 pts) -> `NNS{<REDACTED>}`
+42. `misc_Dot matrix` (158 pts) -> `NNS{<REDACTED>}`
+43. `crypto_Crypto Party 2` (106 pts) -> `NNS{<REDACTED>}`
+44. `web_File Monster` (124 pts) -> `NNS{<REDACTED>}`
+45. `misc_Hardware accelerated flag checker 2` (78 pts) -> `NNS{<REDACTED>}`
+46. `devsecoops_Self-service` (77 pts) -> `NNS{<REDACTED>}`
+47. `web_perchance` (102 pts) -> `NNS{<REDACTED>}`
+48. `misc_Silent` (121 pts) -> `NNS{<REDACTED>}`
+49. `misc_happy` (131 pts) -> `NNS{<REDACTED>}`
+50. `misc_dyslexic` (90 pts) -> `NNS{<REDACTED>}`
+51. `boot2root_Clean Sweep` (89 pts) -> `NNS{<REDACTED>}`
+52. `devsecoops_The Builder` (110 pts) -> `NNS{<REDACTED>}`
 
 
 ---
 
 ## Solved Challenge: `devsecoops_The Builder`
 - **Category**: DevSecOps / Docker / BuildKit
-- **Flag**: `NNS{wH0_7h0ugHt_tHa7_thi5_7r1gg3r_w45_4_6o0D_1d3a??_W31l_aNyW4y5_you_did_it}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - The Builder is a SaaS building containerized static websites.
   - The build Dockerfile uses multi-stage builds:
@@ -151,7 +151,7 @@
 ## Solved Challenge: `boot2root_Clean Sweep`
 - **Category**: Boot2Root / IoT / Firmware Reverse Engineering
 - **Target**: Ecovacs DEEBOT T9 AIVI (firmware 1.4.9) web CGI server
-- **Flag**: `NNS{7h1s_15_o1d_Firmw4re_5o_oFc_tHis_is_easy_for_y0u}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Queried Ecovacs OTA API (`portal-ww.ecouser.net`) for model `659yh8` (T9 AIVI) firmware 1.4.9 (`px30-zj2011_fw-1.4.9.bin`).
   - Decrypted the firmware image using AES-CBC with derived keys and unpacked `normal_fs.img` (SquashFS).
@@ -166,7 +166,7 @@
 ## Solved Challenge: `misc_dyslexic`
 - **Category**: Misc / Kernel / VirtualBox Shared Folders (0-day)
 - **Target**: Dynamic QEMU/VM with `vboxsf` shared folder mount at `/challenge`
-- **Flag**: `NNS{Vbox5f_n07_ChecKiN6_537a7tR_1s_w31rd_4fteR_4l1_7hes3_Y34Rs}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Unprivileged user `ctf` has a bash shell on serial port `/dev/ttyS0`.
   - `/challenge/flag.txt` was owned by `root:root` with mode `0600` (`-rw-------`).
@@ -180,7 +180,7 @@
 ## Solved Challenge: `crypto_Light-Weight Encryption`
 - **Category**: Cryptography (LWE / Compact LWE)
 - **Target File**: `chall.sage`, `output.py`
-- **Flag**: `NNS{lwe,compact,broken:https://eprint.iacr.org/2017/742.pdf}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Keygen produces $B = A s + k e \pmod q$ where $q = 2^{768}$, $A \in [0, 16)^{112 \times 16}$, $e \in [0, r)^{112}$ ($r < 2^{32}$), $k = p / sk \pmod q$ with 520-bit prime $p$ and 128-bit prime $sk$.
   - Left nullspace of $A$ has dimension 96. For any $u$ in nullspace, $u \cdot B \equiv k (u \cdot e) \pmod q$.
@@ -197,7 +197,7 @@
 ## Solved Challenge: `crypto_From Nothing`
 - **Category**: Cryptography (Hyperelliptic Curve Jacobian / Jacobi Sums)
 - **Target File**: `chall.sage`, `output.txt`
-- **Flag**: `NNS{4nd_th3_g1ft3d_c4n_m4k3_s0m3th1ng_fr0m_n0th1ng}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Hyperelliptic curve $H: y^2 + y = x^{11}$ over $\mathbb{F}_p$ ($p \equiv 1 \pmod{11}$).
   - Genus $g = 5$. Jacobian elements represented in Mumford form $(u(x), v(x))$ with $u \mid (v^2 + v - x^{11})$.
@@ -213,13 +213,13 @@
 ## Solved Challenge: `misc_Embedded encryptor`
 - **Category**: Hardware / Side-Channel Analysis (CPA on AES)
 - **Target File**: `embedded_encryptor.jls`, `main.c`, `output.txt`
-- **Flag**: `NNS{1e4k_by_pwr}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - STM32 firmware runs AES-128-CBC encryption on the plaintext `havamal` with key `flag` and known IV.
   - Between each of the 652 blocks, a 10 ms delay (`k_sleep(K_MSEC(10))`) clearly separates the block encryptions.
   - Extracted 652 block current traces from `embedded_encryptor.jls` using `pyjls` (1500 samples per block).
   - Built Hamming weight power model on S-box outputs: $HW(\text{Sbox}(X_i[b] \oplus k))$.
-  - Correlation Power Analysis (CPA) across all 652 traces revealed the key bytes, finalized by testing against the known ciphertext of block 0: `NNS{1e4k_by_pwr}`.
+  - Correlation Power Analysis (CPA) across all 652 traces revealed the key bytes, finalized by testing against the known ciphertext of block 0: `NNS{<REDACTED>}`.
   - **Status**: Solved & Submitted ✔
 
 ---
@@ -241,7 +241,7 @@
 ## Solved Challenge: `misc_Chiral`
 - **Category**: Misc / Cheminformatics (RDKit / CIP Stereochemistry)
 - **Target File**: `chiral.mol`
-- **Flag**: `NNS{ch1r4l1ty_fl1ps_th3_b1ts}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - The molecule consists of 371 atoms and 370 bonds, forming an acyclic tree structure.
   - Tracing the simple path from Fluorine (atom 1) to Bromine (atom 371) gives a 60-atom backbone consisting of F, 58 Carbon atoms, and Br.
@@ -250,7 +250,7 @@
   - The 4-bit nibble encoded by each carbon is given by:
     $$\text{nibble} = (L - 1) + (8 \text{ if } S \text{ else } 0)$$
   - Combining consecutive pairs of nibbles into bytes $(\text{nibble}_1 \ll 4) \mid \text{nibble}_2$ decodes the 29-byte ASCII flag:
-    `NNS{ch1r4l1ty_fl1ps_th3_b1ts}`.
+    `NNS{<REDACTED>}`.
   - **Status**: Solved & Submitted ✔
 
 ---
@@ -258,7 +258,7 @@
 ## Solved Challenge: `crypto_impossible`
 - **Category**: Cryptography (Groth16 zk-SNARK Trusted Setup / Toxic Waste Forgery)
 - **Target File**: `vk.bin`, `secret`, `src/lib.rs`
-- **Flag**: `NNS{1mP0ss1bl3_Pr00Fs_fr0M_C3R3m0ny_4sH35}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - In `secret`, ROT13 decoding revealed the trusted setup ceremony ID and toxic waste $\tau$:
     - `CEREMONY_ID = "3c311d9dfb7735e42643f394dc2c10af"`
@@ -308,7 +308,7 @@
 ## Solved Challenge: `pwn_BYOC`
 - **Category**: Pwn (Shellcoding / Direct Execution)
 - **Points**: 65 | **Solves**: 200+
-- **Flag**: `NNS{BRougHt_YoUr_0wn_C0D3_anD_7h3_K3rN3l_r4N_it}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Binary creates an anonymous RWX memory mapping of 200 bytes using `mmap`, reads up to 200 bytes from stdin, and jumps directly to it as a function pointer: `((void (*)(void))code)();`.
   - No seccomp or sandboxing enabled.
@@ -322,7 +322,7 @@
 ## Solved Challenge: `pwn_No win`
 - **Category**: Pwn (ROP / Statically Linked Linux ELF x86-64)
 - **Points**: 83 | **Solves**: 100+
-- **Flag**: `NNS{No_Win_funC7i0N_50_Y0U_BU1lt_y0uR_owN_5ysc4ll}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Binary `no-win` is statically linked x86-64 ELF with partial RELRO, no canary in `main`, and no PIE.
   - `main()` reads 512 bytes into a 64-byte stack buffer (`buf` at `rbp - 0x40`).
@@ -344,7 +344,7 @@
 ## Solved Challenge: `devsecoops_Hiding in your WiFi`
 - **Category**: DevSecOops / Network (ARP Spoofing / Man-in-the-Middle)
 - **Points**: 86 | **Solves**: 91+
-- **Flag**: `NNS{sw1tcH3d_n3tWoRks_st11l_trus7_4RP_s0_Keep_Your_deVices_5ep4Rate}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Remote service provides an interactive TLS bash shell as user `player` on `10.10.10.66`.
   - Network contains a web server at `10.10.10.10` and a client at `10.10.10.20` periodically requesting `/flag.txt`.
@@ -361,12 +361,12 @@
 ## Solved Challenge: `sanity_Read the rules!`
 - **Category**: Sanity
 - **Points**: 55 | **Solves**: 392+
-- **Flag**: `NNS{W3_4re_s0_b4ck!_N0w,y0u_sh0uld_l3av3_y0ur_cl4nk3r5_4t_h0m3!}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Challenge prompt: "Have you read the rules? Join our Discord server if you haven't done so already!"
   - Inspected Discord server `1310330503496466442` channels via Discord API with existing session.
   - Channel `1310330868996243577` (`📖・rules`) had topic:
-    `Make sure to read the rules! It is very important. Very very important. ||NNS{W3_4re_s0_b4ck!_N0w,y0u_sh0uld_l3av3_y0ur_cl4nk3r5_4t_h0m3!}||`.
+    `Make sure to read the rules! It is very important. Very very important. ||NNS{<REDACTED>}||`.
 - **Status**: Solved & Submitted ✔
 
 ---
@@ -374,7 +374,7 @@
 ## Solved Challenge: `rev_small guy`
 - **Category**: Reverse Engineering
 - **Points**: 81 | **Solves**: 104+
-- **Flag**: `NNS{unw1nd_m3_1f_y0u_c4n_sm4ll_guy!!}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Binary sets up 32-byte input at `0x4d0000` and `w0 = *(uint16_t*)flag` at `0x4d0020`, then calls recursive function `0x400618` up to depth 256.
   - At each recursion level $i \in [0, 255]$:
@@ -386,7 +386,7 @@
   - At the catch block in `main`, `[rbx, r12, r13, r14]` are saved and compared against target `[0x1bc6f31c128e799d, 0x91434b88502f7096, 0xb66209ec964bce23, 0xb4e75307d14b54f3]`.
   - Each of the 32 operations is an exact bijection over $\mathbb{Z}/2^{64}\mathbb{Z}$ (modular inverse for multiplications and LCG iterations, subtraction for additions, inverse rotations for XORs).
   - By brute forcing all $2^{16} = 65,536$ candidates for $w_0$ and inverting the 256 operations backwards from the target, $w_0 = 28277$ (`0x6e75` = `"un"`) uniquely produced printable ASCII:
-    `NNS{unw1nd_m3_1f_y0u_c4n_sm4ll_guy!!}`.
+    `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔
 
 ---
@@ -394,7 +394,7 @@
 ## Solved Challenge: `pwn_coins`
 - **Category**: Pwn (Custom Assembly VM / ROP / Denomination Decomposition)
 - **Points**: 84 | **Solves**: 99+
-- **Flag**: `NNS{WH0_c01Ned_7He_t3rm_NuM15m4tic5?}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Handcrafted static-PIE binary without libc.
   - Allocates RWX page at `base + 0x4000` with `mmap`, places `win` shellcode (`open("/flag", O_RDONLY)` and `sendfile` to stdout) at random offset `win_addr = base + 0x4000 + r12` ($0 \le r12 \le 0xfffd8$), and makes it RX via `mprotect`.
@@ -417,7 +417,7 @@
 ## Solved Challenge: `rev_purgatory`
 - **Category**: Rev (Erlang Hot Code Reloading / BEAM Bytecode)
 - **Points**: 84 | **Solves**: 97+
-- **Flag**: `NNS{s0F7_PUrge_W0u1d_HaV3_r3al1y_saved_you_7h3Re}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Challenge distributed as Docker environment running Erlang 28 (`erlang:28-alpine`) with `purgatory_runner.erl` and two BEAM releases: `releases/old.beam` and `releases/new.beam`.
   - The runner sequence:
@@ -433,7 +433,7 @@
     - `second_half/2` in `new.beam` processes the remaining 12 bytes using the passed `MaskFun` from `old.beam`. Solving the 12 affine modular equations combined with the old mask yields: `_1n_th3_3nd!`.
     - (The author intentionally planted troll strings: disassembling only `new.beam` yields `cl4ud3_ch34t5_a1_sl0p_l0l`, and disassembling only `old.beam` yields `0ld_c0d3_w1n5_c0d3x_ch34t`).
     - Concatenating the correct execution path gives the 25-byte passphrase: `0ld_c0d3_w1n5_1n_th3_3nd!` ("old code wins in the end!").
-  - Spawned dynamic container instance, submitted the passphrase via TLS socket, retrieved `NNS{s0F7_PUrge_W0u1d_HaV3_r3al1y_saved_you_7h3Re}`, and submitted to rCTF platform.
+  - Spawned dynamic container instance, submitted the passphrase via TLS socket, retrieved `NNS{<REDACTED>}`, and submitted to rCTF platform.
 - **Status**: Solved & Submitted ✔
 
 ---
@@ -441,7 +441,7 @@
 ## Solved Challenge: `pwn_File parser`
 - **Category**: Pwn (Static x86-64 ELF / Header Validation / Buffer Overflow & ROP)
 - **Points**: 84 | **Solves**: 97+
-- **Flag**: `NNS{d1d_y0u_f1nd_7h3_g4dg375_b157d2cd46}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Binary `fileparser` is a statically linked 64-bit ELF without PIE (`0x400000`), without Stack Canary, Partial RELRO, and NX enabled.
   - `wrapper.py` receives a base64-encoded file, writes it to `/tmp/*.k`, and executes `./fileparser <path>`.
@@ -464,13 +464,13 @@
     - ROP writes `"/bin/sh\x00"` to writable `.bss` at `0x4b3b00`, clears `rdx` and `rsi`, sets `rdi = 0x4b3b00`, sets `rax = 59` (sys_execve), and invokes `syscall`.
     - Calculated valid 64-bit checksum for the 384-byte payload.
     - Launched remote dynamic container instance, transmitted the base64-encoded exploit, spawned interactive shell, and executed `cat /flag.txt; exit`.
-    - Captured flag: `NNS{d1d_y0u_f1nd_7h3_g4dg375_b157d2cd46}`.
+    - Captured flag: `NNS{<REDACTED>}`.
 ---
 
 ## Solved Challenge: `rev_Harald Blåtann`
 - **Category**: Reverse Engineering (ARM Cortex-M / Zephyr OS Bluetooth BLE / PSA Crypto AES-CBC)
 - **Points**: 90 | **Solves**: 84+
-- **Flag**: `NNS{w1r3lessly_s3nt_4nd_ch3ck3d_by_th3_p0w3r_0f_k1ng_bl4t4nn}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Challenge file `harald-blatann.hex` is an Intel HEX file containing ARM Cortex-M33 firmware running Zephyr OS v4.4.0 with Nordic nRF Connect SDK Bluetooth Low Energy (BLE) peripheral stack.
   - Converted Intel HEX to binary loaded at base address `0x01000000`.
@@ -488,7 +488,7 @@
       - First 16 bytes: IV (`43a70bc8e54e61cfff8d0a6d7d09fe20`).
       - Remaining 80 bytes: 5 blocks of AES-256-CBC ciphertext.
     - Decrypting with Python `Crypto.Cipher.AES` in CBC mode with the extracted key and IV immediately yielded:
-      `NNS{w1r3lessly_s3nt_4nd_ch3ck3d_by_th3_p0w3r_0f_k1ng_bl4t4nn}`.
+      `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔
 
 ---
@@ -496,7 +496,7 @@
 ## Solved Challenge: `misc_littlefs`
 - **Category**: Misc / Hardware / Embedded SPI Flash
 - **Points**: 96 | **Solves**: 74+
-- **Flag**: `NNS{l0g1c_an4ly53rs_c4n_pr0vid3_ins1ght_int0_th3_w0rk1ng5_0f_4n_3mb3dded_sy5t3m}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Challenge file provided `littlefs.logicdata` (Saleae Logic binary capture).
   - Target system: Zephyr OS embedded device mounting LittleFS on external SPI NOR flash and reading `/lfs1/flag.txt`.
@@ -512,7 +512,7 @@
       - Flag data read at address `0x00b000` and `0x00b040`:
         - Block 1 (TX 34): `NNS{l0g1c_an4ly53rs_c4n_pr0vid3_ins1ght_int0_th3_w0rk1ng5_0f_4n_`
         - Block 2 (TX 35): `3mb3dded_sy5t3m}`
-    - Assembled flag: `NNS{l0g1c_an4ly53rs_c4n_pr0vid3_ins1ght_int0_th3_w0rk1ng5_0f_4n_3mb3dded_sy5t3m}`.
+    - Assembled flag: `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔
 
 ---
@@ -520,7 +520,7 @@
 ## Solved Challenge: `pwn_Parcel delivery`
 - **Category**: Binary Exploitation / Heap (Glibc 2.39 Tcache Poisoning / Safe Linking / UAF)
 - **Points**: 92 | **Solves**: 80+
-- **Flag**: `NNS{p4rc3l_5ucc355fully_d3l1v3r3d_15cb13f286}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Target binary `parcel_delivery` (x86_64, No PIE, Partial RELRO, No Canary, NX).
   - Vulnerability:
@@ -544,7 +544,7 @@
     4. **Shell Dispatch**:
        - Called option 5 (`dispatch`), provided recipient `"sh"`.
        - Executed `delivery_hook("sh")` -> `system("sh")` -> popped shell!
-       - Sent `cat /flag.txt` -> recovered flag `NNS{p4rc3l_5ucc355fully_d3l1v3r3d_15cb13f286}`.
+       - Sent `cat /flag.txt` -> recovered flag `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔
 
 ---
@@ -552,13 +552,13 @@
 ## Solved Challenge: `web_Web Hacker 2`
 - **Category**: Web Exploitation (IDOR / Broken Object Level Authorization)
 - **Points**: 57 | **Solves**: 358+
-- **Flag**: `NNS{y0U_are_noW_1337_H4CKer_1nDe3d}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Intro page demonstrates basic URL parameter manipulation (`/intro?page=1` -> `/intro?page=2`).
   - Navigating to `/boarding-pass` displays flight boarding pass for default user `john`.
   - Client-side script fetches `/api/boarding-pass/` + `username`.
   - Changing request path to `/api/boarding-pass/admin` bypasses authorization checks (IDOR) and returns the admin boarding pass JSON.
-  - The destination field `toName` contains the flag: `NNS{y0U_are_noW_1337_H4CKer_1nDe3d}`.
+  - The destination field `toName` contains the flag: `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔
 
 ---
@@ -566,13 +566,13 @@
 ## Solved Challenge: `web_Simon`
 - **Category**: Web Exploitation (Client-side validation bypass / Parameter tampering)
 - **Points**: 58 | **Solves**: 299+
-- **Flag**: `NNS{w3_w1sh_y0U_a_p1e454Nt_F11gh7_Wi7h_nN5_4ir}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Web application displays an interactive aircraft seat selection map for NNS Air flight NNS4043.
   - Rows 1-4 are designated as "NNS Air Plus" premium seats with exclusive membership benefits (including the flag), but front-end JS disables the Save button when a premium seat is selected.
   - Sending a direct HTTP POST to `/save` with JSON payload `{"seat": "3B"}` and retaining session cookies bypasses the client-side restriction.
   - The server confirms the seat selection `{"ok": true, "seat": "3B", "flag": true}`.
-  - Reloading the home page with the session cookie renders the flag: `NNS{w3_w1sh_y0U_a_p1e454Nt_F11gh7_Wi7h_nN5_4ir}`.
+  - Reloading the home page with the session cookie renders the flag: `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔
 
 ---
@@ -580,13 +580,13 @@
 ## Solved Challenge: `web_NNS Travel`
 - **Category**: Web Exploitation (Path Traversal / Local File Inclusion in Bun)
 - **Points**: 58 | **Solves**: 246+
-- **Flag**: `NNS{WH00p5_yoU_f0unD_4_p4th_tRav3Rsal_iN_MY_c0d3}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Source code in `src/index.ts` implements a Bun HTTP server with route `/get-file`.
   - The endpoint retrieves `pnr` parameter directly from query string: `const ticket = url.searchParams.get('pnr');`.
   - It accesses file via `Bun.file('./tickets/' + ticket)` without validation or sanitization.
   - Sending a POST request to `/get-file?pnr=../../flag.txt` traverses from `/app/tickets` to `/flag.txt`.
-  - Response directly returns the contents of `/flag.txt`: `NNS{WH00p5_yoU_f0unD_4_p4th_tRav3Rsal_iN_MY_c0d3}`.
+  - Response directly returns the contents of `/flag.txt`: `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔
 
 ---
@@ -594,7 +594,7 @@
 ## Solved Challenge: `web_PHP is my passion`
 - **Category**: Web Exploitation (CVE-2026-48611 phpBB Authentication Bypass)
 - **Points**: 64 | **Solves**: 132+
-- **Flag**: `NNS{PHP_1s_mY_p455ioN_4nD_50_aRe_4PacH3_4uth_pR0Vid3rs}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Target environment runs phpBB 3.3.16 with SQLite3 backend.
   - Startup script `seed.php` stores the flag inside an unread Private Message sent to user ID 2 (`admin`).
@@ -602,7 +602,7 @@
   - When specifying `auth_provider=apache` along with HTTP `Authorization: Basic <base64("admin:password")>`, Apache/PHP populates `PHP_AUTH_USER` and `PHP_AUTH_PW`.
   - The `apache->login()` method only checks that `PHP_AUTH_USER === login_username` and that password is non-empty; it does not verify password validity against the database hash.
   - Sending POST to `/ucp.php?mode=login_link&auth_provider=apache&login_link_foo=bar` with form parameters `login=Login`, `login_username=admin`, `login_password=...` immediately authenticates as `admin` and issues a session cookie with `user_id = 2`.
-  - With the authenticated session cookie, accessing `/ucp.php?i=pm&mode=view&f=0&p=1` displays the admin's private message containing the flag: `NNS{PHP_1s_mY_p455ioN_4nD_50_aRe_4PacH3_4uth_pR0Vid3rs}`.
+  - With the authenticated session cookie, accessing `/ucp.php?i=pm&mode=view&f=0&p=1` displays the admin's private message containing the flag: `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔
 
 ---
@@ -610,7 +610,7 @@
 ## Solved Challenge: `web_ASS`
 - **Category**: Web Exploitation (RFC 5280 / RFC 4518 LDAP StringPrep Unicode Collision)
 - **Points**: 70 | **Solves**: 99+
-- **Flag**: `NNS{rfC_3454_fRoZe_7He_tabl3_bUt_7he_UNiCoD3_kept_wa1King_craZy_r16H7}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Application acts as an automated certificate authority (FastAPI + `asn1crypto` + `cryptography`).
   - Provisioning profile `ADMIN` issues a certificate but does not return the private key.
@@ -627,7 +627,7 @@
     2. Provision `CLIENT` certificate with name `ADMINẞ` (obtaining the private key).
     3. Fetch nonce from `/auth/nonce`, sign with the client private key, and POST to `/admin`.
     4. Server accepts `ca.subject(client_cert) == ca.subject(admin_cert)` and returns the flag:
-       `NNS{rfC_3454_fRoZe_7He_tabl3_bUt_7he_UNiCoD3_kept_wa1King_craZy_r16H7}`.
+       `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔
 
 
@@ -670,7 +670,7 @@
 ## Solved Challenge: `blockchain_Glomma River Trading`
 - **Category**: Blockchain (Solidity DeFi / Oracle Manipulation / Constant-Product AMM)
 - **Points**: 90 | **Solves**: 85+
-- **Flag**: `NNS{4_tH0U54ND_d01l4R5_0F_spot_liquiD17Y_5H0u1d_PR0b4BlY_Not_b3_a1l0Wed_t0_pr1Ce_4_7w0_HUNDr3d_7hou5aNd_do1laR_peRp}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - `HyperCore` implements a simplified perpetual exchange with an on-chain AMM spot market serving as its price oracle:
     $$\text{oraclePx}(1) = \frac{\text{spotQuoteReserve} \times 10^6}{\text{spotBaseReserve}}$$
@@ -701,7 +701,7 @@
 ## Solved Challenge: `misc_Hardware accelerated flag checker 2`
 - **Category**: Misc / Hardware ASIC Layout Reverse Engineering
 - **Points**: 113 (dynamically scaled, base 92) | **Solves**: ~105
-- **Flag**: `NNS{fl4g_ver1f1ed_1n_SKY130_IC}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - GDSII (`flag_checker.gds`) and Magic (`flag_checker.mag`) containing a physical tapeout of an FSM flag checker in SkyWater 130nm standard cell ASIC.
   - Extracted pin geometries and interconnect across 154 functional cells (5 DFFs `_243_`..`_247_`, 141 logic gates, 8 input buffers, 1 output buffer `output9`).
@@ -715,7 +715,7 @@
 ## Solved Challenge: `devsecoops_Self-service`
 - **Category**: DevSecOps (LDAP ACL Privilege Escalation & Lateral Movement)
 - **Points**: 97 (dynamically scaled, base 139) | **Solves**: ~73
-- **Flag**: `NNS{4_j0b_t17l3_i5_no7_4n_4cCess_C0n7r01_b0undaRY_4nD_apPar3nt1y_th3r3_aR3_4Ctu41_oR6s_tHat_do_57UP1d_5h1t_11K3_7His}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Initial access via SSH over TLS as contractor `ereid:Summer2026` on jump host.
   - Inspected 389 Directory Server ACIs on `dc=corp,dc=nns`:
@@ -738,7 +738,7 @@
 - **Category**: Misc / PyJail AST Sandbox Escape
 - **Points**: 135 | **Solves**: 42
 - **Target**: `silent-d246828a9c14.chall.nnsc.tf:1337`
-- **Flag**: `NNS{y0Ur_1ouDn35s_i5_de4FeNin6}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis**:
   - Python 3.14 sandbox with `eval(data, {"__builtins__":{}})`.
   - Enforced AST `ast.List` with constraints: each element length $\le 13$ and characters strictly limited to `wl = "),dw.r_[silent]g=c:f("` (`(),.:=[]_cdefgilnrstw`).
@@ -834,7 +834,7 @@
 ## Solved Challenge: `misc_Cheese`
 - **Category**: Misc / Safe Exam Browser (SEB) Security Bypass
 - **Points**: 195 | **Solves**: 25+
-- **Flag**: `NNS{5ay_cH335e_4Nd_sm113_foR_7h3_1ockD0wn_BRoW5eR_and_HoPe_that_You_get_the_Corr3ct_answ3r_s0M3H0w}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis & Exploitation**:
   1. **Configuration Extraction & Decryption**:
      - Service served `/exam.seb` and provided config password `m3T2UWs06Ds8`.
@@ -852,7 +852,7 @@
      - Sent HTTP GET request to `/exam` with header:
        `X-SafeExamBrowser-ConfigKeyHash: e029cd52cc7eb5fe08e12c48e57e8728c82baf2d30c11642b27ca1416c9a3f0b`
      - Server returned HTTP 200 with the exam question HTML containing the hardcoded flag directly inside `<script>`:
-       `NNS{5ay_cH335e_4Nd_sm113_foR_7h3_1ockD0wn_BRoW5eR_and_HoPe_that_You_get_the_Corr3ct_answ3r_s0M3H0w}`
+       `NNS{<REDACTED>}`
 - **Status**: Solved & Submitted ✔ Container stopped.
 
 ---
@@ -892,7 +892,7 @@
 ## Solved Challenge: `web_perchance`
 - **Category**: Web Exploitation / WebExtension Content Script Injection & URL Userinfo Bypass
 - **Points**: 213 (dynamically scaled) | **Solves**: ~44
-- **Flag**: `NNS{PerHap5_YoU_migh7_po551b1y_3nJoY_c7f5_PeRcHanCe}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis & Exploitation**:
   1. **URL Validation Bypass**:
      - The server route `/perchance` accepts a `url` parameter and checks:
@@ -921,7 +921,7 @@
      - Our page navigates to `https://doc.rust-lang.org/stable/std/`.
      - `cs.js` is injected into the standard library documentation page, renders `previous` into `elm.innerHTML`, executing the XSS payload.
      - The flag stored in non-HttpOnly cookie `flag` on domain `doc.rust-lang.org` is exfiltrated to our server:
-       `NNS{PerHap5_YoU_migh7_po551b1y_3nJoY_c7f5_PeRcHanCe}`.
+       `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔ Container stopped.
 
 ---
@@ -958,7 +958,7 @@
 ## Solved Challenge: `misc_happy`
 - **Category**: Misc / Node.js happy-dom VM Escape & RCE
 - **Points**: 274 | **Solves**: ~14
-- **Flag**: `NNS{7Fw_Y0u_c0N5ole._57Dout_F0R_11Ke_tHe_bi1lionth_tiMe}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis & Exploitation**:
   1. **Sandbox Environment**:
      - Service ran Node 24 (`node:24-alpine`) with:
@@ -980,7 +980,7 @@
        `', 'base64')); const cp = require('child_process'); ... process.exit(0); //`
      - The child process ran `/readflag` with the exact passphrase, base64-encoded the flag, and returned it in the HTTP response JSON.
      - `xhr.responseText` received the flag and `console.log` printed it directly through `chal.js`'s terminal output:
-       `NNS{7Fw_Y0u_c0N5ole._57Dout_F0R_11Ke_tHe_bi1lionth_tiMe}`.
+       `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔ Container stopped.
 
 ---
@@ -1005,7 +1005,7 @@
 ## Solved Challenge: `misc_The Temple`
 - **Category**: Misc / TempleOS Hardware Probing & HolyC Disk Mounting
 - **Points**: 299 | **Solves**: ~14
-- **Flag**: `NNS{a_60D1y_Ho1Y_50metH1ng_s0M3tHin6_oPeRa7iN6_5ys73m_tH4t_ruN5_1N_Ring_0_1s_sUch_a_BeautY}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Analysis & Exploitation**:
   1. **Environment Setup & Access**:
      - Remote WebSockify VNC endpoint attached to a QEMU VM running TempleOS V5.03 Live CD.
@@ -1026,7 +1026,7 @@
      - Listed directory `Dir;`, revealing file `FLAG.TXT` (92 bytes).
      - Printed contents with `Type("FLAG.TXT");`.
      - Extracted character-exact 8x8 font bitmap to verify leetspeak ambiguities (`60D1y`, `Ho1Y`, `1N`, `1s`, `BeautY`):
-       `NNS{a_60D1y_Ho1Y_50metH1ng_s0M3tHin6_oPeRa7iN6_5ys73m_tH4t_ruN5_1N_Ring_0_1s_sUch_a_BeautY}`
+       `NNS{<REDACTED>}`
 - **Status**: Solved & Submitted ✔ Container stopped.
 
 ---
@@ -1034,7 +1034,7 @@
 ## Solved Challenge: `misc_Dot matrix`
 - **Category**: Misc / Hardware & Signal Analysis (AS1130 LED Matrix Controller)
 - **Points**: 263 (dynamically scaled 158) | **Solves**: 46+
-- **Flag**: `NNS{FL4G-SCR0LL1NG-PA5T-0N-TH3-DOT-MATR1X}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Challenge Files**:
   - `as1130.logicdata`: Saleae Logic capture of I2C bus controlling an AS1130 132-LED cross-plexing driver.
   - `pinout.txt`: 7x17 pinout table mapping LED grid coordinates $(r, c)$ to Anode ($A0-A9$) and Cathode ($C0-C11$) lines.
@@ -1053,7 +1053,7 @@
      - Stitched all 233 keyframe updates into a continuous 7x249 binary pixel banner.
      - Extracted all 42 individual character segments from the 5x7 bitmap font.
      - Confirmed slashed zero `0` vs letter `O` (`SCR0LL1NG`, `0N` use `0`, while `DOT` uses `O`), leetspeak digits (`4`, `5`, `1`, `3`), and hyphens `-` for word separation:
-       `NNS{FL4G-SCR0LL1NG-PA5T-0N-TH3-DOT-MATR1X}`
+       `NNS{<REDACTED>}`
 - **Status**: Solved & Submitted ✔
 
 ---
@@ -1061,7 +1061,7 @@
 ## Solved Challenge: `crypto_Crypto Party 2`
 - **Category**: Cryptography / ECDSA Biased Nonces & Structured UUID Lattice Reduction
 - **Points**: 152 (dynamically scaled 106) | **Solves**: 61+
-- **Flag**: `NNS{bu7_uu1ds_4r3_r4nd0m!!_9ee8b4fc9e}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Challenge Files & Source**:
   - `chall.py`: Python ECDSA service on curve NIST256p.
   - Secret key `secret_key` encrypts flag with AES-128-ECB (`ct`).
@@ -1092,7 +1092,7 @@
   4. **Key Recovery & Decryption**:
      - Reconstructed $k_0$, computed $d \equiv r_0^{-1} (s_0 k_0 - h_0) \bmod n$.
      - Derived AES key `long_to_bytes(d, 32)` and decrypted `ct`:
-       `NNS{bu7_uu1ds_4r3_r4nd0m!!_9ee8b4fc9e}`.
+       `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔ Container stopped.
 
 ---
@@ -1100,7 +1100,7 @@
 ## Solved Challenge: `web_File Monster`
 - **Category**: Web / Misc (Bun.js & MongoDB 8.2 Engine Dynamic Module Execution)
 - **Points**: 124 | **Solves**: 47+
-- **Flag**: `NNS{g0oD_j0B_6et7iN6_this_745tY_f146_Fr0M_th3_Fl46_mon5ter}`
+- **Flag**: `NNS{<REDACTED>}`
 - **Challenge Architecture & Source Code**:
   - Web service running Bun.js: `POST /upload` writes uploaded file to `/tmp/${file.name}` after stripping quotes (`"`, `'`, `` ` ``) and replacing string `FLAG` with `process.env.FLAG`.
   - MongoDB 8.2.10 running in the same container with `viewer:viewer` read-only user on `file-monster` database exposed over TLS.
@@ -1125,7 +1125,7 @@
        import("/tmp/solveflag.js");
        return globalThis.FLAG_LEAK;
        ```
-     - Extracted flag: `NNS{g0oD_j0B_6et7iN6_this_745tY_f146_Fr0M_th3_Fl46_mon5ter}`.
+     - Extracted flag: `NNS{<REDACTED>}`.
 - **Status**: Solved & Submitted ✔ Container stopped.
 
 ---
