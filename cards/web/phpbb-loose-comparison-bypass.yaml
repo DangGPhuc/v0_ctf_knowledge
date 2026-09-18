@@ -1,0 +1,41 @@
+schema_version: 1
+id: web.auth.phpbb-loose-comparison-bypass
+title: 'Technique: PHP Type Juggling & Authentication Bypass'
+kind: technique
+category: web
+tags:
+- web
+- php
+- type-juggling
+- authentication-bypass
+- loose-comparison
+status: active
+summary: Bypassing password or token checks in PHP applications due to loose equality
+  operators (==) and hash comparisons (magic hashes).
+signals:
+- Application runs on PHP and performs token/hash checks with == instead of ===
+- Comparison between MD5/SHA1 hashes starting with 0e followed by digits
+preconditions:
+- Authentication or verification logic utilizing loose comparison
+technique:
+  steps:
+  - Inspect authentication logic or password reset token verification.
+  - Identify loose comparison ( == ) or magic hash conditions.
+  - Supply boolean true (in JSON payload) or 0e... magic hash colliding as float 0.
+  - Bypass authentication check and elevate session to administrator.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- burp
+- curl
+reusable_snippets: []
+source_refs:
+- writeups/web_phpbb-loose-comparison-bypass.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

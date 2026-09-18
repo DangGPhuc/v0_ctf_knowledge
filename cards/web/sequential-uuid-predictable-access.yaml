@@ -1,0 +1,43 @@
+schema_version: 1
+id: web.idor.sequential-uuid-predictable-access
+title: 'Technique: Insecure Direct Object Reference (IDOR) with Predictable Identifiers'
+kind: technique
+category: web
+tags:
+- web
+- idor
+- access-control
+- predictable-ids
+- api
+status: active
+summary: Accessing unauthorized user data by altering predictable numeric IDs or timestamp-based
+  UUIDv1 identifiers in API endpoints.
+signals:
+- API endpoints utilizing identifiers in path or parameters (/api/user/{id}/profile)
+- Identifiers are sequential integers or UUIDv1 (timestamp-dependent)
+preconditions:
+- Application lacks server-side authorization check comparing requester session with
+  requested object ID
+technique:
+  steps:
+  - Capture legitimate API request for current user object.
+  - 'Inspect ID format: test incrementing/decrementing numeric IDs or decoding UUID
+    timestamp.'
+  - Submit request for target or administrative object ID.
+  - Verify server returns unauthorized resource data without 403 Forbidden.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- burp
+- curl
+reusable_snippets: []
+source_refs:
+- writeups/web_sequential-uuid-predictable-access.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

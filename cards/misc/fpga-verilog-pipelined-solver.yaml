@@ -1,0 +1,43 @@
+schema_version: 1
+id: misc.hardware.fpga-verilog-pipelined-solver
+title: 'Technique: Pipelined Hardware Arithmetic & Non-Linear Constraint Solving'
+kind: technique
+category: misc
+tags:
+- misc
+- hardware
+- verilog
+- fpga
+- pipeline
+- z3
+status: active
+summary: Solving multi-stage pipelined arithmetic hardware checkers using symbolic
+  execution and modular reductions.
+signals:
+- Multi-stage registers performing staged arithmetic (multiply-accumulate, matrix
+  XOR)
+- Pipelined latency between flag input and match assertion
+preconditions:
+- Hardware description detailing pipeline depth and intermediate stage logic
+technique:
+  steps:
+  - Map pipeline stages and register latencies across execution cycles.
+  - Extract polynomial or linear equations evaluated across pipeline registers.
+  - Symbolize the input stream and apply pipeline transfer equations.
+  - Solve system of constraints to recover original flag inputs.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- z3
+- python
+reusable_snippets: []
+source_refs:
+- writeups/misc_fpga-verilog-pipelined-solver.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

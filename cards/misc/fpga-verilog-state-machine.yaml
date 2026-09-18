@@ -1,0 +1,42 @@
+schema_version: 1
+id: misc.hardware.fpga-verilog-state-machine
+title: 'Technique: FPGA Verilog State Machine & Register Constraint Solving'
+kind: technique
+category: misc
+tags:
+- misc
+- hardware
+- verilog
+- fpga
+- z3
+- state-machine
+status: active
+summary: Decompiling Verilog/VHDL hardware descriptions to extract state machine constraints
+  and solving them with Z3.
+signals:
+- Source files in .v, .sv, or synthesized netlists with always @(posedge clk)
+- Hardware register comparisons against flag characters
+preconditions:
+- Synthesizable RTL module or gate-level netlist
+technique:
+  steps:
+  - Analyze module inputs, outputs, clock domains, and reset signals.
+  - Trace state transitions and feedback shift registers across successive clock cycles.
+  - Formulate input bits and internal flip-flops as symbolic bitvectors in Z3.
+  - Constrain final output signal (valid / success == 1) and solve for input values.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- z3
+- python
+reusable_snippets: []
+source_refs:
+- writeups/misc_fpga-verilog-state-machine.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

@@ -1,0 +1,44 @@
+schema_version: 1
+id: crypto.lwe.nullspace-rational-reconstruction
+title: 'Technique: LWE Nullspace & Rational Reconstruction'
+kind: technique
+category: crypto
+tags:
+- crypto
+- lwe
+- lattice
+- rational-reconstruction
+- nullspace
+- lll
+status: active
+summary: Recovering small secrets in Learning With Errors (LWE) by computing modular
+  nullspaces and lattice reduction.
+signals:
+- 'LWE / Ring-LWE public samples: A * s + e = b (mod q)'
+- Error vector e or secret vector s components are significantly smaller than modulus
+  q
+preconditions:
+- Sufficient linear samples (m > n log q) to span nullspace
+technique:
+  steps:
+  - Assemble public matrix A and sample vector b from parameters.
+  - Compute the left nullspace of A modulo q (vectors w such that w * A = 0 mod q).
+  - Project b onto nullspace to obtain relations w * b = w * e (mod q).
+  - Formulate lattice with small error vectors and apply LLL / BKZ reduction.
+  - Recover secret vector s and decrypt target message.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- sage
+- z3
+reusable_snippets: []
+source_refs:
+- writeups/crypto_nullspace-rational-reconstruction.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

@@ -1,0 +1,41 @@
+schema_version: 1
+id: web.path-traversal.user-controlled-file-path
+title: 'Technique: User-Controlled File Path Traversal'
+kind: technique
+category: web
+tags:
+- web
+- path-traversal
+- lfi
+- file-disclosure
+status: active
+summary: Accessing arbitrary server filesystem resources by exploiting unvalidated
+  path concatenation in file download or view endpoints.
+signals:
+- HTTP endpoint accepting file, path, or document parameters
+- Response serves raw file contents with dynamic Content-Type or text
+preconditions:
+- Web endpoint reading server files without canonical path containment validation
+technique:
+  steps:
+  - Identify parameter passed directly to filesystem APIs (e.g. open(user_param)).
+  - 'Test basic traversal sequences: ../../etc/passwd or ..%2f..%2fflag.txt.'
+  - Test nested or stripped-sequence bypasses (....//....// or ..\..\).
+  - Retrieve sensitive application source code, environment files (.env), or flag
+    files.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- curl
+- burp
+reusable_snippets: []
+source_refs:
+- writeups/web_user-controlled-file-path.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

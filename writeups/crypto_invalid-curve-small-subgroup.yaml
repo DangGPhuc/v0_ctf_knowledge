@@ -1,0 +1,26 @@
+challenge_name: crypto_EC PZ
+category: crypto
+year: 2026
+event: Nullcon HackIM / NNS CTF
+tags:
+- crypto
+- ecc
+- invalid-curve
+- small-subgroup
+- pohlig-hellman
+summary: Reusable technical pattern distilled from crypto_EC PZ
+challenge_steps:
+- 'Given $P = (x_1, y_1)$, $Q = 2P = (x_2, y_2)$, $R = 2Q = (x_3, y_3)$ over $E(\mathbb{F}_p):
+  y^2 = x^3 + ax + b$.'
+- 'Doubling tangent relations yield linear equations in $a \pmod p$:'
+- $2 y_1 (y_1 + y_2) - 3 x_1^2 (x_1 - x_2) \equiv (y_1^2 - y_2^2) - (x_1^3 - x_2^3)
+  \pmod p$.
+- Computing GCD of differences between $(P, Q)$ and $(Q, R)$ recovers the 256-bit
+  prime $p$.
+- Recover $a$ and $b$ modulo $p$.
+- Using PARI/GP `ellcard` with 256MB stack, computed $\#E$.
+- Inverted $k = \text{next\_prime}(0x133713371337)$ modulo $\#E$ and computed $F =
+  d \cdot C$, extracting $x$-coordinate to recover flag.
+- "Status**: Solved & Submitted \u2714"
+techniques_used:
+- crypto.ecc.invalid-curve-small-subgroup

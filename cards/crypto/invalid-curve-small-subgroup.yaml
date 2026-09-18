@@ -1,0 +1,45 @@
+schema_version: 1
+id: crypto.ecc.invalid-curve-small-subgroup
+title: 'Technique: Elliptic Curve Invalid Curve & Small Subgroup Attack'
+kind: technique
+category: crypto
+tags:
+- crypto
+- ecc
+- invalid-curve
+- small-subgroup
+- pohlig-hellman
+status: active
+summary: Exploiting lack of point validation on elliptic curve DH/signatures to force
+  operations into weak curves or small subgroups.
+signals:
+- Point coordinates (x, y) accepted without verifying curve equation y^2 = x^3 + ax
+  + b
+- Custom or non-standard elliptic curve parameters
+preconditions:
+- Oracle computes scalar multiplication with secret key k using attacker-supplied
+  point P
+technique:
+  steps:
+  - Verify whether server checks if input point P lies on the designated curve E.
+  - Select invalid curves with smooth group orders having small prime factors.
+  - Submit points of small order r_i to recover secret key modulo r_i using Pohlig-Hellman
+    / discrete log.
+  - Combine partial residues using Chinese Remainder Theorem (CRT) to reconstruct
+    the full secret key.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- sage
+- python
+reusable_snippets: []
+source_refs:
+- writeups/crypto_invalid-curve-small-subgroup.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

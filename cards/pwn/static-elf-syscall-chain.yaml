@@ -1,0 +1,48 @@
+schema_version: 1
+id: pwn.rop.static-elf-syscall-chain
+title: 'Technique: Static ELF Syscall ROP Chain'
+kind: technique
+category: pwn
+tags:
+- pwn
+- rop
+- static-elf
+- x86-64
+- syscall
+- buffer-overflow
+status: active
+summary: Constructing return-oriented programming (ROP) syscall chains using static
+  libc gadgets in binaries without win functions.
+signals:
+- Statically linked x86-64 ELF with no stack canary and disabled PIE
+- Buffer overflow allowing control of saved instruction pointer (RIP)
+preconditions:
+- Stack buffer overflow with sufficient payload capacity to hold ROP chain
+technique:
+  steps:
+  - Verify binary protections with checksec (confirm Partial RELRO, No Canary, No
+    PIE).
+  - Find buffer overflow offset to saved RIP using cyclic pattern.
+  - 'Locate gadgets in static binary: pop rdi; ret, pop rsi; ret, pop rdx; ret, pop
+    rax; ret, and syscall.'
+  - Write /bin/sh string into writable section (.bss or .data) using pop + mov gadget
+    or read syscall.
+  - Set rax=59 (sys_execve), rdi=&/bin/sh, rsi=0, rdx=0, and invoke syscall gadget.
+  - Interact with spawned shell to read flag.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- pwntools
+- ropper
+- checksec
+reusable_snippets: []
+source_refs:
+- writeups/pwn_static-elf-syscall-chain.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

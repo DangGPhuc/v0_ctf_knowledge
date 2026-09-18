@@ -1,0 +1,24 @@
+challenge_name: pwn_Parcel delivery
+category: pwn
+year: 2026
+event: Nullcon HackIM / NNS CTF
+tags:
+- pwn
+- heap
+- tcache
+- use-after-free
+- arbitrary-write
+- glibc
+summary: Reusable technical pattern distilled from pwn_Parcel delivery
+challenge_steps:
+- Target binary `parcel_delivery` (x86_64, No PIE, Partial RELRO, No Canary, NX).
+- 'Vulnerability:'
+- '`destroy_parcel` calls `free(parcels[idx])` without zeroing `parcels[idx]`.'
+- '`inspect_parcel` reads via `write(1, parcels[idx], sizes[idx])` (UAF read).'
+- '`update_parcel` reads via `read(0, parcels[idx], sizes[idx])` (UAF write).'
+- '`dispatch` calls `delivery_hook(recipient)` where `delivery_hook` is located at
+  `.data:0x404068` (initial value: `normal_delivery` at `0x401276`).'
+- 'Exploitation Strategy (Ubuntu 24.04 / Glibc 2.39):'
+- '1. **Libc Leak**:'
+techniques_used:
+- pwn.heap.tcache-poisoning-arbitrary-write

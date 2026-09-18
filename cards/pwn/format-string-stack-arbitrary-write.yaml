@@ -1,0 +1,43 @@
+schema_version: 1
+id: pwn.format-string.stack-arbitrary-write
+title: 'Technique: Format String Leak & Arbitrary Memory Write (%n)'
+kind: technique
+category: pwn
+tags:
+- pwn
+- format-string
+- printf
+- arbitrary-write
+- got-overwrite
+status: active
+summary: Exploiting printf family functions with user-controlled format strings to
+  leak memory pointers and write arbitrary values using %n.
+signals:
+- Uncontrolled format string passed directly to printf(buf) without format specifier
+- No stack canary or GOT table is writable (Partial RELRO)
+preconditions:
+- Input string reaches format argument of printf
+technique:
+  steps:
+  - Determine direct stack parameter offset using %p.%p.%p.%p...
+  - Leak libc base address or binary base address by reading stack pointers.
+  - Compute target GOT entry address or saved return address on stack.
+  - Craft format string payload utilizing %<val>c%<offset> to write target address
+    byte-by-byte.
+  - Trigger redirected function call (e.g. exit -> win function or puts -> system).
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- pwntools
+- gdb
+reusable_snippets: []
+source_refs:
+- writeups/pwn_format-string-stack-arbitrary-write.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

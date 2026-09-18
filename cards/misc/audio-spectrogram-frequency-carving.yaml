@@ -1,0 +1,45 @@
+schema_version: 1
+id: misc.audio.spectrogram-frequency-carving
+title: 'Technique: Audio Spectrogram & Frequency Steganography'
+kind: technique
+category: misc
+tags:
+- misc
+- forensics
+- audio
+- spectrogram
+- stego
+- sox
+status: active
+summary: Visualizing ultrasonic or high-frequency spectrum in audio files to read
+  steganographic visual flags.
+signals:
+- Audio files (.wav, .mp3, .flac) with inaudible high-frequency components
+- Silent or repetitive audio tracks with large dynamic range
+preconditions:
+- Audio recording with uncompressed or high-bitrate spectral data
+technique:
+  steps:
+  - 'Generate full spectral visualizer using sox: sox audio.wav -n spectrogram -Y
+    300 -o spec.png.'
+  - Adjust FFT window size and color contrast to emphasize faint frequency modulations.
+  - Inspect high frequencies (above 15 kHz) or stereophonic differences for rendered
+    ASCII text or QR codes.
+  - Read flag directly from spectrogram image.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- sox
+- sonic-visualiser
+- audacity
+reusable_snippets: []
+source_refs:
+- writeups/misc_audio-spectrogram-frequency-carving.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

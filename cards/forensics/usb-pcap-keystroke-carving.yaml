@@ -1,0 +1,44 @@
+schema_version: 1
+id: forensics.packet.usb-pcap-keystroke-carving
+title: 'Technique: USB PCAP Keystroke & HID Data Carving'
+kind: technique
+category: forensics
+tags:
+- forensics
+- pcap
+- usb
+- hid
+- keystrokes
+- tshark
+status: active
+summary: Extracting and parsing USB Human Interface Device (HID) packet captures to
+  reconstruct typed keystrokes.
+signals:
+- PCAP containing USB URB interrupt transfers
+- Endpoint transfer length matching 8-byte HID report descriptors
+preconditions:
+- Packet capture with USB HID data payload field usb.capdata or usbhid.data
+technique:
+  steps:
+  - 'Extract raw HID payloads using tshark: tshark -r capture.pcap -Y "usb.capdata"
+    -T fields -e usb.capdata.'
+  - 'Parse 8-byte reports: byte 0 = modifier keys (Shift, Ctrl, Alt), byte 2 = keycode.'
+  - Map HID keycodes to ASCII characters according to USB HID Usage Tables.
+  - Account for backspaces, shift modifiers, and CapsLock state to produce accurate
+    plaintext typing.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- tshark
+- python
+reusable_snippets: []
+source_refs:
+- writeups/forensics_usb-pcap-keystroke-carving.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

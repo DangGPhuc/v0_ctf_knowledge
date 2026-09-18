@@ -1,0 +1,28 @@
+challenge_name: misc_Embedded encryptor
+category: hardware
+year: 2026
+event: Nullcon HackIM / NNS CTF
+tags:
+- hardware
+- power-analysis
+- dpa
+- cpa
+- side-channel
+- aes
+summary: Reusable technical pattern distilled from misc_Embedded encryptor
+challenge_steps:
+- STM32 firmware runs AES-128-CBC encryption on the plaintext `havamal` with key `flag`
+  and known IV.
+- Between each of the 652 blocks, a 10 ms delay (`k_sleep(K_MSEC(10))`) clearly separates
+  the block encryptions.
+- Extracted 652 block current traces from `embedded_encryptor.jls` using `pyjls` (1500
+  samples per block).
+- 'Built Hamming weight power model on S-box outputs: $HW(\text{Sbox}(X_i[b] \oplus
+  k))$.'
+- 'Correlation Power Analysis (CPA) across all 652 traces revealed the key bytes,
+  finalized by testing against the known ciphertext of block 0: `FLAG{...}`.'
+- "Status**: Solved & Submitted \u2714"
+- '## Postponed Challenge: `misc_Hardware accelerated flag checker 2`'
+- 'Category**: Hardware / ASIC Layout Analysis'
+techniques_used:
+- hardware.power-analysis.side-channel-dpa

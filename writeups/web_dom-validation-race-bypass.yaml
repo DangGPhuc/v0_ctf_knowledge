@@ -1,0 +1,24 @@
+challenge_name: web_Simon
+category: web
+year: 2026
+event: Nullcon HackIM / NNS CTF
+tags:
+- web
+- client-side
+- dom
+- validation-bypass
+- javascript
+summary: Reusable technical pattern distilled from web_Simon
+challenge_steps:
+- Web application displays an interactive aircraft seat selection map for NNS Air
+  flight NNS4043.
+- Rows 1-4 are designated as "NNS Air Plus" premium seats with exclusive membership
+  benefits (including the flag), but front-end JS disables the Save button when a
+  premium seat is selected.
+- 'Sending a direct HTTP POST to `/save` with JSON payload `{"seat": "3B"}` and retaining
+  session cookies bypasses the client-side restriction.'
+- 'The server confirms the seat selection `{"ok": true, "seat": "3B", "flag": true}`.'
+- 'Reloading the home page with the session cookie renders the flag: `FLAG{...}`.'
+- "Status**: Solved & Submitted \u2714"
+techniques_used:
+- web.client.dom-validation-race-bypass

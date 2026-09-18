@@ -1,0 +1,45 @@
+schema_version: 1
+id: web.crypto.rfc5280-x509-parser-confusion
+title: 'Technique: X.509 Certificate Parser Differential Confusion (RFC 5280)'
+kind: technique
+category: web
+tags:
+- web
+- crypto
+- x509
+- certificates
+- parser-differential
+- rfc5280
+status: active
+summary: Exploiting parser differentials between ASN.1/X.509 decoders in TLS reverse
+  proxies and backend identity validators.
+signals:
+- Mutual TLS (mTLS) or certificate authentication terminating at proxy
+- Backend validates client certificate attributes using differing ASN.1 string types
+preconditions:
+- Ability to issue or self-sign certificates with custom ASN.1 attributes
+technique:
+  steps:
+  - Analyze frontend proxy certificate parsing rules (e.g. Nginx, Envoy) versus backend
+    validation parser.
+  - Craft X.509 subject name containing ambiguous ASN.1 string encodings (PrintableString
+    vs TeletexString vs UTF8String).
+  - Bypass sanity checks at proxy layer while forcing backend to recognize privileged
+    identity string.
+  - Access protected admin resources.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- openssl
+- python
+reusable_snippets: []
+source_refs:
+- writeups/web_rfc5280-x509-parser-confusion.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

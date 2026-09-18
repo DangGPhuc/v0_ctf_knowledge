@@ -1,0 +1,24 @@
+challenge_name: misc_Sleepy CPU
+category: misc
+year: 2026
+event: Nullcon HackIM / NNS CTF
+tags:
+- misc
+- timing-attack
+- side-channel
+- latency
+- oracle
+summary: Reusable technical pattern distilled from misc_Sleepy CPU
+challenge_steps:
+- 'Firmware executes a loop over each character of `flag`: runs 100,000 NOPs (active
+  power ~5-7 mA) then calls `k_sleep(K_MSEC(*c))` (low power ~0.9 mA).'
+- Loaded `sleepy_cpu.jls` current channel with `pyjls`.
+- Smoothed signal with a 50-sample moving average and detected low-power sleep intervals
+  between active bursts.
+- 'Converted sleep durations (in milliseconds) directly to ASCII characters:'
+- $[78, 78, 83, 123, 112, 111, 119, 51, 114, 95, \dots] \to \text{NNS\{pow3r_4n4lys15_c4n_rev3al_what_th3_cpu_i5_w0rk1ng_on\}}$.
+- "Status**: Solved & Submitted \u2714"
+- '## Solved Challenges Summary (51 Solved)'
+- 1. `blockchain_eu261` (79 pts) -> `FLAG{...}`
+techniques_used:
+- misc.timing.side-channel-sleep-oracle

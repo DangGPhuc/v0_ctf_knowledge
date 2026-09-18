@@ -1,0 +1,21 @@
+challenge_name: web_NNS Travel
+category: web
+year: 2026
+event: Nullcon HackIM / NNS CTF
+tags:
+- web
+- path-traversal
+- lfi
+- file-disclosure
+summary: Reusable technical pattern distilled from web_NNS Travel
+challenge_steps:
+- Source code in `src/index.ts` implements a Bun HTTP server with route `/get-file`.
+- 'The endpoint retrieves `pnr` parameter directly from query string: `const ticket
+  = url.searchParams.get(''pnr'');`.'
+- It accesses file via `Bun.file('./tickets/' + ticket)` without validation or sanitization.
+- Sending a POST request to `/get-file?pnr=../../flag.txt` traverses from `/app/tickets`
+  to `/flag.txt`.
+- 'Response directly returns the contents of `/flag.txt`: `FLAG{...}`.'
+- "Status**: Solved & Submitted \u2714"
+techniques_used:
+- web.path-traversal.user-controlled-file-path

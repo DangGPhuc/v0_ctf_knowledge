@@ -8,3 +8,5 @@ solution_steps:
 signals:
 - Artifact category match for crypto
 source_hash: ebe58caa4afd7e2f
+year: 2026
+event: Nullcon HackIM / NNS CTF

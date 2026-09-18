@@ -1,0 +1,47 @@
+schema_version: 1
+id: blockchain.defi.spot-liquidity-price-manipulation
+title: 'Technique: DeFi Spot Liquidity Oracle Price Manipulation'
+kind: technique
+category: blockchain
+tags:
+- blockchain
+- solidity
+- defi
+- oracle-manipulation
+- spot-liquidity
+- amm
+status: active
+summary: Manipulating spot liquidity pools to distort on-chain price feeds for collateral
+  or swap valuation.
+signals:
+- Smart contract uses spot reserves or instantaneous balance to calculate asset exchange
+  rate
+- No TWAP (Time-Weighted Average Price) oracle implemented
+preconditions:
+- Sufficient capital or flash loan availability to skew pool balances in single transaction
+technique:
+  steps:
+  - Inspect token pair contract or pool contract to locate pricing formula (e.g. reserve0
+    / reserve1).
+  - Verify whether external oracle calls (Chainlink) or TWAP are absent.
+  - Execute large swap or flash loan to drastically alter reserve ratio.
+  - Trigger dependent protocol action (borrowing, liquidating, or claiming reward)
+    at skewed rate.
+  - Swap back or repay flash loan, extracting arbitrage profit.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- cast
+- forge
+- python
+reusable_snippets: []
+source_refs:
+- writeups/blockchain_spot-liquidity-price-manipulation.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

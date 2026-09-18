@@ -1,0 +1,45 @@
+schema_version: 1
+id: crypto.zkp.groth16-trusted-setup-toxic-waste
+title: 'Technique: Zero-Knowledge Groth16 Trusted Setup Toxic Waste Exploitation'
+kind: technique
+category: crypto
+tags:
+- crypto
+- zkp
+- groth16
+- snark
+- trusted-setup
+- toxic-waste
+status: active
+summary: Forging zk-SNARK proofs by reconstructing or abusing leaked toxic waste trapdoor
+  parameters (alpha, beta, delta).
+signals:
+- Groth16 proving verification keys provided with partial setup ceremony artifacts
+- Mathematical constraints verified through elliptic curve pairings (e(A, B) = e(alpha,
+  beta)...)
+preconditions:
+- Access to ceremony transcript or unblinded evaluation points
+technique:
+  steps:
+  - Analyze ceremony transcript files to verify if any participant failed to discard
+    randomness.
+  - Reconstruct simulation trapdoor (alpha, beta, gamma, delta).
+  - Craft satisfying linear combinations of proof elements A, B, C satisfying pairing
+    equation without witness.
+  - Submit forged proof to smart contract or verifier.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- sage
+- python
+reusable_snippets: []
+source_refs:
+- writeups/crypto_groth16-trusted-setup-toxic-waste.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

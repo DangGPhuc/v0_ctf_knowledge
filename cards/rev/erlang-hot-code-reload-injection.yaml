@@ -1,0 +1,43 @@
+schema_version: 1
+id: rev.beam.erlang-hot-code-reload-injection
+title: 'Technique: Erlang BEAM Bytecode Reverse Engineering & Hot Code Reloading'
+kind: technique
+category: rev
+tags:
+- rev
+- erlang
+- beam
+- bytecode
+- hot-code-reload
+status: active
+summary: Decompiling compiled Erlang .beam bytecode modules and exploiting live node
+  code reloading interfaces.
+signals:
+- Compiled BEAM bytecode files (.beam) or connected Erlang node
+- Erlang RPC or distributed node port exposed
+preconditions:
+- Access to .beam files or Erlang distribution cookie
+technique:
+  steps:
+  - 'Decompile .beam files using Erlang compiler decompiler: beam_lib:chunks(File,
+    [abstract_code]).'
+  - Analyze module functions, message passing loops, and pattern matching constraints.
+  - Identify state storage in GenServer or process dictionary.
+  - Hot-load patched module or connect via distributed Erlang node to extract protected
+    state variables.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- erl
+- python
+reusable_snippets: []
+source_refs:
+- writeups/rev_erlang-hot-code-reload-injection.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

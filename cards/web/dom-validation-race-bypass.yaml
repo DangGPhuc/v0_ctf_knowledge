@@ -1,0 +1,42 @@
+schema_version: 1
+id: web.client.dom-validation-race-bypass
+title: 'Technique: Client-Side DOM Validation Bypass & State Tampering'
+kind: technique
+category: web
+tags:
+- web
+- client-side
+- dom
+- validation-bypass
+- javascript
+status: active
+summary: Bypassing browser game or form validation checks by overriding client-side
+  JavaScript state variables and dispatching synthetic events.
+signals:
+- Client-side JavaScript verifying game completion before requesting server flag
+- Score, round count, or state held in global JavaScript variables
+preconditions:
+- Server trusts client-submitted victory claim without server-side verification
+technique:
+  steps:
+  - Inspect client-side JavaScript source using browser Developer Tools.
+  - Identify global game state variables (e.g. score, round, isComplete) and submission
+    functions.
+  - Modify state variables directly via console or hook XMLHttpRequest/fetch.
+  - Invoke success callback directly with qualifying score to receive flag.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- browser
+- curl
+reusable_snippets: []
+source_refs:
+- writeups/web_dom-validation-race-bypass.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true
