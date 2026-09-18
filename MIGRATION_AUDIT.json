@@ -1,0 +1,208 @@
+{
+  "ACTIVE_TECHNIQUE": [
+    {
+      "id": "pwn.parcel-delivery",
+      "title": "pwn_Parcel delivery",
+      "path": "cards/pwn/parcel-delivery.yaml"
+    },
+    {
+      "id": "blockchain.blockchain-glomma-river-trading",
+      "title": "blockchain_Glomma River Trading",
+      "path": "cards/blockchain/blockchain-glomma-river-trading.yaml"
+    },
+    {
+      "id": "boot2root.clean-sweep",
+      "title": "boot2root_Clean Sweep",
+      "path": "cards/boot2root/clean-sweep.yaml"
+    },
+    {
+      "id": "crypto.ec-pz",
+      "title": "crypto_EC PZ",
+      "path": "cards/crypto/ec-pz.yaml"
+    },
+    {
+      "id": "crypto.impossible",
+      "title": "crypto_impossible",
+      "path": "cards/crypto/impossible.yaml"
+    },
+    {
+      "id": "crypto.from-nothing",
+      "title": "crypto_From Nothing",
+      "path": "cards/crypto/from-nothing.yaml"
+    },
+    {
+      "id": "crypto.light-weight-encryption",
+      "title": "crypto_Light-Weight Encryption",
+      "path": "cards/crypto/light-weight-encryption.yaml"
+    },
+    {
+      "id": "cloud.hiding-in-your-wifi",
+      "title": "devsecoops_Hiding in your WiFi",
+      "path": "cards/cloud/hiding-in-your-wifi.yaml"
+    },
+    {
+      "id": "cloud.the-builder",
+      "title": "devsecoops_The Builder",
+      "path": "cards/cloud/the-builder.yaml"
+    },
+    {
+      "id": "cloud.self-service",
+      "title": "devsecoops_Self-service",
+      "path": "cards/cloud/self-service.yaml"
+    },
+    {
+      "id": "forensics.forensics-min-beste-venn",
+      "title": "forensics_Min beste venn",
+      "path": "cards/forensics/forensics-min-beste-venn.yaml"
+    },
+    {
+      "id": "hardware.embedded-encryptor",
+      "title": "misc_Embedded encryptor",
+      "path": "cards/hardware/embedded-encryptor.yaml"
+    },
+    {
+      "id": "misc.chiral",
+      "title": "misc_Chiral",
+      "path": "cards/misc/chiral.yaml"
+    },
+    {
+      "id": "misc.dyslexic",
+      "title": "misc_dyslexic",
+      "path": "cards/misc/dyslexic.yaml"
+    },
+    {
+      "id": "misc.hardware-accelerated-flag-checker-1",
+      "title": "misc_Hardware accelerated flag checker 1",
+      "path": "cards/misc/hardware-accelerated-flag-checker-1.yaml"
+    },
+    {
+      "id": "misc.hardware-accelerated-flag-checker-2",
+      "title": "misc_Hardware accelerated flag checker 2",
+      "path": "cards/misc/hardware-accelerated-flag-checker-2.yaml"
+    },
+    {
+      "id": "misc.littlefs",
+      "title": "misc_littlefs",
+      "path": "cards/misc/littlefs.yaml"
+    },
+    {
+      "id": "misc.silent",
+      "title": "misc_Silent",
+      "path": "cards/misc/silent.yaml"
+    },
+    {
+      "id": "misc.sleepy-cpu",
+      "title": "misc_Sleepy CPU",
+      "path": "cards/misc/sleepy-cpu.yaml"
+    },
+    {
+      "id": "pwn.coins",
+      "title": "pwn_coins",
+      "path": "cards/pwn/coins.yaml"
+    },
+    {
+      "id": "pwn.no-win",
+      "title": "pwn_No win",
+      "path": "cards/pwn/no-win.yaml"
+    },
+    {
+      "id": "pwn.byoc",
+      "title": "pwn_BYOC",
+      "path": "cards/pwn/byoc.yaml"
+    },
+    {
+      "id": "pwn.file-parser",
+      "title": "pwn_File parser",
+      "path": "cards/pwn/file-parser.yaml"
+    },
+    {
+      "id": "rev.purgatory",
+      "title": "rev_purgatory",
+      "path": "cards/rev/purgatory.yaml"
+    },
+    {
+      "id": "rev.patch-tuesday",
+      "title": "rev_Patch Tuesday",
+      "path": "cards/rev/patch-tuesday.yaml"
+    },
+    {
+      "id": "rev.small-guy",
+      "title": "rev_small guy",
+      "path": "cards/rev/small-guy.yaml"
+    },
+    {
+      "id": "rev.harald-bl-tann",
+      "title": "rev_Harald Bl\u00e5tann",
+      "path": "cards/rev/harald-bl-tann.yaml"
+    },
+    {
+      "id": "web.simon",
+      "title": "web_Simon",
+      "path": "cards/web/simon.yaml"
+    },
+    {
+      "id": "web.php-is-my-passion",
+      "title": "web_PHP is my passion",
+      "path": "cards/web/php-is-my-passion.yaml"
+    },
+    {
+      "id": "web.web-hacker-2",
+      "title": "web_Web Hacker 2",
+      "path": "cards/web/web-hacker-2.yaml"
+    },
+    {
+      "id": "web.nns-travel",
+      "title": "web_NNS Travel",
+      "path": "cards/web/nns-travel.yaml"
+    },
+    {
+      "id": "web.ass",
+      "title": "web_ASS",
+      "path": "cards/web/ass.yaml"
+    }
+  ],
+  "WRITEUP_ONLY": [
+    {
+      "id": "cryptography_crypto_crypto_party_2",
+      "title": "crypto_Crypto Party 2",
+      "path": "writeups/cryptography_crypto_crypto_party_2.yaml"
+    },
+    {
+      "id": "misc_misc_cheese",
+      "title": "misc_Cheese",
+      "path": "writeups/misc_misc_cheese.yaml"
+    },
+    {
+      "id": "misc_misc_dot_matrix",
+      "title": "misc_Dot matrix",
+      "path": "writeups/misc_misc_dot_matrix.yaml"
+    },
+    {
+      "id": "misc_misc_happy",
+      "title": "misc_happy",
+      "path": "writeups/misc_misc_happy.yaml"
+    },
+    {
+      "id": "misc_misc_the_temple",
+      "title": "misc_The Temple",
+      "path": "writeups/misc_misc_the_temple.yaml"
+    },
+    {
+      "id": "sanity_sanity_read_the_rules",
+      "title": "sanity_Read the rules!",
+      "path": "writeups/sanity_sanity_read_the_rules.yaml"
+    },
+    {
+      "id": "web_web_file_monster",
+      "title": "web_File Monster",
+      "path": "writeups/web_web_file_monster.yaml"
+    },
+    {
+      "id": "web_exploitation_web_perchance",
+      "title": "web_perchance",
+      "path": "writeups/web_exploitation_web_perchance.yaml"
+    }
+  ],
+  "LEGACY": [],
+  "DISCARD": []
+}
