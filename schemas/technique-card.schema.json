@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TechniqueCard",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "kind",
+    "category",
+    "tags",
+    "status",
+    "summary",
+    "signals",
+    "technique"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer" },
+    "id": { "type": "string", "pattern": "^[a-z0-9_.-]+$" },
+    "title": { "type": "string" },
+    "kind": { "type": "string", "enum": ["technique", "reference", "primitive"] },
+    "category": {
+      "type": "string",
+      "enum": [
+        "pwn",
+        "rev",
+        "web",
+        "crypto",
+        "forensics",
+        "hardware",
+        "blockchain",
+        "cloud",
+        "ai",
+        "misc",
+        "boot2root"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "candidate", "deprecated", "legacy"]
+    },
+    "summary": { "type": "string" },
+    "signals": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "preconditions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "technique": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "verification": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "failure_modes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "version_constraints": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "tool_hints": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "reusable_snippets": {
+      "type": "array"
+    },
+    "source_refs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "last_verified": { "type": "string" },
+    "quality": {
+      "type": "object",
+      "properties": {
+        "confidence": { "type": "string" },
+        "reusable": { "type": "boolean" }
+      }
+    }
+  }
+}
