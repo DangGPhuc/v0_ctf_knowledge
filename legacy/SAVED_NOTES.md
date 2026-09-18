@@ -649,7 +649,7 @@
     - Norwegian song lyrics ("tore tang / ein gammal mann / heile byen kjenne han").
     - Layout mappings: Keycode `0x24` = `{`, `0x27` = `}`, `0x2d` = `?`, `0x1f` = `@`, `0x21` = `$`, `0x20` = `#`.
   - Flag typing starts around $t \approx 19.89$s. The user types, navigates with Left (0x50), Right (0x4f), Home (0x4a), End (0x4d), Backspace (0x2a), Delete (0x4c), and Insert (0x49).
-  - Candidate flag reconstructions around `NNS{typ1ng_...}` were generated, but exact editor behavior (e.g., terminal readline vs text editor like gedit/nano/vi handling of Home/End/Arrows/Insert) needs further interactive simulation.
+  - Candidate flag reconstructions around `NNS{<REDACTED>}` were generated, but exact editor behavior (e.g., terminal readline vs text editor like gedit/nano/vi handling of Home/End/Arrows/Insert) needs further interactive simulation.
 - **Status**: Postponed by user request.
 
 ---
