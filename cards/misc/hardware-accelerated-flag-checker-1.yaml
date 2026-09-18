@@ -1,0 +1,33 @@
+schema_version: 1
+id: misc.hardware-accelerated-flag-checker-1
+title: 'Technique: misc_Hardware accelerated flag checker 1'
+kind: technique
+category: misc
+tags:
+- misc
+status: active
+summary: Reusable technical pattern distilled from misc_Hardware accelerated flag
+  checker 1
+signals:
+- 'Target: `netlist.v`'
+preconditions: []
+technique:
+  steps:
+  - Netlist defines a 5-bit state register `s` and 7-bit ASCII input `character`.
+  - Target condition `found_flag = ~_228_` triggers when $s = 31$ (`5'b11111`).
+  - Extracted 295 gate assign statements and simulated the DFA in Python.
+  - Performed BFS from state 0 through printable ASCII characters to state 31, recovering
+    the unique 31-step transition path.
+  - "Status**: Solved & Submitted \u2714"
+verification:
+- Check verification logic against recovered constraints
+failure_modes: []
+version_constraints: []
+tool_hints: []
+reusable_snippets: []
+source_refs:
+- writeups/misc_misc_hardware_accelerated_flag_checker_1.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

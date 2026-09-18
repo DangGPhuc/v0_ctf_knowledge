@@ -1,0 +1,33 @@
+schema_version: 1
+id: rev.patch-tuesday
+title: 'Technique: rev_Patch Tuesday'
+kind: technique
+category: rev
+tags:
+- reverse engineering
+- reverse-engineering
+status: active
+summary: Reusable technical pattern distilled from rev_Patch Tuesday
+signals:
+- 'Target: `free-flag.exe` (PE64)'
+preconditions: []
+technique:
+  steps:
+  - Encrypted buffer at `.data:0x140003000` (length 0x4c).
+  - 'Key: `0x5A`.'
+  - 'Decrypt logic:'
+  - "Status**: Solved & Submitted \u2714"
+verification:
+- Check verification logic against recovered constraints
+failure_modes: []
+version_constraints: []
+tool_hints: []
+reusable_snippets:
+- "    data = bytes.fromhex(\"141409216b05326a2a6905236a2f052a6e6d3932693e056d3269056a2a396a3e69053e2f286b343d05282f346d6b376905303420056b6f05372f39320538696d6d6928056d326e3405302027\"\
+  )\n    print(bytes(b ^ 0x5a for b in data).decode())"
+source_refs:
+- writeups/reverse_engineering_rev_patch_tuesday.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

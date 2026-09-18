@@ -1,0 +1,40 @@
+schema_version: 1
+id: rev.purgatory
+title: 'Technique: rev_purgatory'
+kind: technique
+category: rev
+tags:
+- rev (erlang hot code reloading
+- erlang-hot-code-reloading
+status: active
+summary: Reusable technical pattern distilled from rev_purgatory
+signals:
+- Artifact category match for rev
+preconditions: []
+technique:
+  steps:
+  - 'Challenge distributed as Docker environment running Erlang 28 (`erlang:28-alpine`)
+    with `purgatory_runner.erl` and two BEAM releases: `releases/old.beam` and `releases/new.beam`.'
+  - 'The runner sequence:'
+  - 1. Loads `old.beam` (`purgatory`).
+  - 2. Spawns `Worker = purgatory:boot()`, which enters an infinite loop `loop/0`
+    in `old.beam`.
+  - 3. Loads `new.beam` (`purgatory`), hot-patching the module table.
+  - 4. Prompts the user for passphrase, sends `{check, self(), Input}` to `Worker`,
+    and prints `FLAG` on `{verdict, true}`.
+  - 'BEAM bytecode disassembly (`beam_disasm:file/1`):'
+  - '`Worker`''s loop executes `validate/1` via local intra-module call `{call, 1,
+    ...}`, which stays inside `old.beam`.'
+verification:
+- Check verification logic against recovered constraints
+failure_modes: []
+version_constraints: []
+tool_hints:
+- ida
+reusable_snippets: []
+source_refs:
+- writeups/rev_erlang_hot_code_reloading_rev_purgatory.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

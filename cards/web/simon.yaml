@@ -1,0 +1,38 @@
+schema_version: 1
+id: web.simon
+title: 'Technique: web_Simon'
+kind: technique
+category: web
+tags:
+- web exploitation (client-side validation bypass
+- web-exploitation
+- client-side-validation-bypass
+status: active
+summary: Reusable technical pattern distilled from web_Simon
+signals:
+- Artifact category match for web
+preconditions: []
+technique:
+  steps:
+  - Web application displays an interactive aircraft seat selection map for NNS Air
+    flight NNS4043.
+  - Rows 1-4 are designated as "NNS Air Plus" premium seats with exclusive membership
+    benefits (including the flag), but front-end JS disables the Save button when
+    a premium seat is selected.
+  - 'Sending a direct HTTP POST to `/save` with JSON payload `{"seat": "3B"}` and
+    retaining session cookies bypasses the client-side restriction.'
+  - 'The server confirms the seat selection `{"ok": true, "seat": "3B", "flag": true}`.'
+  - 'Reloading the home page with the session cookie renders the flag: `FLAG{...}`.'
+  - "Status**: Solved & Submitted \u2714"
+verification:
+- Check verification logic against recovered constraints
+failure_modes: []
+version_constraints: []
+tool_hints: []
+reusable_snippets: []
+source_refs:
+- writeups/web_exploitation_client-side_validation_bypass_web_simon.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

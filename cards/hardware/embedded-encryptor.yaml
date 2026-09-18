@@ -1,0 +1,39 @@
+schema_version: 1
+id: hardware.embedded-encryptor
+title: 'Technique: misc_Embedded encryptor'
+kind: technique
+category: hardware
+tags:
+- hardware
+status: active
+summary: Reusable technical pattern distilled from misc_Embedded encryptor
+signals:
+- 'Target: `embedded_encryptor.jls`, `main.c`, `output.txt`'
+preconditions: []
+technique:
+  steps:
+  - STM32 firmware runs AES-128-CBC encryption on the plaintext `havamal` with key
+    `flag` and known IV.
+  - Between each of the 652 blocks, a 10 ms delay (`k_sleep(K_MSEC(10))`) clearly
+    separates the block encryptions.
+  - Extracted 652 block current traces from `embedded_encryptor.jls` using `pyjls`
+    (1500 samples per block).
+  - 'Built Hamming weight power model on S-box outputs: $HW(\text{Sbox}(X_i[b] \oplus
+    k))$.'
+  - 'Correlation Power Analysis (CPA) across all 652 traces revealed the key bytes,
+    finalized by testing against the known ciphertext of block 0: `FLAG{...}`.'
+  - "Status**: Solved & Submitted \u2714"
+  - '## Postponed Challenge: `misc_Hardware accelerated flag checker 2`'
+  - 'Category**: Hardware / ASIC Layout Analysis'
+verification:
+- Check verification logic against recovered constraints
+failure_modes: []
+version_constraints: []
+tool_hints: []
+reusable_snippets: []
+source_refs:
+- writeups/hardware_misc_embedded_encryptor.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

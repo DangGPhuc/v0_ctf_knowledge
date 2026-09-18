@@ -1,0 +1,38 @@
+schema_version: 1
+id: pwn.file-parser
+title: 'Technique: pwn_File parser'
+kind: technique
+category: pwn
+tags:
+- pwn (static x86-64 elf
+- static-x86-64-elf
+status: active
+summary: Reusable technical pattern distilled from pwn_File parser
+signals:
+- Artifact category match for pwn
+preconditions: []
+technique:
+  steps:
+  - Binary `fileparser` is a statically linked 64-bit ELF without PIE (`0x400000`),
+    without Stack Canary, Partial RELRO, and NX enabled.
+  - '`wrapper.py` receives a base64-encoded file, writes it to `/tmp/*.k`, and executes
+    `./fileparser <path>`.'
+  - 'Disassembly of `main`:'
+  - '1. Reads 16-byte header from file:'
+  - 'Offset `+0x00`: 4-byte Magic (checked against `0x07030301`).'
+  - 'Offset `+0x04`: 4-byte `Length` $N$.'
+  - 'Offset `+0x08`: 8-byte Checksum.'
+  - 2. Reads $N$ bytes into stack buffer `[rbp-0x110]` via `fread(rbp-0x110, 1, Length,
+    fp)`.
+verification:
+- Check verification logic against recovered constraints
+failure_modes: []
+version_constraints: []
+tool_hints: []
+reusable_snippets: []
+source_refs:
+- writeups/pwn_static_x86-64_elf_pwn_file_parser.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

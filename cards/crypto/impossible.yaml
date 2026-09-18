@@ -1,0 +1,39 @@
+schema_version: 1
+id: crypto.impossible
+title: 'Technique: crypto_impossible'
+kind: technique
+category: crypto
+tags:
+- cryptography (groth16 zk-snark trusted setup
+- cryptography
+- groth16-zk-snark-trusted-setup
+status: active
+summary: Reusable technical pattern distilled from crypto_impossible
+signals:
+- 'Target: `vk.bin`, `secret`, `src/lib.rs`'
+preconditions: []
+technique:
+  steps:
+  - 'In `secret`, ROT13 decoding revealed the trusted setup ceremony ID and toxic
+    waste $\tau$:'
+  - '`CEREMONY_ID = "3c311d9dfb7735e42643f394dc2c10af"`'
+  - $\tau = 3894627051107121998319229043008213446770981528672674568925122813412699817$.
+  - Using `derive(tau)`, the ceremony secrets $[\alpha, \beta, \gamma, \delta, s_1,
+    s_2]$ are derived.
+  - The verifying key `vk.bin` scales $G_1$ points by $s_1$ and $G_2$ points by $s_2$.
+  - 'To forge a valid proof $(A, B, C)$ for the unauthorized claim $\text{CLAIM} =
+    10^9$ without knowing the witness:'
+  - Set $A = \alpha_{vk} = \alpha \cdot s_1 \cdot G_1$.
+  - Set $B = \beta_{vk} = \beta \cdot s_2 \cdot G_2$.
+verification:
+- Check verification logic against recovered constraints
+failure_modes: []
+version_constraints: []
+tool_hints: []
+reusable_snippets: []
+source_refs:
+- writeups/cryptography_groth16_zk-snark_trusted_setup_crypto_impossible.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true
