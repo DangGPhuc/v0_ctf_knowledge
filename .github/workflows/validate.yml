@@ -31,3 +31,6 @@ jobs:
 
       - name: Check Index Drift
         run: python scripts/build_index.py --check
+
+      - name: Run Unit & Regression Tests
+        run: python -m unittest discover -s tests -v
