@@ -48,6 +48,15 @@ remote_local_asymmetry:
     - dynamic-flag-differs-from-earlier-run
   consequences:
     - submitting-expired-instance-flag-returns-incorrect
+instance_model:
+  type: ephemeral
+  generation_sensitive: true
+  restart_invalidates:
+    - memory-pointers
+    - dynamic-port-allocation
+    - session-tokens
+  remote_only_resources:
+    - dynamic-container-flag
 artifact_flow:
   - from: platform-instance-metadata
     operation: generation-binding
@@ -79,28 +88,28 @@ reasoning:
     - Synchronizing solver target coordinates with latest platform container launch
     - Automated exploit executes in < 30 seconds, well within container TTL
   failure_recovery:
-    - When container expires, immediately wipe all cached memory leaks, session cookies, and temporary files
-    - Launch fresh instance, update host:port in config, and run fully automated end-to-end exploit script
+    - When instance rotates, preserve historical observation telemetry and mark generation-bound claims as STALE
+    - Re-evaluate structural facts based on artifact hash invariance rather than wiping state
 technique:
   steps:
-    - "Record Instance Metadata: capture generation_id, host, port, start_time, and ttl_seconds."
-    - "Tag All Evidence with Generation ID: every leaked pointer, token, or intermediate output must record generation_id."
-    - "Monitor TTL Expiry: establish a safety margin (e.g. if remaining_time < 3 minutes, do not begin complex multi-step exploits; extend or restart)."
-    - "Enforce Pre-Exploit Liveness Check: send non-destructive ping before sending high-value exploit payloads."
-    - "Detect Container Restarts: if port changes or connection drops, declare GENERATION_RESET."
-    - "Invalidate Stale Evidence upon Reset:"
-    - "  - PURGE: all leaked memory pointers (ASLR base, heap chunks)."
-    - "  - PURGE: all session tokens, cookies, and database IDs."
-    - "  - PRESERVE: binary logic, decompiler findings, protocol specifications."
-    - "Enforce Pre-Submission Generation Matching: verify candidate_flag.generation_id == current_instance.generation_id."
-    - "Submit Verified Flag immediately to platform before container can expire."
+    - "Record Instance Generation: bind all remote observations to current instance_generation."
+    - "Reconcile State upon Transport Interrupts:"
+    - "  - Treat connection drops or timeouts as state reconciliation signals, not automatic generation changes."
+    - "  - Query platform or probe endpoint to verify actual instance generation."
+    - "Handle Generation Rotation:"
+    - "  - PRESERVE: all historical observation telemetry (ObservationEvent history is append-only)."
+    - "  - MARK STALE: ephemeral memory pointers, session tokens, dynamic nonces from previous generations."
+    - "  - EVALUATE STRUCTURAL FACTS: verify static binary logic and protocol grammar survive if artifact hashes match."
+    - "  - RE-EVALUATE: only claims and hypotheses with dependencies on generation-specific parameters."
+    - "Automate End-to-End Execution: run full exploit sequence against verified active generation."
 verification:
-  - All communication targets verified active IP:port belonging to the current generation.
-  - Candidate flag submission occurs while the container instance is confirmed running.
+  - Historical observation events are never deleted or wiped on generation change.
+  - Generation-bound conclusions transition to STALE, while structural invariants are preserved.
+  - Connection drops trigger state reconciliation rather than arbitrary instance resets.
 failure_modes:
-  - "Ghost Hunting on Expired Ports: running exploits against a dead port whose container was terminated."
-  - "Stale Flag Submission: submitting a flag from a previous container that the platform already marked as expired."
-  - "Asynchronous Cross-Contamination: background worker sending payloads derived from Generation 1 into Generation 2."
+  - "Historical Telemetry Deletion: purging logs and observations upon container restart."
+  - "Unwarranted Reset Assumption: declaring a generation change purely from a transient network drop."
+  - "Stale Parameter Cross-Contamination: using Gen1 ASLR addresses against Gen2 instances."
 tool_hints:
   - curl
   - nc

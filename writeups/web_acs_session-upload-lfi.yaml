@@ -1,7 +1,7 @@
 challenge_name: EASY PHPINFO
 category: web
 year: 2023
-event: ASEAN Cyber Shield Hacking Contest
+event: ASEAN Cyber Shield Hacking Contest 2023
 points: 150
 solvers:
   - to016
@@ -12,3 +12,7 @@ tags:
   - race-condition
 techniques_used:
   - web.php.session-upload-progress-lfi
+source_refs:
+  - https://ctftime.org/event/2085
+verification_status: partial
+verification_notes: "PHP_SESSION_UPLOAD_PROGRESS race condition LFI documented in ASEAN Cyber Shield 2023 writeups (to016). Event existence verified via CTFtime event 2085."

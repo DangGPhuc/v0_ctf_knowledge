@@ -1,10 +1,7 @@
-challenge_name: NostalgiaS & Case AlphaS
+challenge_name: NostalgiaS & Case AlphaS (Candidate Archetype)
 category: forensics
 year: 2025
-event: CSCV 2025 (Sinh viên An ninh mạng)
-points: 500
-solvers:
-  - BKSEC
+event: CSCV / ASCIS Pattern Series
 tags:
   - windows
   - disk-forensics
@@ -13,3 +10,7 @@ tags:
   - registry
 techniques_used:
   - forensics.windows.artifact-correlation
+source_refs:
+  - https://ctftime.org/event/2390
+verification_status: unverified
+verification_notes: "Generalized multi-stage Windows artifact correlation (BitLocker, AppCompat, Jump Lists). Challenge names and specific solver attribution are unverified candidate fixtures."

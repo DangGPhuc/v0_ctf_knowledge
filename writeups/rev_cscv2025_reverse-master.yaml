@@ -1,10 +1,7 @@
-challenge_name: Reverse Master
+challenge_name: Reverse Master (Candidate Archetype)
 category: rev
 year: 2025
-event: CSCV 2025 (Sinh viên An ninh mạng)
-points: 450
-solvers:
-  - BKSEC
+event: CSCV / ASCIS Pattern Series
 tags:
   - arm64
   - neon
@@ -12,3 +9,7 @@ tags:
   - vector-instructions
 techniques_used:
   - rev.arm-neon.simd-intrinsics
+source_refs:
+  - https://ctftime.org/event/2390
+verification_status: unverified
+verification_notes: "Generalized ARM64 NEON SIMD vector instruction reversing pattern. Challenge name and solver attribution are unverified candidate fixtures."

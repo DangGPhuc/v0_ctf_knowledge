@@ -88,6 +88,125 @@ VALID_INSTANCE_TYPES = {
     "static", "remote-fixed", "ephemeral", "per-team", "dynamic", "attack-defense", "unknown"
 }
 
+def validate_card_data(data: dict, card_schema: dict, rel: str = "<in-memory>") -> list[str]:
+    errors = []
+    # 1. JSON Schema validation
+    try:
+        jsonschema.validate(instance=data, schema=card_schema)
+    except jsonschema.ValidationError as ve:
+        errors.append(f"Schema violation in {rel}: {ve.message}")
+
+    # 2. Canonical category check
+    cat = data.get("category", "")
+    if cat not in CANONICAL_CATEGORIES:
+        errors.append(f"Non-canonical category '{cat}' in {rel}")
+
+    # 3. Tags validation
+    for tag in data.get("tags", []):
+        if not TAG_REGEX.match(tag):
+            errors.append(f"Invalid tag format '{tag}' in {rel} (must be lowercase alphanumeric hyphenated slug)")
+
+    # 4. Dangling source_refs check
+    for ref in data.get("source_refs", []):
+        if not isinstance(ref, str):
+            errors.append(f"source_ref in {rel} must be a string")
+            continue
+        if ref.startswith("http://") or ref.startswith("https://"):
+            continue
+        ref_path = ROOT / ref
+        if not ref_path.exists():
+            errors.append(f"Dangling source_ref '{ref}' in {rel} (target does not exist)")
+
+    # 5. Schema v2 validation rules
+    schema_version = data.get("schema_version", 1)
+    if isinstance(schema_version, int) and schema_version >= 2:
+        # Secondary categories validation
+        if "secondary_categories" in data:
+            sec_cats = data.get("secondary_categories")
+            if not isinstance(sec_cats, list):
+                errors.append(f"secondary_categories in {rel} must be a list")
+            else:
+                sec_set = set()
+                for sc in sec_cats:
+                    if sc not in CANONICAL_CATEGORIES:
+                        errors.append(f"Non-canonical secondary category '{sc}' in {rel}")
+                    if sc == cat:
+                        errors.append(f"Primary category '{cat}' is duplicated in secondary_categories in {rel}")
+                    if sc in sec_set:
+                        errors.append(f"Duplicate secondary category '{sc}' in {rel}")
+                    sec_set.add(sc)
+
+        # Statefulness validation
+        if "statefulness" in data:
+            st = data.get("statefulness")
+            if not isinstance(st, dict):
+                errors.append(f"statefulness in {rel} must be an object")
+            else:
+                level = st.get("level")
+                if level not in VALID_STATEFULNESS_LEVELS:
+                    errors.append(f"Invalid statefulness.level '{level}' in {rel} (must be one of {sorted(VALID_STATEFULNESS_LEVELS)})")
+
+        # Instance model validation
+        if "instance_model" in data:
+            im = data.get("instance_model")
+            if not isinstance(im, dict):
+                errors.append(f"instance_model in {rel} must be an object")
+            else:
+                itype = im.get("type")
+                if itype not in VALID_INSTANCE_TYPES:
+                    errors.append(f"Invalid instance_model.type '{itype}' in {rel} (must be one of {sorted(VALID_INSTANCE_TYPES)})")
+
+        # Remote-local asymmetry validation
+        if "remote_local_asymmetry" in data:
+            rla = data.get("remote_local_asymmetry")
+            if not isinstance(rla, dict):
+                errors.append(f"remote_local_asymmetry in {rel} must be an object")
+            elif "possible" in rla and not isinstance(rla.get("possible"), bool):
+                errors.append(f"remote_local_asymmetry.possible in {rel} must be a boolean")
+
+        # Check for meaningless values in key text fields
+        for field in ["summary", "title"]:
+            val = str(data.get(field, "")).strip().lower()
+            if val in MEANINGLESS_PLACEHOLDERS or len(val) < 5:
+                errors.append(f"Obviously meaningless or empty value for '{field}' in {rel}")
+
+        for list_field in ["signals", "challenge_shapes", "anti_automation_signals"]:
+            for item in data.get(list_field, []):
+                item_str = str(item).strip().lower()
+                if item_str in MEANINGLESS_PLACEHOLDERS or len(item_str) < 3:
+                    errors.append(f"Obviously meaningless item '{item}' in {list_field} of {rel}")
+
+        # Require at least one reasoning element for cards declaring advanced challenge dynamics
+        has_advanced_dynamics = any(
+            k in data and bool(data[k])
+            for k in ["challenge_shapes", "anti_automation_signals", "statefulness", "remote_local_asymmetry"]
+        )
+        if has_advanced_dynamics:
+            reasoning = data.get("reasoning")
+            has_reasoning = False
+            if isinstance(reasoning, dict):
+                for rkey in [
+                    "initial_questions", "confirming_evidence", "contradicting_evidence",
+                    "pivot_triggers", "stop_conditions", "progress_signals", "failure_recovery"
+                ]:
+                    items = reasoning.get(rkey)
+                    if isinstance(items, list) and len(items) > 0 and any(isinstance(x, str) and len(x.strip()) > 3 for x in items):
+                        has_reasoning = True
+                        break
+                if not has_reasoning and "hypothesis_discipline" in reasoning:
+                    hd = reasoning.get("hypothesis_discipline")
+                    if isinstance(hd, dict) and any(bool(v) for v in hd.values()):
+                        has_reasoning = True
+
+            if not has_reasoning:
+                errors.append(
+                    f"Schema v2 card {rel} declares challenge dynamics (shapes/anti-automation/statefulness/asymmetry) "
+                    f"but lacks at least one useful reasoning element in 'reasoning'"
+                )
+
+    return errors
+
+
 def validate_all_cards(card_schema: dict) -> tuple[list[str], set[str]]:
     errors = []
     seen_ids = set()
@@ -105,124 +224,42 @@ def validate_all_cards(card_schema: dict) -> tuple[list[str], set[str]]:
             errors.append(f"Root element in {rel} must be dictionary")
             continue
 
-        # 1. JSON Schema validation
-        try:
-            jsonschema.validate(instance=data, schema=card_schema)
-        except jsonschema.ValidationError as ve:
-            errors.append(f"Schema violation in {rel}: {ve.message}")
-
-        # 2. Duplicate ID check
         cid = data.get("id", "")
         if cid in seen_ids:
             errors.append(f"Duplicate card ID '{cid}' in {rel}")
         seen_ids.add(cid)
 
-        # 3. Canonical category check
-        cat = data.get("category", "")
-        if cat not in CANONICAL_CATEGORIES:
-            errors.append(f"Non-canonical category '{cat}' in {rel}")
-
-        # 4. Tags validation
-        for tag in data.get("tags", []):
-            if not TAG_REGEX.match(tag):
-                errors.append(f"Invalid tag format '{tag}' in {rel} (must be lowercase alphanumeric hyphenated slug)")
-
-        # 5. Dangling source_refs check
-        for ref in data.get("source_refs", []):
-            if ref.startswith("http://") or ref.startswith("https://"):
-                continue
-            ref_path = ROOT / ref
-            if not ref_path.exists():
-                errors.append(f"Dangling source_ref '{ref}' in {rel} (target does not exist)")
-
-        # 6. Schema v2 validation rules
-        schema_version = data.get("schema_version", 1)
-        if isinstance(schema_version, int) and schema_version >= 2:
-            # Secondary categories validation
-            if "secondary_categories" in data:
-                sec_cats = data.get("secondary_categories")
-                if not isinstance(sec_cats, list):
-                    errors.append(f"secondary_categories in {rel} must be a list")
-                else:
-                    sec_set = set()
-                    for sc in sec_cats:
-                        if sc not in CANONICAL_CATEGORIES:
-                            errors.append(f"Non-canonical secondary category '{sc}' in {rel}")
-                        if sc == cat:
-                            errors.append(f"Primary category '{cat}' is duplicated in secondary_categories in {rel}")
-                        if sc in sec_set:
-                            errors.append(f"Duplicate secondary category '{sc}' in {rel}")
-                        sec_set.add(sc)
-
-            # Statefulness validation
-            if "statefulness" in data:
-                st = data.get("statefulness")
-                if not isinstance(st, dict):
-                    errors.append(f"statefulness in {rel} must be an object")
-                else:
-                    level = st.get("level")
-                    if level not in VALID_STATEFULNESS_LEVELS:
-                        errors.append(f"Invalid statefulness.level '{level}' in {rel} (must be one of {sorted(VALID_STATEFULNESS_LEVELS)})")
-
-            # Instance model validation
-            if "instance_model" in data:
-                im = data.get("instance_model")
-                if not isinstance(im, dict):
-                    errors.append(f"instance_model in {rel} must be an object")
-                else:
-                    itype = im.get("type")
-                    if itype not in VALID_INSTANCE_TYPES:
-                        errors.append(f"Invalid instance_model.type '{itype}' in {rel} (must be one of {sorted(VALID_INSTANCE_TYPES)})")
-
-            # Remote-local asymmetry validation
-            if "remote_local_asymmetry" in data:
-                rla = data.get("remote_local_asymmetry")
-                if not isinstance(rla, dict):
-                    errors.append(f"remote_local_asymmetry in {rel} must be an object")
-                elif "possible" in rla and not isinstance(rla.get("possible"), bool):
-                    errors.append(f"remote_local_asymmetry.possible in {rel} must be a boolean")
-
-            # Check for meaningless values in key text fields
-            for field in ["summary", "title"]:
-                val = str(data.get(field, "")).strip().lower()
-                if val in MEANINGLESS_PLACEHOLDERS or len(val) < 5:
-                    errors.append(f"Obviously meaningless or empty value for '{field}' in {rel}")
-
-            for list_field in ["signals", "challenge_shapes", "anti_automation_signals"]:
-                for item in data.get(list_field, []):
-                    item_str = str(item).strip().lower()
-                    if item_str in MEANINGLESS_PLACEHOLDERS or len(item_str) < 3:
-                        errors.append(f"Obviously meaningless item '{item}' in {list_field} of {rel}")
-
-            # Require at least one reasoning element for cards declaring advanced challenge dynamics
-            has_advanced_dynamics = any(
-                k in data and bool(data[k])
-                for k in ["challenge_shapes", "anti_automation_signals", "statefulness", "remote_local_asymmetry"]
-            )
-            if has_advanced_dynamics:
-                reasoning = data.get("reasoning")
-                has_reasoning = False
-                if isinstance(reasoning, dict):
-                    for rkey in [
-                        "initial_questions", "confirming_evidence", "contradicting_evidence",
-                        "pivot_triggers", "stop_conditions", "progress_signals", "failure_recovery"
-                    ]:
-                        items = reasoning.get(rkey)
-                        if isinstance(items, list) and len(items) > 0 and any(isinstance(x, str) and len(x.strip()) > 3 for x in items):
-                            has_reasoning = True
-                            break
-                    if not has_reasoning and "hypothesis_discipline" in reasoning:
-                        hd = reasoning.get("hypothesis_discipline")
-                        if isinstance(hd, dict) and any(bool(v) for v in hd.values()):
-                            has_reasoning = True
-
-                if not has_reasoning:
-                    errors.append(
-                        f"Schema v2 card {rel} declares challenge dynamics (shapes/anti-automation/statefulness/asymmetry) "
-                        f"but lacks at least one useful reasoning element in 'reasoning'"
-                    )
+        card_errors = validate_card_data(data, card_schema, str(rel))
+        errors.extend(card_errors)
 
     return errors, seen_ids
+
+
+def validate_writeup_data(data: dict, writeup_schema: dict, rel: str = "<in-memory>") -> list[str]:
+    errors = []
+    try:
+        jsonschema.validate(instance=data, schema=writeup_schema)
+    except jsonschema.ValidationError as ve:
+        errors.append(f"Writeup schema violation in {rel}: {ve.message}")
+
+    v_status = data.get("verification_status")
+    source_refs = data.get("source_refs", [])
+
+    if v_status == "verified":
+        if not source_refs or not any(isinstance(s, str) and s.strip() for s in source_refs):
+            errors.append(f"Writeup {rel} has verification_status='verified' but lacks non-empty source_refs")
+
+    for ref in source_refs:
+        if not isinstance(ref, str):
+            errors.append(f"source_ref in {rel} must be a string")
+            continue
+        if not (ref.startswith("http://") or ref.startswith("https://")):
+            ref_path = ROOT / ref
+            if not ref_path.exists():
+                errors.append(f"Dangling source_ref '{ref}' in writeup {rel} (target does not exist)")
+
+    return errors
+
 
 def validate_all_writeups(writeup_schema: dict) -> list[str]:
     errors = []
@@ -238,10 +275,8 @@ def validate_all_writeups(writeup_schema: dict) -> list[str]:
             errors.append(f"Writeup {rel} must be a dictionary")
             continue
 
-        try:
-            jsonschema.validate(instance=data, schema=writeup_schema)
-        except jsonschema.ValidationError as ve:
-            errors.append(f"Writeup schema violation in {rel}: {ve.message}")
+        writeup_errors = validate_writeup_data(data, writeup_schema, str(rel))
+        errors.extend(writeup_errors)
 
     return errors
 

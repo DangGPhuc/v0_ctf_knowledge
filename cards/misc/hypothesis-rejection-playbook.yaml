@@ -49,50 +49,49 @@ artifact_flow:
     evidence: entropy distributions, magic byte offsets, protocol response variations
 reasoning:
   initial_questions:
-    - What are the top 2-3 mutually exclusive hypotheses currently explaining the observed phenomena?
-    - For each hypothesis, what specific evidence would decisively prove it false?
-    - What is the single cheapest experiment that can discriminate between Hypothesis A and Hypothesis B?
-    - Has this hypothesis already been tested and rejected in a previous turn or by another subagent?
+    - What are the top mutually exclusive hypotheses currently explaining the observed phenomena?
+    - For each hypothesis, what is its explicit, testable falsification_condition?
+    - What is the single cheapest discriminating experiment that can test the falsification condition?
+    - Was this hypothesis refuted by evidence that has since been retracted, invalidated, or become stale?
   confirming_evidence:
-    - Running a 2-second entropy and header check disproves H1 (packing) and H3 (custom container), leaving H2 (AES encryption)
-    - Sending a single single-quote probe (') returns an unhandled database syntax error, falsifying NoSQL/flat-file hypotheses
-    - Checking imports disproves custom crypto if OpenSSL/libcrypto symbols are actively imported
+    - "A targeted discriminator produces positive evidence matching expected_evidence for H_k"
+    - "Decisive contradictory evidence satisfies the explicit falsification_condition for competing H_j"
   contradicting_evidence:
-    - Repeating an attack strategy that was tested and failed 5 turns earlier
-    - Formulating hypotheses that lack falsification criteria (untestable assertions)
+    - Declaring a hypothesis REFUTED due to tool timeouts, permission errors, or budget limits (Timeout != Refuted)
+    - Treating a hypothesis as permanently dead when its sole refuting basis was invalidated or retracted
     - Conducting experiments that only produce ambiguous results without discriminating power
   pivot_triggers:
-    - Discriminating experiment returns conclusive contradicting evidence for current working hypothesis
-    - All hypotheses in current set rejected; requires generating novel hypotheses from first principles
+    - Discriminating experiment produces conclusive evidence matching the explicit falsification condition
+    - Sole refuting claim collapses, triggering hypothesis reopening and reconsideration
   stop_conditions:
-    - Single surviving hypothesis verified by confirming evidence
-    - All rejected hypotheses recorded with explicit disproving logs
+    - Surviving hypothesis verified by confirming evidence
+    - Refuted hypotheses documented with explicit falsification evidence and dependency links
   progress_signals:
-    - Number of plausible hypotheses reduced from 5 down to 1
-    - Search space pruned by 90% via a single negative knowledge discovery
+    - Decisively refuting an active hypothesis via its explicit falsification condition
+    - Reopening a previously refuted hypothesis when its refuting evidence collapses
   failure_recovery:
-    - If all known hypotheses are rejected, conduct an assumption audit on the challenge category and input format
-    - Query Strategic Advisor (ChatGPT Web) with the list of rejected hypotheses and their disproving evidence
+    - When all active hypotheses are exhausted without contradiction, mark as DEPRIORITIZED (never REFUTED)
+    - Re-evaluate hypotheses whose prerequisite or refuting claims have updated
 technique:
   steps:
-    - "Enumerate Competing Hypotheses: articulate H_1, H_2, ... H_n explaining the challenge mystery."
-    - "Define Discriminating Matrix:"
-    - "  - For each H_i: list Expected Observation vs Contradicting Observation."
-    - "Design a Multiplexed Discriminating Experiment:"
-    - "  - Example: Given H1 (UPX Packing), H2 (Symmetric Encryption), H3 (Archive):"
-    - "  - Run 'binwalk -B + entropy scan'. If entropy > 7.8 and no UPX magic -> Rejects H1 and H3 simultaneously."
-    - "Execute Cheap Test: prioritize the fastest, least computationally expensive test first."
-    - "Log Negative Knowledge: when H_k is falsified, immediately append it to [REJECTED HYPOTHESES]:"
-    - "  - Format: '- REJECTED: H_k because [observable proof]. Do not revisit.'"
-    - "Prune Execution Tree: eliminate all tools, scripts, and queries associated with rejected branches."
-    - "Advance with Surviving Hypothesis: allocate deep analysis resources only to hypotheses that survived falsification."
+    - "Enumerate Competing Hypotheses: specify statement, expected_evidence, and explicit falsification_condition."
+    - "Execute Cheap Discriminating Experiment: prioritize fastest test with maximum discriminating power."
+    - "Apply Epistemic State Transition:"
+    - "  - If falsification_condition is met by valid contradiction: transition status to REFUTED."
+    - "  - If measurement fails (timeout/error): record MEASUREMENT_ERROR, keep hypothesis ACTIVE or SUSPENDED."
+    - "  - If budget runs out without contradiction: transition status to DEPRIORITIZED (never REFUTED)."
+    - "Support Hypothesis Reopening:"
+    - "  - Track dependencies between refuting claims and the hypothesis."
+    - "  - If the sole basis for refutation is RETRACTED, STALE, or INVALID, reopen hypothesis to ACTIVE."
+    - "Prune Execution Tree: allocate deep analysis resources only to active, plausible hypotheses."
 verification:
-  - Falsified hypotheses are never re-attempted during the session.
-  - The remaining hypothesis matches all observable challenge behaviors.
+  - Falsification strictly requires real contradictory evidence matching the falsification condition.
+  - Timeouts and tool errors never mark a hypothesis REFUTED.
+  - Refuted hypotheses are eligible for reconsideration if their refuting basis collapses.
 failure_modes:
-  - "Amnesia Loops: re-running a discarded exploit approach after losing context in long conversations."
-  - "Indiscriminate Probing: running experiments that return identical results regardless of which hypothesis is true."
-  - "Refusal to Discard: clinging to a pet hypothesis despite definitive evidence showing it is false."
+  - "Premature Death: marking a hypothesis false because a script timed out or had a syntax bug."
+  - "Permanent Refutation Trap: refusing to reconsider an approach after the evidence that 'disproved' it is shown to be flawed."
+  - "Budget-Death Confusion: declaring an exploit mechanism impossible simply because iteration limit was reached."
 tool_hints:
   - binwalk
   - ent

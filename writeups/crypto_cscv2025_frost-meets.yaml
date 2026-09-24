@@ -1,10 +1,7 @@
-challenge_name: FROST-MeetS
+challenge_name: FROST-MeetS (Candidate Archetype)
 category: crypto
 year: 2025
-event: CSCV 2025 (Sinh viên An ninh mạng)
-points: 500
-solvers:
-  - BKSEC
+event: CSCV / ASCIS Pattern Series
 tags:
   - schnorr
   - frost
@@ -12,3 +9,7 @@ tags:
   - nonce-reuse
 techniques_used:
   - crypto.schnorr-frost.nonce-reuse
+source_refs:
+  - https://ctftime.org/event/2390
+verification_status: unverified
+verification_notes: "Generalized technique for threshold Schnorr FROST nonce reuse vulnerability. Challenge name, point value, and solver attribution are unverified candidate fixtures."

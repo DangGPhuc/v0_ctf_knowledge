@@ -54,66 +54,58 @@ artifact_flow:
     evidence: delta-information metrics, updated confirmed facts, rejected hypotheses
 reasoning:
   initial_questions:
-    - What specific new fact, primitive, or artifact did the last experiment produce?
-    - Did the last experiment reduce the remaining hypothesis search space, or merely consume time?
-    - What is the current value of stagnation_count?
-    - If stagnation_count >= 3, which foundational assumption is most likely flawed?
+    - What specific new fact, primitive, state boundary, or contradiction did the last experiment produce?
+    - Did the last experiment produce a true KNOWLEDGE_DELTA, or merely a DATA_DELTA (duplicate bytes/logs)?
+    - Was an execution failure caused by tool infrastructure (MEASUREMENT_ERROR) rather than target refutation?
+    - Is an alternative measurement method available for this subgoal?
   confirming_evidence:
-    - "Information Gain > 0: a new confirmed fact (e.g. leaked pointer, verified encryption algorithm) is logged"
-    - "Information Gain > 0: an artifact is carved or unpacked, exposing a new leaf node in the DAG"
-    - "Information Gain > 0: an explicit hypothesis is definitively rejected with disproving evidence"
-    - "Information Gain > 0: a new program state is unlocked or search space is reduced by an order of magnitude"
+    - "KNOWLEDGE_DELTA: a new confirmed scoped claim or validated state transition is logged"
+    - "KNOWLEDGE_DELTA: an explicit hypothesis falsification condition is met by decisive contradictory evidence"
+    - "KNOWLEDGE_DELTA: search space is mathematically reduced or a distinct vulnerability primitive is verified"
   contradicting_evidence:
-    - Modifying script constants repeatedly without understanding why the previous run failed
-    - Treating successful command execution (exit code 0) as progress when no new knowledge was gained
-    - Continuing the same attack path when 3 consecutive experiments produced zero information gain
+    - Treating raw file creation, unanalyzed artifacts, or tool returncode 0 as knowledge gain (DATA_DELTA != KNOWLEDGE_DELTA)
+    - Treating timeouts, permission errors, or tool crashes as negative evidence against a hypothesis
+    - Falsifying or killing hypotheses merely due to budget or repetition limits without real contradiction
   pivot_triggers:
-    - "stagnation_count >= 3: mandatory hypothesis review and strategy pivot"
-    - Same error string received 3 times consecutively
-    - Tool execution hangs, timeouts, or exhausts memory without diagnostic output
+    - Repeated ZERO_INFORMATION outcomes on the same method indicating local dead-end
+    - MEASUREMENT_ERROR indicating missing infrastructure or wrong tool invocation
+    - Decisive logical contradiction contradicting the active hypothesis
   stop_conditions:
-    - Strategy pivot executed and verified by fresh information gain
-    - Challenge solved or escalated with clear assumption challenge to strategic advisor
+    - Strategic operational policy applied (CONTINUE, RETRY_MEASUREMENT, CHANGE_METHOD, DEPRIORITIZE, SUSPEND, REVIEW_MODEL)
+    - Challenge solved via platform parsed verification or escalated with structured assumption challenge
   progress_signals:
-    - Incrementing confirmed facts count or rejected hypotheses count
-    - Transitioning from an unproductive tool (e.g. naive fuzzing) to a precision primitive (e.g. symbolic solver)
+    - Discrete KNOWLEDGE_DELTA recorded (new scoped claim, state transition verified, hypothesis refuted)
+    - Pruning unfeasible parameter space via decisive negative constraint
   failure_recovery:
-    - When stagnation threshold is reached, wipe current tactical plan and perform clean-slate triage
-    - Re-read challenge description and hints from first principles
+    - "On persistent stagnation, enter Novelty policy: preserve observations, claims, and artifact history"
+    - Demote unsupported heuristic assumptions and pivot to alternative measurement methods
 technique:
   steps:
-    - "Initialize Progress Watchdog: maintain stagnation_count = 0 and previous_facts_count."
-    - "Execute Experiment: run specific, hypothesis-driven test script or diagnostic probe."
-    - "Evaluate Information Gain (Delta I): check if the run produced any of the 10 Canonical Progress Signals:"
-    - "  1. New Confirmed Fact (e.g. verified block size, detected ASLR base)."
-    - "  2. New Discovered Artifact (e.g. carved binary, extracted script)."
-    - "  3. New Reachable State (e.g. advanced menu tier, solved PoW)."
-    - "  4. New Leak (e.g. libc pointer, heap address, secret key chunk)."
-    - "  5. New Primitive (e.g. arbitrary read, write-what-where, controlled RIP)."
-    - "  6. New Concrete Hypothesis formulated."
-    - "  7. Hypothesis Definitively Rejected with disproving evidence."
-    - "  8. Search Space Reduced (e.g. eliminated 90% of candidate keys)."
-    - "  9. Environment Difference Discovered (e.g. remote libc identified)."
-    - "  10. Justified Tool Escalation (e.g. moving from strings to decompiler)."
-    - "Update Watchdog State:"
-    - "  - If Delta I > 0: reset stagnation_count = 0; log new facts in session state."
-    - "  - If Delta I == 0: increment stagnation_count += 1."
-    - "Enforce Stagnation Action:"
-    - "  - If stagnation_count == 1: allow 1 refinement with explicit discriminating experiment."
-    - "  - If stagnation_count == 2: issue warning; require alternative hypothesis."
-    - "  - If stagnation_count >= 3: TRIGGER MANDATORY PIVOT. Stop current tool/script immediately."
-    - "Execute Pivot Directive:"
-    - "  1. Hypothesis Review: re-audit the core premise."
-    - "  2. Domain Pivot: check secondary categories (rev -> crypto, pwn -> state-machine)."
-    - "  3. Tool Pivot: switch tooling (GDB -> IDA, regex -> AST parser)."
-    - "  4. Advisor Consultation: request strategic reframing from ChatGPT Web / Strategic Advisor."
+    - "Classify Experiment Outcome into discrete outcome classes:"
+    - "  - KNOWLEDGE_DELTA: new scoped claim, verified state transition, decisive contradiction, search space reduction."
+    - "  - DATA_DELTA_ONLY: bytes generated, duplicate logs, unanalyzed artifacts (does NOT count as progress)."
+    - "  - ZERO_INFORMATION: experiment completed but yielded no new facts, primitives, or constraints."
+    - "  - MEASUREMENT_ERROR: timeout, missing dependency, crash (treat as infra failure, never negative domain evidence)."
+    - "  - BLOCKED_PREREQUISITE: missing required capability or prior state."
+    - "Apply Table-Driven Operational Policy (no magic global constants):"
+    - "  - If KNOWLEDGE_DELTA: reset method repetition counters; proceed on active hypothesis (CONTINUE)."
+    - "  - If DATA_DELTA_ONLY or ZERO_INFORMATION with alternative method available: switch approach (CHANGE_METHOD)."
+    - "  - If MEASUREMENT_ERROR: isolate infrastructure and retry measurement (RETRY_MEASUREMENT)."
+    - "  - If BLOCKED_PREREQUISITE: defer active hypothesis until prerequisite unlocked (SUSPEND)."
+    - "  - If budget exhausted without contradiction: mark hypothesis DEPRIORITIZED (never REFUTED)."
+    - "  - If decisive contradictory evidence matches falsification condition: mark hypothesis REFUTED."
+    - "Execute Policy Directive:"
+    - "  - Domain Pivot: check secondary categories (rev -> crypto, pwn -> state-machine)."
+    - "  - Tool Pivot: switch tooling (GDB -> IDA, regex -> AST parser)."
+    - "  - Novelty Policy: re-audit foundational assumptions without wiping historical observations."
 verification:
-  - Solver never exceeds 3 consecutive zero-information iterations on any single approach.
-  - Strategic pivots result in measurable information gain within 2 iterations.
+  - Data generation alone is never reported as progress without knowledge delta.
+  - Measurement infra failures never convert into negative hypothesis evidence.
+  - Hypotheses transition to REFUTED only upon valid contradictory evidence, never from budget exhaustion.
 failure_modes:
-  - "Infinite Offset Fiddling: adjusting payload offsets by 1 byte 20 times in a row."
-  - "False Progress Illusion: considering 'script executed without Python traceback' as an information gain."
-  - "Sunk Cost Trap: refusing to abandon an attack path after 2 hours because 'it was almost working'."
+  - "Infinite Offset Fiddling: adjusting payload offsets by 1 byte repeatedly with zero information gain."
+  - "False Progress Illusion: considering 'script executed without traceback' or 'file created' as knowledge gain."
+  - "Magic Threshold Traps: killing valid hypotheses after arbitrary failure counts without contradictory evidence."
 tool_hints:
   - ctf-advisor
   - git

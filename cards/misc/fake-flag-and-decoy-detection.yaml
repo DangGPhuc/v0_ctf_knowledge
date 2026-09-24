@@ -64,43 +64,44 @@ reasoning:
     - Does an authoritative platform submission endpoint confirm this candidate?
   confirming_evidence:
     - Disassembly shows active xref from a valid basic block directly verifying or outputting the string
-    - Dynamic execution trace (GDB/QEMU) reaches the print routine during a successful validation run
-    - Independent verification script reproduces the exact cryptographic match against challenge parameters
-    - "Authoritative platform submission returns HTTP 200 {\"status\": \"correct\"} or similar acceptance"
+    - Dynamic execution trace reaches print routine during local verification run
+    - "Authoritative platform parsed response confirms correctness (CORRECT or ALREADY_SOLVED outcome, not HTTP 200 alone)"
   contradicting_evidence:
-    - Zero xrefs to candidate string in IDA Pro / Ghidra
-    - String resides in dead code block preceded by an unconditional jump or impossible predicate (e.g. 1 == 0)
-    - String contains obvious troll/canary keywords ("fake", "nope", "try_harder", "decoy", "rabbit_hole")
-    - Verification function transforms input into a completely different hash length
+    - Concluding an exploit hypothesis is REFUTED merely because an individual candidate flag was rejected by platform
+    - Discarding valid candidates solely because they did not follow the challenge author's intended path
+    - Treating HTTP 200 alone as authoritative proof of success without parsing response body
   pivot_triggers:
-    - Platform rejects candidate flag submission
+    - Platform explicitly rejects candidate flag with incorrect verdict (retains exploit hypothesis, reviews candidate extraction)
     - Static analysis reveals candidate is an unreferenced literal
-    - Memory dump reveals candidate was never loaded into RAM during execution
   stop_conditions:
-    - Authoritative platform confirmation received
-    - Decoy confirmed as false-positive and logged under Rejected Hypotheses
+    - Authoritative platform parsed CORRECT or ALREADY_SOLVED response received
+    - Candidate marked SUSPICIOUS or REJECTED_BY_PLATFORM without falsely refuting underlying exploit mechanism
   progress_signals:
-    - Proving that candidate string is unreachable, pruning false rabbit hole
-    - Identification of genuine dynamic decryption routine previously masked by decoy
+    - Logging provenance for candidate flags to distinguish plausible flags from static decoys
+    - Isolating intended vs unintended solution paths without suppressing valid flags
   failure_recovery:
-    - If candidate flag rejected, immediately audit the algorithm that produced it
-    - Search for alternate cross-references or secondary dynamic libraries
+    - If a candidate flag is rejected by platform, keep the producing hypothesis ACTIVE or DEPRIORITIZED
+    - Re-examine candidate extraction and format rather than declaring exploit mechanism dead
 technique:
   steps:
-    - "Ingest candidate string matching flag format. Mark its epistemic status as CANDIDATE_EVIDENCE (never SOLVED_TRUTH)."
-    - "Trace provenance: locate exact file offset, virtual address, and section of origin."
-    - "Perform Reachability Check: query cross-references (xrefs). If xref count == 0, mark as PROBABLE_DECOY."
-    - "Perform Logic Audit: determine whether candidate is compared directly, decrypted dynamically, or merely printed unconditionally."
-    - "Execute Dynamic Verification: run the binary or solver with the candidate as input and assert clean program exit or success status."
-    - "Submit exclusively to the authoritative platform endpoint. Only close the challenge state upon receiving authoritative success ack."
+    - "Ingest candidate string matching flag format. Set lifecycle status to DETECTED -> PROVENANCE_RECORDED."
+    - "Audit Candidate Provenance: evaluate origin (static .rodata, runtime decrypt, network payload, memory leak)."
+    - "Apply Suspicion Heuristics without Premature Rejection:"
+    - "  - Unreferenced strings or obvious decoy keywords flag candidate as SUSPICIOUS."
+    - "  - SUSPICIOUS candidates remain testable; never discard valid flags merely because they diverge from author intent."
+    - "Enforce Authoritative Submission Verification:"
+    - "  - Submit candidate to platform via hardened write-ahead ledger."
+    - "  - Only parsed platform verdicts (CORRECT, ALREADY_SOLVED) mark authoritative solved truth."
+    - "  - If platform returns INCORRECT: mark candidate REJECTED_BY_PLATFORM; do NOT refute the exploit hypothesis."
+    - "  - If platform times out or resets: mark AMBIGUOUS and follow WAL reconciliation."
 verification:
-  - Candidate string proven reachable through active execution path.
-  - Verification logic accepts the string as valid.
-  - Platform submission endpoint returns confirmed solved response.
+  - Candidate rejection does not refute the exploit mechanism that produced it.
+  - Platform parsed outcome (CORRECT / ALREADY_SOLVED) is the sole authoritative confirmation of solved truth.
+  - No intended-solution-path requirement is enforced for valid flags.
 failure_modes:
-  - "Premature Termination: agent stops analysis immediately upon finding a regex match in strings output."
-  - "Honeypot Entrapment: spending hours reverse engineering an unreachable branch that outputs a decoy."
-  - "Hallucinated Success: reporting the challenge as solved locally while remote platform marks it unsolved."
+  - "Premature Hypothesis Murder: declaring an exploit hypothesis REFUTED because one candidate flag had an off-by-one error."
+  - "Author-Intent Dogmatism: discarding a real flag found via unintended side-channel because it didn't use the 'proper' cipher."
+  - "HTTP 200 False Acceptance: treating web server 200 OK as success when body contains 'Invalid Flag'."
 tool_hints:
   - ida-pro
   - ghidra

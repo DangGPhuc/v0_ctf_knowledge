@@ -172,7 +172,9 @@ The challenge binary contains an unreferenced string `FLAG{<redacted>}` in the `
   - Is the string reachable from the entry point?
   - Does the verification function compare input against this string, or does it transform input into ciphertext?
   - Was the candidate generated dynamically at runtime or extracted statically?
-- **Candidate Flag $\neq$ Solved Truth**: Only authoritative platform API confirmation (`{"status": "correct"}`) closes challenge state.
+- **Candidate Flag $\neq$ Solved Truth**: Only authoritative parsed platform confirmation (`CORRECT` or `ALREADY_SOLVED`) closes challenge state (HTTP 200 alone is not authoritative).
+- **Candidate Rejection $\neq$ Hypothesis Refutation**: A rejected flag string does not refute the exploit mechanism that produced it.
+- **No Intended-Path Requirement**: Unintended side-channel or alternative solutions accepted by the platform are fully valid solved truths.
 
 ---
 
@@ -183,8 +185,8 @@ In lengthy sessions, the LLM context window fills with repetitive disassembly du
 
 ### Reasoning Protocol
 - Compact, stateful artifacts must externalize memory:
-  - `CONFIRMED FACTS`: Bulleted mathematical or structural ground truths.
-  - `REJECTED HYPOTHESES`: Explicitly logged failures with disproving evidence.
+  - `CONFIRMED FACTS`: Scoped claims supported by verified observations.
+  - `REJECTED HYPOTHESES`: Hypotheses disproven by explicit falsification conditions; reopenable if their refuting basis collapses.
   - `CURRENT OBJECTIVE`: Singular focus for the next experiment.
 
 ---
@@ -224,12 +226,13 @@ The agent modifies an exploit script slightly (changing padding from 40 to 48, t
 
 ### Reasoning Protocol
 - **Autonomous Progress Watchdog**:
-  - Measure **Information Gain** ($\Delta I$) for every iteration.
-  - If $\Delta I == 0$ for 3 consecutive iterations:
-    - Halt script tweaking immediately.
-    - Increment `stagnation_count`.
-    - Force an assumption audit: Which premise is unverified?
-    - Trigger strategic pivot (change tool, test sub-primitive, or query strategic advisor).
+  - Classify outcome: `KNOWLEDGE_DELTA`, `DATA_DELTA_ONLY`, `ZERO_INFORMATION`, `MEASUREMENT_ERROR`, `BLOCKED_PREREQUISITE`.
+  - Apply **Table-Driven Operational Policy**:
+    - Data delta alone (bytes generated, duplicate logs) does NOT constitute progress.
+    - Tool timeout / execution failure (`MEASUREMENT_ERROR`) must never be treated as negative domain evidence.
+    - If repetitive zero-information occurs with an alternative method available: trigger `CHANGE_METHOD`.
+    - Budget exhaustion transitions a hypothesis to `DEPRIORITIZED`, never `REFUTED`.
+    - Only explicit falsification conditions met by real contradictory evidence transition hypotheses to `REFUTED`.
 
 ---
 
@@ -248,8 +251,8 @@ The challenge features a novel primitive (e.g., custom virtual machine, hardware
 ## 12. Evidence-First Recovery Protocol
 
 When an attack fails:
-1. **Do not guess**: Formulate a hypothesis $H$.
-2. **Design a discriminating experiment**: What single observation would prove $H$ true and disprove $\neg H$?
-3. **Run the experiment**: Capture raw stdout, stderr, or network bytes.
-4. **Update belief state**: Log the result under Confirmed Facts or Rejected Hypotheses.
-5. **Decide**: Continue path, pivot secondary category, or escalate to human/advisor.
+1. **Do not guess**: Formulate a hypothesis $H$ with explicit expected evidence and falsification condition.
+2. **Design a discriminating experiment**: What single observation would decisively discriminate between $H$ and $\neg H$?
+3. **Capture immutable observation**: Store raw execution telemetry (`ObservationEvent`) without subjective claims.
+4. **Targeted dependency re-evaluation**: Re-evaluate directly dependent claims and hypotheses without globally wiping state.
+5. **Decide via operational policy**: Continue, change method, deprioritize, or escalate to strategic advisor.
