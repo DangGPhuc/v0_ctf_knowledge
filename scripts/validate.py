@@ -72,14 +72,21 @@ def scan_full_repo_for_secrets() -> list[str]:
             for m in FLAG_PATTERN.finditer(text):
                 flag_val = m.group(2)
                 if not is_placeholder_flag(flag_val):
-                    errors.append(f"Plaintext flag found in {p.relative_to(ROOT)}: {m.group(0)}")
+                    errors.append(f"Plaintext flag pattern matched in {p.relative_to(ROOT)} (redacted)")
 
             # Check credentials
             for pat, desc in CREDENTIAL_PATTERNS:
                 if pat.search(text):
-                    errors.append(f"{desc} in {p.relative_to(ROOT)}")
+                    errors.append(f"{desc} pattern matched in {p.relative_to(ROOT)} (redacted)")
 
     return errors
+
+MEANINGLESS_PLACEHOLDERS = {"todo", "tbd", "n/a", "none", "xxx", "test", "fixme", "placeholder"}
+
+VALID_STATEFULNESS_LEVELS = {"none", "low", "medium", "high"}
+VALID_INSTANCE_TYPES = {
+    "static", "remote-fixed", "ephemeral", "per-team", "dynamic", "attack-defense", "unknown"
+}
 
 def validate_all_cards(card_schema: dict) -> tuple[list[str], set[str]]:
     errors = []
@@ -127,6 +134,93 @@ def validate_all_cards(card_schema: dict) -> tuple[list[str], set[str]]:
             ref_path = ROOT / ref
             if not ref_path.exists():
                 errors.append(f"Dangling source_ref '{ref}' in {rel} (target does not exist)")
+
+        # 6. Schema v2 validation rules
+        schema_version = data.get("schema_version", 1)
+        if isinstance(schema_version, int) and schema_version >= 2:
+            # Secondary categories validation
+            if "secondary_categories" in data:
+                sec_cats = data.get("secondary_categories")
+                if not isinstance(sec_cats, list):
+                    errors.append(f"secondary_categories in {rel} must be a list")
+                else:
+                    sec_set = set()
+                    for sc in sec_cats:
+                        if sc not in CANONICAL_CATEGORIES:
+                            errors.append(f"Non-canonical secondary category '{sc}' in {rel}")
+                        if sc == cat:
+                            errors.append(f"Primary category '{cat}' is duplicated in secondary_categories in {rel}")
+                        if sc in sec_set:
+                            errors.append(f"Duplicate secondary category '{sc}' in {rel}")
+                        sec_set.add(sc)
+
+            # Statefulness validation
+            if "statefulness" in data:
+                st = data.get("statefulness")
+                if not isinstance(st, dict):
+                    errors.append(f"statefulness in {rel} must be an object")
+                else:
+                    level = st.get("level")
+                    if level not in VALID_STATEFULNESS_LEVELS:
+                        errors.append(f"Invalid statefulness.level '{level}' in {rel} (must be one of {sorted(VALID_STATEFULNESS_LEVELS)})")
+
+            # Instance model validation
+            if "instance_model" in data:
+                im = data.get("instance_model")
+                if not isinstance(im, dict):
+                    errors.append(f"instance_model in {rel} must be an object")
+                else:
+                    itype = im.get("type")
+                    if itype not in VALID_INSTANCE_TYPES:
+                        errors.append(f"Invalid instance_model.type '{itype}' in {rel} (must be one of {sorted(VALID_INSTANCE_TYPES)})")
+
+            # Remote-local asymmetry validation
+            if "remote_local_asymmetry" in data:
+                rla = data.get("remote_local_asymmetry")
+                if not isinstance(rla, dict):
+                    errors.append(f"remote_local_asymmetry in {rel} must be an object")
+                elif "possible" in rla and not isinstance(rla.get("possible"), bool):
+                    errors.append(f"remote_local_asymmetry.possible in {rel} must be a boolean")
+
+            # Check for meaningless values in key text fields
+            for field in ["summary", "title"]:
+                val = str(data.get(field, "")).strip().lower()
+                if val in MEANINGLESS_PLACEHOLDERS or len(val) < 5:
+                    errors.append(f"Obviously meaningless or empty value for '{field}' in {rel}")
+
+            for list_field in ["signals", "challenge_shapes", "anti_automation_signals"]:
+                for item in data.get(list_field, []):
+                    item_str = str(item).strip().lower()
+                    if item_str in MEANINGLESS_PLACEHOLDERS or len(item_str) < 3:
+                        errors.append(f"Obviously meaningless item '{item}' in {list_field} of {rel}")
+
+            # Require at least one reasoning element for cards declaring advanced challenge dynamics
+            has_advanced_dynamics = any(
+                k in data and bool(data[k])
+                for k in ["challenge_shapes", "anti_automation_signals", "statefulness", "remote_local_asymmetry"]
+            )
+            if has_advanced_dynamics:
+                reasoning = data.get("reasoning")
+                has_reasoning = False
+                if isinstance(reasoning, dict):
+                    for rkey in [
+                        "initial_questions", "confirming_evidence", "contradicting_evidence",
+                        "pivot_triggers", "stop_conditions", "progress_signals", "failure_recovery"
+                    ]:
+                        items = reasoning.get(rkey)
+                        if isinstance(items, list) and len(items) > 0 and any(isinstance(x, str) and len(x.strip()) > 3 for x in items):
+                            has_reasoning = True
+                            break
+                    if not has_reasoning and "hypothesis_discipline" in reasoning:
+                        hd = reasoning.get("hypothesis_discipline")
+                        if isinstance(hd, dict) and any(bool(v) for v in hd.values()):
+                            has_reasoning = True
+
+                if not has_reasoning:
+                    errors.append(
+                        f"Schema v2 card {rel} declares challenge dynamics (shapes/anti-automation/statefulness/asymmetry) "
+                        f"but lacks at least one useful reasoning element in 'reasoning'"
+                    )
 
     return errors, seen_ids
 

@@ -1,0 +1,14 @@
+challenge_name: Echoes of War & Speak My Language
+category: forensics
+year: 2025
+event: CyberShield CTF 2025
+points: 100
+solvers:
+  - L0n3_W0lf
+tags:
+  - file-signature
+  - magic-bytes
+  - header-repair
+  - hex-edit
+techniques_used:
+  - forensics.file-signature.header-repair

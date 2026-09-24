@@ -52,13 +52,50 @@ def generate_index_and_manifest():
                 "tool_hints": data.get("tool_hints", []),
                 "last_verified": data.get("last_verified", "2026-09-18"),
             }
+            if "secondary_categories" in data:
+                entry["secondary_categories"] = data["secondary_categories"]
+            if "challenge_shapes" in data:
+                entry["challenge_shapes"] = data["challenge_shapes"]
+            if "anti_automation_signals" in data:
+                entry["anti_automation_signals"] = data["anti_automation_signals"]
+            if "statefulness" in data and isinstance(data["statefulness"], dict):
+                entry["statefulness_level"] = data["statefulness"].get("level")
+            if "remote_local_asymmetry" in data and isinstance(data["remote_local_asymmetry"], dict):
+                entry["remote_local_asymmetry"] = data["remote_local_asymmetry"].get("possible", False)
+            if "instance_model" in data and isinstance(data["instance_model"], dict):
+                if "type" in data["instance_model"]:
+                    entry["instance_type"] = data["instance_model"]["type"]
+                if "generation_sensitive" in data["instance_model"]:
+                    entry["generation_sensitive"] = data["instance_model"]["generation_sensitive"]
+            if "artifact_flow" in data and isinstance(data["artifact_flow"], list):
+                art_types = set()
+                for step in data["artifact_flow"]:
+                    if isinstance(step, dict):
+                        if "from" in step and step["from"]:
+                            art_types.add(step["from"])
+                        if "to" in step and step["to"]:
+                            art_types.add(step["to"])
+                if art_types:
+                    entry["artifact_types"] = sorted(list(art_types))
+            if "reasoning" in data and isinstance(data["reasoning"], dict):
+                rtags = []
+                for k in ["initial_questions", "confirming_evidence", "contradicting_evidence",
+                          "pivot_triggers", "stop_conditions", "progress_signals", "failure_recovery"]:
+                    if data["reasoning"].get(k):
+                        rtags.append(k)
+                if "hypothesis_discipline" in data["reasoning"]:
+                    rtags.append("hypothesis_discipline")
+                if rtags:
+                    entry["reasoning_tags"] = rtags
+
             entries.append(entry)
         except Exception as e:
             print(f"[WARN] Error indexing {card_path}: {e}")
 
     manifest = {
         "repository": "DangGPhuc/v0_ctf_knowledge",
-        "version": "2.0.0",
+        "version": "2.1.0",
+        "supported_schemas": ["schema_v1", "schema_v2"],
         "total_active_cards": len(entries),
         "categories": category_counts,
         "index_file": "index.jsonl",
@@ -97,8 +134,8 @@ def main():
 
         # Read existing manifest
         existing_manifest = json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))
-        for k in ["repository", "version", "total_active_cards", "categories", "index_file", "schemas"]:
-            if existing_manifest.get(k) != manifest.get(k):
+        for k in ["repository", "version", "supported_schemas", "total_active_cards", "categories", "index_file", "schemas"]:
+            if k in manifest and existing_manifest.get(k) != manifest.get(k):
                 print(f"[FAIL] manifest.json drift in field '{k}':\n  Committed: {existing_manifest.get(k)}\n  Generated: {manifest.get(k)}")
                 sys.exit(1)
 

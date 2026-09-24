@@ -1,0 +1,14 @@
+challenge_name: Flag Keepers
+category: crypto
+year: 2025
+event: CSCV 2025 (Sinh viên An ninh mạng)
+points: 500
+solvers:
+  - BKSEC
+tags:
+  - aes-gcm
+  - ghash
+  - tag-forgery
+  - gf2-128
+techniques_used:
+  - crypto.aes-gcm.ghash-tag-collision

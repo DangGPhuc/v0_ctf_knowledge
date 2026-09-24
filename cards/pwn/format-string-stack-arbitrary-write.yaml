@@ -19,25 +19,41 @@ preconditions:
 - Input string reaches format argument of printf
 technique:
   steps:
-  - Determine direct stack parameter offset using %p.%p.%p.%p...
-  - Leak libc base address or binary base address by reading stack pointers.
-  - Compute target GOT entry address or saved return address on stack.
-  - Craft format string payload utilizing %<val>c%<offset> to write target address
-    byte-by-byte.
-  - Trigger redirected function call (e.g. exit -> win function or puts -> system).
+  - Determine direct stack parameter offset using `%p.%p.%p.%p` or cyclic markers
+    to find exactly where input buffer begins on stack.
+  - Leak libc base address or binary base address by reading stack pointers at identified
+    offsets (e.g. `%15$p`).
+  - 'Check binary mitigations: if Partial RELRO, target GOT entries; if Full RELRO,
+    target saved return address on stack or TLS destructors.'
+  - Craft format string write payload using short/byte writes (`%hn` or `%hhn`) via
+    `pwntools.fmtstr_payload` or manual width padding `%<val>c%<offset>$n`.
+  - Position target addresses at the end of the format string in 64-bit binaries to
+    avoid premature null-byte string termination.
+  - Trigger redirected execution path (e.g. `printf` return, `exit` hook, or looped
+    `main` iteration).
 verification:
-- Verify exploit payload or constraint solver against challenge environment or test
-  oracle
+- Assert leaked pointer ends in expected page-aligned offset (ends in `000` for base
+  addresses).
+- Verify that memory inspection in GDB shows target address overwritten with intended
+  pointer value.
+- Exploit spawns interactive shell or triggers win function locally and remotely.
 failure_modes:
-- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+- In 64-bit binaries, placing write addresses at the beginning of the format string
+  inserts leading null bytes, terminating printf parsing before specifiers are read.
+- Crash at `movaps` in `system()` or `do_system()` due to 16-byte stack misalignment
+  upon function redirection.
+- 'Buffer expansion overflow: writing massive integer values with `%<val>c` exhausts
+  input/output buffers or causes remote timeout.'
+- Positional argument `$` disallowed or glibc `_FORTIFY_SOURCE` format string checks
+  aborting execution when `%n` writes to read-only/unmapped pages.
 version_constraints: []
 tool_hints:
 - pwntools
 - gdb
-reusable_snippets: []
+- gef
 source_refs:
 - writeups/pwn_format-string-stack-arbitrary-write.yaml
-last_verified: '2026-09-18'
+last_verified: '2026-09-24'
 quality:
   confidence: high
   reusable: true

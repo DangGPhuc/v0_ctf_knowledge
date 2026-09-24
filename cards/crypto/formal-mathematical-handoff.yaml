@@ -1,0 +1,59 @@
+schema_version: 1
+id: crypto.formal-mathematical-handoff
+title: 'Contract: Formal Mathematical Handoff Specification'
+kind: reference
+category: crypto
+tags:
+- formal-handoff
+- mathematical-kernel
+- contracts
+- lattice
+- verification
+status: active
+summary: Formal abstraction contract decoupling messy CTF challenge artifacts from
+  their underlying mathematical kernel. Defines strict fields (objective, domain,
+  variables, constraints, modulus, bounds, verification) and enforces that external
+  mathematical specialist results remain unauthoritative candidates requiring independent
+  local replay.
+signals:
+- Cryptographic primitive reduces to clean Diophantine or polynomial system
+- High-dimension integer kernel or bounded CVP/SVP lattice reduction required
+- SMT/SAT constraint model extracted from non-standard cryptographic construction
+- Delegating formal mathematical derivation to specialized solver or advisor
+preconditions:
+- Local source audit has extracted exact numerical constraints and bounds
+- Challenge context, flags, and tokens stripped from numerical workspace
+technique:
+  steps:
+  - 'Extract mathematical kernel: isolate variables, numerical matrices, modulus,
+    and algebraic relations from challenge code.'
+  - 'Populate formal handoff schema: objective, domain, variable domains and bounds,
+    exact constraints, normalization conventions, and serialized JSON artifacts.'
+  - Explicitly define coordinate ordering and endianness to eliminate orientation
+    errors.
+  - Define deterministic algebraic verification equations in the handoff contract.
+  - Submit handoff to specialized solver, SMT engine, or mathematical assistant.
+  - Treat solver output as an unverified candidate; independently replay solution
+    locally against original challenge data.
+verification:
+- Candidate solution strictly satisfies every constraint and bound listed in the handoff
+  specification.
+- Replaying recovered candidate against original challenge ciphertext or remote oracle
+  confirms full correctness.
+failure_modes:
+- Treating specialist or model output as authoritative truth without local execution
+  and replay.
+- Omission of modulus, coordinate ordering, or sign convention leading to solvable
+  equations on wrong field.
+- Leaking CTF narrative or challenge artifacts into pure mathematical workspace.
+tool_hints:
+- python3
+- sagemath
+- z3-solver
+- fpylll
+source_refs:
+- references/crypto/formal-mathematical-handoff.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

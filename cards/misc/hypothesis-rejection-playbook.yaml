@@ -1,0 +1,108 @@
+schema_version: 2
+id: misc.hypothesis-rejection-playbook
+title: 'Reasoning: Negative Knowledge & Discriminating Hypothesis Rejection'
+kind: reference
+category: misc
+secondary_categories:
+  - rev
+  - pwn
+  - crypto
+  - web
+  - forensics
+tags:
+  - meta
+  - reasoning
+  - hypothesis-rejection
+  - negative-knowledge
+  - discriminating-experiment
+status: active
+summary: >
+  Falsification-driven reasoning framework that prioritizes negative knowledge (proving what a challenge is NOT).
+  Requires every formulated hypothesis to specify expected evidence, contradicting evidence, and a cheap
+  discriminating experiment. Emphasizes experiments that test multiple hypotheses simultaneously (e.g. distinguishing
+  packing vs encryption vs custom container with a single entropy/magic test) and mandates logging rejected hypotheses
+  to prevent redundant execution loops.
+signals:
+  - Multiple plausible hypotheses compete to explain challenge behavior (e.g. Is it packed, encrypted, or a VM?)
+  - Solver oscillates between different attack strategies without definitively proving or disproving any of them
+  - Significant time spent exploring dead ends because failed avenues were not recorded as negative knowledge
+  - Expensive brute force or complex tooling considered before running simple discriminating checks
+challenge_shapes:
+  - ambiguous
+  - multi-hypothesis
+  - deceptive
+anti_automation_signals:
+  - hypothesis-thrashing
+  - unrecorded-failure
+statefulness:
+  level: low
+  state_sources:
+    - rejected-hypotheses-registry
+  reset_risks:
+    - forgetting-negative-knowledge-causes-loops
+remote_local_asymmetry:
+  possible: false
+artifact_flow:
+  - from: competing-hypotheses-set
+    operation: discriminating-falsification-experiment
+    to: reduced-hypothesis-space
+    evidence: entropy distributions, magic byte offsets, protocol response variations
+reasoning:
+  initial_questions:
+    - What are the top 2-3 mutually exclusive hypotheses currently explaining the observed phenomena?
+    - For each hypothesis, what specific evidence would decisively prove it false?
+    - What is the single cheapest experiment that can discriminate between Hypothesis A and Hypothesis B?
+    - Has this hypothesis already been tested and rejected in a previous turn or by another subagent?
+  confirming_evidence:
+    - Running a 2-second entropy and header check disproves H1 (packing) and H3 (custom container), leaving H2 (AES encryption)
+    - Sending a single single-quote probe (') returns an unhandled database syntax error, falsifying NoSQL/flat-file hypotheses
+    - Checking imports disproves custom crypto if OpenSSL/libcrypto symbols are actively imported
+  contradicting_evidence:
+    - Repeating an attack strategy that was tested and failed 5 turns earlier
+    - Formulating hypotheses that lack falsification criteria (untestable assertions)
+    - Conducting experiments that only produce ambiguous results without discriminating power
+  pivot_triggers:
+    - Discriminating experiment returns conclusive contradicting evidence for current working hypothesis
+    - All hypotheses in current set rejected; requires generating novel hypotheses from first principles
+  stop_conditions:
+    - Single surviving hypothesis verified by confirming evidence
+    - All rejected hypotheses recorded with explicit disproving logs
+  progress_signals:
+    - Number of plausible hypotheses reduced from 5 down to 1
+    - Search space pruned by 90% via a single negative knowledge discovery
+  failure_recovery:
+    - If all known hypotheses are rejected, conduct an assumption audit on the challenge category and input format
+    - Query Strategic Advisor (ChatGPT Web) with the list of rejected hypotheses and their disproving evidence
+technique:
+  steps:
+    - "Enumerate Competing Hypotheses: articulate H_1, H_2, ... H_n explaining the challenge mystery."
+    - "Define Discriminating Matrix:"
+    - "  - For each H_i: list Expected Observation vs Contradicting Observation."
+    - "Design a Multiplexed Discriminating Experiment:"
+    - "  - Example: Given H1 (UPX Packing), H2 (Symmetric Encryption), H3 (Archive):"
+    - "  - Run 'binwalk -B + entropy scan'. If entropy > 7.8 and no UPX magic -> Rejects H1 and H3 simultaneously."
+    - "Execute Cheap Test: prioritize the fastest, least computationally expensive test first."
+    - "Log Negative Knowledge: when H_k is falsified, immediately append it to [REJECTED HYPOTHESES]:"
+    - "  - Format: '- REJECTED: H_k because [observable proof]. Do not revisit.'"
+    - "Prune Execution Tree: eliminate all tools, scripts, and queries associated with rejected branches."
+    - "Advance with Surviving Hypothesis: allocate deep analysis resources only to hypotheses that survived falsification."
+verification:
+  - Falsified hypotheses are never re-attempted during the session.
+  - The remaining hypothesis matches all observable challenge behaviors.
+failure_modes:
+  - "Amnesia Loops: re-running a discarded exploit approach after losing context in long conversations."
+  - "Indiscriminate Probing: running experiments that return identical results regardless of which hypothesis is true."
+  - "Refusal to Discard: clinging to a pet hypothesis despite definitive evidence showing it is false."
+tool_hints:
+  - binwalk
+  - ent
+  - file
+  - curl
+  - python3
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/TOOL_ESCALATION_PLAYBOOK.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

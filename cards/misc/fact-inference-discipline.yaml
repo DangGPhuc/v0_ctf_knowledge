@@ -1,0 +1,99 @@
+schema_version: 2
+id: misc.fact-inference-discipline
+title: 'Reasoning: Epistemic Fact vs Inference Separation Protocol'
+kind: reference
+category: misc
+secondary_categories:
+  - rev
+  - pwn
+  - crypto
+  - web
+  - forensics
+tags:
+  - meta
+  - reasoning
+  - epistemic-discipline
+  - fact-partitioning
+  - inference-rules
+status: active
+summary: >
+  Epistemic governance protocol preventing autonomous agents from conflating raw observations
+  with subjective interpretations. Establishes a strict three-tier epistemic classification
+  (CONFIRMED FACT, SUPPORTED INFERENCE, SPECULATION). Mandates that raw tool output is never
+  equated to an unverified interpretation (e.g. observing 16-byte block size is a fact; claiming
+  the algorithm is AES is an inference until keys or S-boxes are verified).
+signals:
+  - Agent makes unverified assertions ("This binary uses AES-CBC", "The vulnerability is SQL injection") based solely on string occurrences
+  - Exploit scripts fail because an inferred premise was treated as an absolute constraint
+  - Discrepancy between what tool outputs actually show vs what the agent's summary claims
+  - Inferences promoted to baseline truths without passing a discriminating experiment
+challenge_shapes:
+  - deceptive
+  - high-ambiguity
+  - subtle-crypto
+  - masked-vulnerability
+anti_automation_signals:
+  - confirmation-bias
+  - premature-conclusion
+statefulness:
+  level: none
+remote_local_asymmetry:
+  possible: false
+artifact_flow:
+  - from: raw-tool-output
+    operation: epistemic-partitioning
+    to: verified-fact-base
+    evidence: execution stdout, memory dumps, disassembly slices, network captures
+reasoning:
+  initial_questions:
+    - What did the tool output literally observe (bytes, return codes, offsets)?
+    - What part of my current belief is an interpretation or mental model?
+    - Is this claim a CONFIRMED FACT, a SUPPORTED INFERENCE, or pure SPECULATION?
+    - What specific discriminating test would prove or falsify this inference?
+  confirming_evidence:
+    - "CONFIRMED FACT: Directly observed data verified by deterministic tool output (e.g. file size is 4096 bytes, libc puts address ends in 0x690)"
+    - "SUPPORTED INFERENCE: Interpretation backed by strong contextual evidence but not directly proven (e.g. cipher uses 16-byte blocks and PKCS#7 padding, likely AES or Camellia)"
+    - "SPECULATION: Plausible hypothesis without direct evidential backing (e.g. \"Author probably used default admin credentials\")"
+  contradicting_evidence:
+    - Storing an inference inside the "Confirmed Facts" block of the session state
+    - Building a 50-line exploit script based on speculation without running a 1-line verification probe
+    - Hallucinating that a function is AES because it imports a crypto library, when it actually uses XOR
+  pivot_triggers:
+    - An experiment designed to exploit an "inferred fact" fails completely
+    - Discovering that raw data contradicts the working interpretation
+  stop_conditions:
+    - All operational premises underlying the exploit are promoted to CONFIRMED FACT status through independent tests
+  progress_signals:
+    - Successfully promoting a SUPPORTED INFERENCE to a CONFIRMED FACT via a targeted probe
+    - Eliminating a SPECULATION that failed an empirical check
+  failure_recovery:
+    - When an attack fails, demote all unverified premises back to SPECULATION
+    - Re-examine the original raw tool output to verify if the initial interpretation was justified
+technique:
+  steps:
+    - "Ingest Raw Observation: capture exact stdout, stderr, byte string, or disassembler output."
+    - "Apply Epistemic Triage:"
+    - "  1. Level 1 (CONFIRMED FACT): What was literally observed without any interpretation? (e.g. 'Binary contains string AES_encrypt', 'HTTP status code is 500')."
+    - "  2. Level 2 (SUPPORTED INFERENCE): What logical deduction is supported by the facts? (e.g. 'Application may use AES encryption; 500 error may indicate unhandled SQL syntax error')."
+    - "  3. Level 3 (SPECULATION): What unproven possibilities exist? (e.g. 'Key might be stored in environment variable')."
+    - "Partition Session State: maintain explicit markdown headers in scratchpads separating [CONFIRMED FACTS] from [WORKING HYPOTHESES]."
+    - "Enforce Promotion Discipline: NEVER write an item into [CONFIRMED FACTS] unless it was verified by an independent, repeatable experiment."
+    - "Design Invalidation Probes: before committing significant effort to an inference, execute a cheap 1-step test to validate it."
+verification:
+  - Zero unverified inferences present in the Confirmed Facts knowledge base.
+  - Every operational assumption in exploit code traces back to an observed tool output.
+failure_modes:
+  - "Epistemic Bleed: an agent reads 'block size 16' and writes 'We know the cipher is AES-128-CBC', ignoring 10 other 16-byte block ciphers."
+  - "Hallucinated Primitives: assuming an endpoint has an SQL database because the URL has ?id=1, when it actually reads a static JSON file."
+  - "Confirmation Bias: ignoring tool outputs that contradict the favorite hypothesis while highlighting weak coincidences."
+tool_hints:
+  - python3
+  - gdb
+  - curl
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/TOOL_ESCALATION_PLAYBOOK.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

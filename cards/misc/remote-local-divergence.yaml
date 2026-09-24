@@ -1,0 +1,116 @@
+schema_version: 2
+id: misc.remote-local-divergence
+title: 'Reasoning: Remote vs Local Environment Divergence & Asymmetry Triage'
+kind: reference
+category: misc
+secondary_categories:
+  - pwn
+  - web
+  - rev
+tags:
+  - meta
+  - asymmetry
+  - remote-local
+  - environment
+  - container
+  - libc
+status: active
+summary: >
+  Protocol for identifying, isolating, and resolving disparities between local analysis
+  environments and remote challenge runtimes. Enforces an explicit 3-tier fact partition
+  (LOCAL_CONFIRMED, REMOTE_CONFIRMED, ASSUMED_SHARED) to prevent silent promotion of local
+  assumptions to remote ground truth.
+signals:
+  - Exploit or script functions reliably against local binary or container but fails against remote socket
+  - Distributed challenge archive omits libc, loader, or backend configuration files
+  - Server banner or HTTP response headers indicate an OS, runtime version, or web server differing from host
+  - Remote service behavior suggests dynamic per-instance randomization or server-side secret generation
+  - Local binary requires external resource (database, environment variable, flag file) not provided in attachment
+challenge_shapes:
+  - asymmetric
+  - remote-coupled
+  - containerized
+  - dynamic-configuration
+anti_automation_signals:
+  - environment-divergence
+  - unprovided-dependencies
+  - runtime-randomization
+statefulness:
+  level: medium
+  state_sources:
+    - remote-process-aslr
+    - container-environment-variables
+    - remote-database-contents
+  reset_risks:
+    - remote-connection-resets-process-memory
+remote_local_asymmetry:
+  possible: true
+  signals:
+    - local-libc-build-differs-from-remote
+    - remote-has-unbundled-database-or-secrets
+    - remote-uses-different-aslr-or-seccomp-profile
+  consequences:
+    - local-offsets-and-one-gadgets-fail-remotely
+    - unmodeled-remote-environment-causes-silent-crash
+artifact_flow:
+  - from: local-fixture
+    operation: dynamic-fingerprinting
+    to: environment-congruent-fixture
+    evidence: libc GOT leaks, HTTP server headers, banner analysis
+reasoning:
+  initial_questions:
+    - What specific environmental factors differ between my local analysis container and the remote host?
+    - Which facts have been independently verified on the remote endpoint vs merely assumed from local inspection?
+    - Is libc, dynamic linker (ld.so), or interpreter version identical on both sides?
+    - Are there server-side generated secrets or dynamic files that never exist in the local challenge bundle?
+  confirming_evidence:
+    - Leaked GOT function pointers match a specific remote libc build distinct from local host libc
+    - Remote banner (e.g. Ubuntu 20.04 vs Ubuntu 24.04) confirms kernel and glibc architecture discrepancy
+    - HTTP response headers reveal differing server software or proxy buffering behavior
+    - Server returns specific error code indicating missing remote environment variable or database record
+  contradicting_evidence:
+    - Assuming local gadget offsets, stack alignment, or heap chunk sizes apply identically to remote instance
+    - Silently promoting an ASSUMED_SHARED property to REMOTE_CONFIRMED without network verification
+    - Treating remote failure as a network glitch rather than an environmental divergence
+  pivot_triggers:
+    - Local exploit succeeds 100% of the time, remote exploit fails 100% of the time
+    - Initial remote memory leak yields addresses ending in offsets incompatible with local libc
+    - Remote service closes connection immediately upon payload delivery
+  stop_conditions:
+    - Remote environment fully fingerprinted and reproduced locally (via patchelf/docker)
+    - Exploit verified working against both local congruent fixture and remote endpoint
+  progress_signals:
+    - Successful identification of remote libc version via libc-database or symbol hash lookup
+    - Reproduction of remote crash locally using matched container image
+  failure_recovery:
+    - Re-examine initial leak primitives to extract multiple libc functions (e.g. puts + __libc_start_main)
+    - Deploy minimal probe payload to test 16-byte stack alignment (e.g. ret gadget insertion)
+technique:
+  steps:
+    - "Establish Tri-Partite Fact Partition: divide all working hypotheses into LOCAL_CONFIRMED, REMOTE_CONFIRMED, and ASSUMED_SHARED."
+    - "Audit Environmental Dependencies: inspect local binary for dynamic library bindings (ldd), required files, and hardcoded paths."
+    - "Probe Remote Endpoint: send non-destructive probe to capture banner, HTTP headers, or prompt behavior."
+    - "Fingerprint Remote Runtime: execute leak primitive to obtain at least two function addresses from GOT or runtime tables."
+    - "Identify Remote Dependencies: query libc-database or package registry using leaked offsets to determine exact remote build."
+    - "Harmonize Local Environment: patch local binary with patchelf / pwninit using the matched remote libc and linker, or construct equivalent Dockerfile."
+    - "Verify Exploit Congruence: validate that payload functions against the harmonized local container before remote transmission."
+verification:
+  - Exploit payloads validated on locally congruent fixture succeed on remote target without modifications.
+  - Leaked remote pointers match published distribution offsets in the identified remote library.
+failure_modes:
+  - "Silent Promotion Trap: treating local host libc as ground truth for remote server."
+  - "Alignment Blindness: forgetting that 64-bit glibc do_system requires RSP+8 to be 16-byte aligned."
+  - "Ghost Hunting: debugging exploit logic for hours when the only issue was a 0x10 byte offset difference in libc."
+tool_hints:
+  - pwninit
+  - patchelf
+  - libc-database
+  - curl
+  - docker
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/CSCV_ASCIS_PATTERN_NOTES.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

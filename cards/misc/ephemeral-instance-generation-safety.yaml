@@ -1,0 +1,115 @@
+schema_version: 2
+id: misc.ephemeral-instance-generation-safety
+title: 'Reasoning: Ephemeral Instance Generation Safety & Stale Evidence Invalidation'
+kind: reference
+category: misc
+secondary_categories:
+  - pwn
+  - web
+tags:
+  - meta
+  - ephemeral-instance
+  - generation-safety
+  - container-reset
+  - state-staleness
+status: active
+summary: >
+  Operational safety protocol for managing dynamic, containerized CTF challenge instances.
+  Prevents solvers from submitting stale flags or relying on invalidated evidence after a container restart.
+  Enforces explicit tracking of instance generation IDs, connection coordinates, and TTL expiry timestamps,
+  requiring that evidence generation strictly equals current generation before accepting results.
+signals:
+  - Target service is deployed as an on-demand container via CTFd or challenge portal (15-30 minute TTL)
+  - Connection host, port, or access token changes after instance expiration or manual container restart
+  - "Target server uses dynamic flags generated per instance (e.g. FLAG{<redacted>})"
+  - Leaked ASLR memory addresses or session cookies suddenly stop functioning on a re-launched target
+  - Solver runs asynchronous or background tasks that outlive the container lifecycle
+challenge_shapes:
+  - ephemeral-container
+  - ttl-bounded
+  - dynamic-endpoint
+anti_automation_signals:
+  - container-timeout
+  - dynamic-port-rotation
+  - per-instance-flag-generation
+statefulness:
+  level: high
+  state_sources:
+    - container-generation-id
+    - port-and-host-mapping
+    - instance-ttl-timer
+  reset_risks:
+    - container-restart-wipes-all-memory-and-tokens
+    - old-commands-target-dead-ports
+remote_local_asymmetry:
+  possible: true
+  signals:
+    - container-port-closed-after-ttl-expiry
+    - dynamic-flag-differs-from-earlier-run
+  consequences:
+    - submitting-expired-instance-flag-returns-incorrect
+artifact_flow:
+  - from: platform-instance-metadata
+    operation: generation-binding
+    to: validated-active-connection-target
+    evidence: container start timestamp, generation ID, dynamic port mapping
+reasoning:
+  initial_questions:
+    - What is the active instance generation ID and remaining time-to-live (TTL)?
+    - Did the container restart between the time a memory leak was obtained and the exploit payload was sent?
+    - Is the flag static or dynamically generated at container spin-up?
+    - Does this background task or exploit command point to the current generation's IP and port?
+  confirming_evidence:
+    - "Generation ID check confirms: generation_candidate == generation_active"
+    - Target port is open and responsive to health-check pings
+    - Leaked heap/libc addresses match the active process memory map of the current container
+    - Candidate flag retrieved within the active container's lifetime accepted by platform
+  contradicting_evidence:
+    - Submitting a flag retrieved from a container that expired 10 minutes ago
+    - Sending ROP payloads using libc base addresses leaked from an earlier container instance
+    - Exploitation script hardcodes a port number from a previous ephemeral session
+  pivot_triggers:
+    - Socket connection refused or timeout indicating container expired
+    - Platform reports "Instance expired" or generates new host:port credentials
+    - Candidate flag rejected by platform because it belongs to an expired container run
+  stop_conditions:
+    - Exploit pipeline automated to execute end-to-end within a single active instance generation
+    - Flag verified against current generation before submission
+  progress_signals:
+    - Synchronizing solver target coordinates with latest platform container launch
+    - Automated exploit executes in < 30 seconds, well within container TTL
+  failure_recovery:
+    - When container expires, immediately wipe all cached memory leaks, session cookies, and temporary files
+    - Launch fresh instance, update host:port in config, and run fully automated end-to-end exploit script
+technique:
+  steps:
+    - "Record Instance Metadata: capture generation_id, host, port, start_time, and ttl_seconds."
+    - "Tag All Evidence with Generation ID: every leaked pointer, token, or intermediate output must record generation_id."
+    - "Monitor TTL Expiry: establish a safety margin (e.g. if remaining_time < 3 minutes, do not begin complex multi-step exploits; extend or restart)."
+    - "Enforce Pre-Exploit Liveness Check: send non-destructive ping before sending high-value exploit payloads."
+    - "Detect Container Restarts: if port changes or connection drops, declare GENERATION_RESET."
+    - "Invalidate Stale Evidence upon Reset:"
+    - "  - PURGE: all leaked memory pointers (ASLR base, heap chunks)."
+    - "  - PURGE: all session tokens, cookies, and database IDs."
+    - "  - PRESERVE: binary logic, decompiler findings, protocol specifications."
+    - "Enforce Pre-Submission Generation Matching: verify candidate_flag.generation_id == current_instance.generation_id."
+    - "Submit Verified Flag immediately to platform before container can expire."
+verification:
+  - All communication targets verified active IP:port belonging to the current generation.
+  - Candidate flag submission occurs while the container instance is confirmed running.
+failure_modes:
+  - "Ghost Hunting on Expired Ports: running exploits against a dead port whose container was terminated."
+  - "Stale Flag Submission: submitting a flag from a previous container that the platform already marked as expired."
+  - "Asynchronous Cross-Contamination: background worker sending payloads derived from Generation 1 into Generation 2."
+tool_hints:
+  - curl
+  - nc
+  - pwntools
+  - python3
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/INSTANCE_MODEL_REASONING.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

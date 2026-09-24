@@ -1,0 +1,14 @@
+challenge_name: DNS Exfil
+category: forensics
+year: 2025
+event: CSCV 2025 (Sinh viên An ninh mạng)
+points: 400
+solvers:
+  - BKSEC
+tags:
+  - pcap
+  - dns
+  - exfiltration
+  - stream-reassembly
+techniques_used:
+  - forensics.pcap.dns-exfiltration-reconstruction

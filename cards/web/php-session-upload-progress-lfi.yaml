@@ -1,0 +1,45 @@
+schema_version: 1
+id: web.php.session-upload-progress-lfi
+title: 'Technique: PHP_SESSION_UPLOAD_PROGRESS LFI to RCE Race Condition'
+kind: technique
+category: web
+tags:
+  - php
+  - lfi
+  - session-upload-progress
+  - race-condition
+  - rce
+status: active
+summary: Exploits PHP session upload progress functionality combined with Local File Inclusion (LFI). By sending a multipart file upload with a custom PHP_SESSION_UPLOAD_PROGRESS key containing PHP code, an attacker races to include the temporary session file before it is unlinked upon upload completion.
+signals:
+  - Target runs PHP with an active Local File Inclusion vulnerability
+  - phpinfo or default configuration shows session.upload_progress.enabled is On
+  - session.upload_progress.cleanup is On (requires race condition window)
+  - session.save_path is known or discoverable (typically /tmp or /var/lib/php/sessions)
+preconditions:
+  - LFI endpoint can include arbitrary local file paths
+  - Client can send concurrent HTTP multipart requests with custom session cookies
+technique:
+  steps:
+    - Verify session.upload_progress.enabled is On (default in PHP 5.4+).
+    - Determine session.save_path from phpinfo or test standard paths (/tmp, /var/lib/php/sessions).
+    - Choose a deterministic PHPSESSID cookie value (e.g. PHPSESSID=session_pwn_race) mapping to /tmp/sess_session_pwn_race.
+    - "Construct a large multipart POST request: include PHP_SESSION_UPLOAD_PROGRESS field containing PHP webshell payload, and attach a large dummy file to keep upload in flight."
+    - Concurrently launch GET requests to the LFI endpoint including page=/tmp/sess_session_pwn_race and shell command.
+    - While the POST upload is in flight, PHP writes the progress data into the session file, allowing the GET thread to execute it before cleanup unlinks the file.
+verification:
+  - Concurrent LFI request executes injected command and returns command stdout in HTTP response.
+failure_modes:
+  - session.upload_progress.prefix is stripped or disabled in php.ini.
+  - Race condition window missed due to sequential HTTP connection handling (must use threaded concurrent sockets).
+  - Open_basedir restriction preventing inclusion from /tmp or session storage directory.
+tool_hints:
+  - python3
+  - requests
+  - curl
+source_refs:
+  - writeups/web_acs_session-upload-lfi.yaml
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

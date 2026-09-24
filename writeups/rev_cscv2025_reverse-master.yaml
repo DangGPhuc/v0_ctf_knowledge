@@ -1,0 +1,14 @@
+challenge_name: Reverse Master
+category: rev
+year: 2025
+event: CSCV 2025 (Sinh viên An ninh mạng)
+points: 450
+solvers:
+  - BKSEC
+tags:
+  - arm64
+  - neon
+  - simd
+  - vector-instructions
+techniques_used:
+  - rev.arm-neon.simd-intrinsics

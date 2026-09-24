@@ -1,0 +1,126 @@
+schema_version: 2
+id: misc.hybrid-category-routing
+title: 'Reasoning: Hybrid Category Triage & Multi-Domain Capability Routing'
+kind: reference
+category: misc
+secondary_categories:
+  - rev
+  - pwn
+  - web
+  - crypto
+  - forensics
+tags:
+  - meta
+  - hybrid
+  - reasoning
+  - routing
+  - multi-domain
+  - capability-pivot
+status: active
+summary: >
+  Operational protocol for decomposing challenges that cross multiple CTF domains.
+  Establishes that challenge author platform labels are merely initial priors,
+  identifies secondary domain requirements from observable signals, and routes
+  tooling and subagents based on required capabilities rather than category labels.
+signals:
+  - Challenge labeled rev contains cryptographic S-boxes, finite field arithmetic, or curve parameters
+  - Challenge labeled pwn requires solving Proof-of-Work, complex text-adventure game logic, or multi-state protocol negotiation
+  - Challenge labeled web serves WebAssembly or heavily obfuscated client bundles implementing verification logic
+  - Challenge labeled forensics extracts an LNK/PowerShell script that downloads and injects an obfuscated PE binary
+  - Challenge labeled crypto communicates over custom binary protocol frames or stateful socket connections
+  - Discovered artifacts require analysis tools outside the platform category default toolset
+challenge_shapes:
+  - layered
+  - multi-stage
+  - polyglot
+  - native-extension
+  - protocol-gated
+anti_automation_signals:
+  - domain-misdirection
+  - decoy-primitives
+  - false-category-label
+statefulness:
+  level: medium
+  state_sources:
+    - transport-layer-session
+    - application-state-machine
+    - multi-tier-protocol-negotiation
+  reset_risks:
+    - protocol-timeout-resets-state
+    - invalid-verb-aborts-handshake
+remote_local_asymmetry:
+  possible: true
+  signals:
+    - local-binary-missing-server-verifier
+    - remote-service-enforces-pow-gate
+  consequences:
+    - local-solver-must-mock-remote-protocol-state
+artifact_flow:
+  - from: platform-attachment
+    operation: multi-signal-inspection
+    to: domain-capability-graph
+    evidence: extracted strings, imports, constant tables, network endpoints
+reasoning:
+  initial_questions:
+    - What mathematical or execution capability is actually required to unlock the flag?
+    - Does the challenge author label match the true sink vulnerability, or is it merely the outer container?
+    - What secondary domains are present in the decompiled code, network capture, or protocol frames?
+    - Is there an explicit state transition required before reaching the target logic?
+  confirming_evidence:
+    - "rev + crypto: Decompilation reveals Rijndael S-boxes, MD5 IVs, or BigInt modular exponentiation routines"
+    - "rev + native: Managed bytecode (.NET/Java/Python) invokes native dynamic libraries (JNI/PInvoke/ctypes)"
+    - "rev + packing: High section entropy (> 7.2) with few import symbols and initial unpacking stub"
+    - "pwn + protocol: Socket interaction expects structured binary headers, length-value framing, or HMAC authentication"
+    - "pwn + state-machine: Buffer overflow or UAF reachable only after advancing through game menus or account tiers"
+    - "web + crypto: Authentication relies on custom HMAC tokens, CBC-MAC cookies, or client-side encrypted state"
+    - "web + rev: Browser application executes WebAssembly (WASM) or compiled Electron helper binaries"
+    - "forensics + rev: Carved payload contains executable headers (MZ/ELF) requiring static disassembly"
+    - "forensics + crypto: Recovered network traffic contains encrypted protocol streams requiring key reconstruction"
+    - "forensics + malware: Incident triage reveals LNK -> PowerShell -> reflective DLL -> C2 beaconing"
+    - "crypto + protocol: Custom threshold/ZKP scheme requiring interactive challenge-response message exchanges"
+    - "misc + stego + crypto: Audio/image carving yields ciphertext needing key recovery from file metadata"
+  contradicting_evidence:
+    - Challenge author label is assumed to be the sole required domain
+    - Solver attempts to invert cryptographic primitives using binary decompiler symbolic execution (e.g. Z3 on AES)
+    - Solver treats network protocol frames as unstructured text lines
+  pivot_triggers:
+    - Identification of secondary domain primitive that cannot be solved by primary category tools
+    - Zero progress after 3 attempts using primary category tooling
+    - Discovery of leaf artifact whose MIME type belongs to a different domain
+  stop_conditions:
+    - Challenge decomposed into ordered sequence of domain stages
+    - Specialized subagent or playbook mapped to each stage
+  progress_signals:
+    - Successful extraction of leaf payload from outer wrapper
+    - Reconstruction of protocol state machine enabling reachability to inner logic
+  failure_recovery:
+    - Re-examine outer container for unextracted resources or environment assumptions
+    - Audit all discovered constants against cryptographic databases
+technique:
+  steps:
+    - "Ingest challenge and record platform category as initial prior P(cat), not ground truth."
+    - "Execute multi-signal surface scan: run file, strings, binwalk, checksec, and inspect imports/endpoints."
+    - "Identify secondary domain indicators: cryptographic constants, protocol state loops, managed-to-native bridges."
+    - "Map challenge domain graph: identify Outer Wrapper Domain, Protocol Gateway Domain, and Vulnerability Sink Domain."
+    - "Route execution: dispatch appropriate domain playbook (e.g., ctf-crypto for algebraic verification, ctf-pwn for memory corruption)."
+    - "Re-evaluate routing whenever an artifact transition exposes a new leaf node."
+verification:
+  - Correct domain playbooks matched to each phase of the challenge pipeline.
+  - Subagent or solver operates directly on the true vulnerability sink rather than outer wrapper stubs.
+failure_modes:
+  - "Category Blindness: treating a crypto challenge as pure reverse engineering because it was distributed as an ELF binary."
+  - "S-Box Inversion Hallucination: attempting to solve symmetric ciphers symbolically with Z3 instead of finding the key leak or nonce reuse."
+  - "Ignoring Protocol Preconditions: sending exploit payloads before satisfying the challenge state machine."
+tool_hints:
+  - ida-pro
+  - ghidra
+  - sagemath
+  - pwntools
+  - volatility3
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/CSCV_ASCIS_PATTERN_NOTES.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

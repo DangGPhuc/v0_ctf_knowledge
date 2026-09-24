@@ -1,0 +1,47 @@
+schema_version: 1
+id: crypto.schnorr-frost.nonce-reuse
+title: 'Technique: Schnorr / FROST Threshold Signature Nonce Cache Reuse'
+kind: technique
+category: crypto
+tags:
+  - schnorr
+  - frost
+  - threshold-signature
+  - nonce-reuse
+  - ecdsa
+status: active
+summary: Exploits ephemeral nonce or state caching in Schnorr or FROST threshold signature services. Reusing ephemeral commitments across two distinct messages enables direct linear subtraction to recover the joint private key.
+signals:
+  - BIP0340 or Schnorr signature scheme implemented in challenge service
+  - Multi-party FROST threshold signing protocol with session IDs or timestamp caching
+  - Signature commitment R or signer nonce shares identical across requests
+  - Nonce cache TTL or sliding window allowing multiple queries within the same epoch
+preconditions:
+  - Ability to request signatures on two distinct messages within the same cache window
+  - Signer subset and session blinding factor are identical or computable
+technique:
+  steps:
+    - Query service endpoint to retrieve public verification key and curve parameters.
+    - Identify nonce caching mechanism; inspect whether nonces are cached per client ID, signer subset, or time epoch (e.g. 90-second TTL).
+    - Send two distinct messages m_1 and m_2 within the same caching epoch using the same client parameters to receive signatures (R_1, s_1) and (R_2, s_2).
+    - Unblind signatures if session blinding was applied; z_j = (s_j - beta_j) mod n.
+    - Compute challenges c_1 = Hash(R, P, m_1) and c_2 = Hash(R, P, m_2).
+    - "Solve linear system: since z_1 = k + c_1 * x and z_2 = k + c_2 * x, subtract equations to eliminate ephemeral nonce k: x = (z_1 - z_2) * (c_1 - c_2)^(-1) mod n."
+    - Use recovered private key x to sign target authorization message and retrieve flag.
+verification:
+  - Multiply recovered private key x by curve generator G; assert x * G == Joint Public Key P.
+  - Assert manufactured signature (R, s) verifies under standard BIP0340 verification routine.
+failure_modes:
+  - Exceeding cache TTL window resulting in a newly generated nonce for the second signature.
+  - Challenge hash implementation difference (tagged hash prefix missing, or byte order reversed).
+  - Computing modular inverse over curve field order p instead of scalar group order n.
+tool_hints:
+  - python3
+  - ecdsa
+  - pycryptodome
+source_refs:
+  - writeups/crypto_cscv2025_frost-meets.yaml
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

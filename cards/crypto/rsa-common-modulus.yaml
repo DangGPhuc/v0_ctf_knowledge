@@ -1,0 +1,48 @@
+schema_version: 1
+id: crypto.rsa.common-modulus
+title: 'Technique: RSA Common Modulus Attack with Coprime Exponents'
+kind: technique
+category: crypto
+tags:
+- rsa
+- common-modulus
+- xgcd
+- extended-euclidean
+status: active
+summary: Exploits multiple encryptions of the same plaintext under the same RSA modulus
+  n with distinct coprime public exponents e_1 and e_2 using the Extended Euclidean
+  Algorithm.
+signals:
+- Same RSA modulus n published with two or more different public exponents e_1, e_2
+- Multiple ciphertexts c_1, c_2 given corresponding to the same plaintext message
+- gcd(e_1, e_2) == 1
+preconditions:
+- Modulus n is identical for both ciphertexts
+- gcd(e_1, e_2) == 1 (exponents are mutually coprime)
+technique:
+  steps:
+  - Verify that both public keys share the identical modulus n.
+  - 'Check that exponents are coprime: assert gcd(e_1, e_2) == 1.'
+  - Apply the Extended Euclidean Algorithm (xgcd in Sage/Python) to find integers
+    a and b such that a * e_1 + b * e_2 = 1.
+  - 'Because one coefficient (e.g. a or b) will be negative, compute modular inverse:
+    if a < 0, compute c_1_inv = pow(c_1, -1, n) and term_1 = pow(c_1_inv, -a, n);
+    else term_1 = pow(c_1, a, n).'
+  - Compute plaintext m = (term_1 * term_2) mod n.
+  - Convert integer m to bytes using big-endian byte decoding.
+verification:
+- Assert pow(m, e_1, n) == c_1.
+- Assert pow(m, e_2, n) == c_2.
+failure_modes:
+- Forgetting to take the modular inverse when coefficient a or b is negative in pow().
+- Different plaintexts were encrypted under each key (e.g. unique padding or timestamps).
+tool_hints:
+- python3
+- sagemath
+- gmpy2
+source_refs:
+- writeups/crypto_acs_common-rsa.yaml
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

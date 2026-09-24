@@ -1,23 +1,27 @@
 {
   "repository": "DangGPhuc/v0_ctf_knowledge",
-  "version": "2.0.0",
-  "total_active_cards": 32,
+  "version": "2.1.0",
+  "supported_schemas": [
+    "schema_v1",
+    "schema_v2"
+  ],
+  "total_active_cards": 76,
   "categories": {
     "blockchain": 1,
     "boot2root": 1,
     "cloud": 3,
-    "crypto": 4,
-    "forensics": 1,
+    "crypto": 16,
+    "forensics": 7,
     "hardware": 1,
-    "misc": 7,
-    "pwn": 5,
-    "rev": 4,
-    "web": 5
+    "misc": 19,
+    "pwn": 8,
+    "rev": 10,
+    "web": 10
   },
   "index_file": "index.jsonl",
   "schemas": {
     "technique_card": "schemas/technique-card.schema.json",
     "writeup_meta": "schemas/writeup-meta.schema.json"
   },
-  "generated_at": "2026-09-18T16:16:41.107189+00:00"
+  "generated_at": "2026-09-24T19:29:34.337793+00:00"
 }

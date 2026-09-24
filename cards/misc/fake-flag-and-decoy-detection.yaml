@@ -1,0 +1,116 @@
+schema_version: 2
+id: misc.fake-flag-and-decoy-detection
+title: 'Reasoning: Decoy Flags & Anti-Automation False-Success Defense'
+kind: technique
+category: misc
+secondary_categories:
+  - rev
+  - forensics
+  - web
+  - pwn
+tags:
+  - meta
+  - anti-automation
+  - decoy
+  - fake-flag
+  - verification
+  - provenance
+status: active
+summary: >
+  Defense protocol against decoy flags, unreferenced constant traps, dead-code branches,
+  and deceptive victory messages. Enforces strict provenance auditing: treats candidate
+  strings solely as candidate evidence, requires reachability and acceptance verification,
+  and mandates authoritative platform confirmation before marking a challenge solved.
+signals:
+  - Multiple distinct strings matching the flag format found via static strings search
+  - Flag-like string located in .rodata or data section without incoming cross-references (xrefs)
+  - Code contains conditional branch comparing input against dummy string while genuine routine decrypts separate buffer
+  - "Binary contains fake victory message (\"Congratulations! Flag is: ...\") located inside dead or unreachable code"
+  - Web page HTML comments or script files contain flag-like tokens alongside active validation endpoints
+challenge_shapes:
+  - deceptive
+  - honey-token
+  - dead-code-guarded
+  - multi-branch
+anti_automation_signals:
+  - fake-flag
+  - decoy-strings
+  - honeypot-branches
+  - simulated-success
+statefulness:
+  level: low
+  state_sources:
+    - candidate-provenance-record
+  reset_risks:
+    - false-positive-closes-session-prematurely
+remote_local_asymmetry:
+  possible: true
+  signals:
+    - local-sample-contains-dummy-flag-placeholder
+    - remote-server-generates-dynamic-flag-at-runtime
+  consequences:
+    - submitting-static-decoy-fails-on-remote-platform
+artifact_flow:
+  - from: candidate-string
+    operation: provenance-verification
+    to: verified-submission-candidate
+    evidence: cross-reference graph, execution trace, dynamic verification oracle
+reasoning:
+  initial_questions:
+    - Where did this candidate string originate (static section, dynamic memory, unreferenced constant)?
+    - Is the code containing or generating this candidate reachable from the program entry point?
+    - Does the challenge verification logic compare user input against this candidate, or does it transform it?
+    - Is there an encrypted real value stored beside this plaintext fake value?
+    - Does an authoritative platform submission endpoint confirm this candidate?
+  confirming_evidence:
+    - Disassembly shows active xref from a valid basic block directly verifying or outputting the string
+    - Dynamic execution trace (GDB/QEMU) reaches the print routine during a successful validation run
+    - Independent verification script reproduces the exact cryptographic match against challenge parameters
+    - "Authoritative platform submission returns HTTP 200 {\"status\": \"correct\"} or similar acceptance"
+  contradicting_evidence:
+    - Zero xrefs to candidate string in IDA Pro / Ghidra
+    - String resides in dead code block preceded by an unconditional jump or impossible predicate (e.g. 1 == 0)
+    - String contains obvious troll/canary keywords ("fake", "nope", "try_harder", "decoy", "rabbit_hole")
+    - Verification function transforms input into a completely different hash length
+  pivot_triggers:
+    - Platform rejects candidate flag submission
+    - Static analysis reveals candidate is an unreferenced literal
+    - Memory dump reveals candidate was never loaded into RAM during execution
+  stop_conditions:
+    - Authoritative platform confirmation received
+    - Decoy confirmed as false-positive and logged under Rejected Hypotheses
+  progress_signals:
+    - Proving that candidate string is unreachable, pruning false rabbit hole
+    - Identification of genuine dynamic decryption routine previously masked by decoy
+  failure_recovery:
+    - If candidate flag rejected, immediately audit the algorithm that produced it
+    - Search for alternate cross-references or secondary dynamic libraries
+technique:
+  steps:
+    - "Ingest candidate string matching flag format. Mark its epistemic status as CANDIDATE_EVIDENCE (never SOLVED_TRUTH)."
+    - "Trace provenance: locate exact file offset, virtual address, and section of origin."
+    - "Perform Reachability Check: query cross-references (xrefs). If xref count == 0, mark as PROBABLE_DECOY."
+    - "Perform Logic Audit: determine whether candidate is compared directly, decrypted dynamically, or merely printed unconditionally."
+    - "Execute Dynamic Verification: run the binary or solver with the candidate as input and assert clean program exit or success status."
+    - "Submit exclusively to the authoritative platform endpoint. Only close the challenge state upon receiving authoritative success ack."
+verification:
+  - Candidate string proven reachable through active execution path.
+  - Verification logic accepts the string as valid.
+  - Platform submission endpoint returns confirmed solved response.
+failure_modes:
+  - "Premature Termination: agent stops analysis immediately upon finding a regex match in strings output."
+  - "Honeypot Entrapment: spending hours reverse engineering an unreachable branch that outputs a decoy."
+  - "Hallucinated Success: reporting the challenge as solved locally while remote platform marks it unsolved."
+tool_hints:
+  - ida-pro
+  - ghidra
+  - gdb
+  - rabin2
+  - curl
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/CSCV_ASCIS_PATTERN_NOTES.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

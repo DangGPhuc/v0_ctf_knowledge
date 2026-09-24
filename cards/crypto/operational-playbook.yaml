@@ -1,0 +1,53 @@
+schema_version: 1
+id: crypto.operational-playbook
+title: 'Operational Playbook: Cryptography Triage & Attack SOP'
+kind: reference
+category: crypto
+tags:
+  - playbook
+  - category-sop
+  - attack-router
+  - cheap-checks
+  - triage
+status: active
+summary: Standard operating procedure and triage router for CTF cryptography. Enforces cheap discriminating checks (roots, GCDs, smooth orders, nonce equality) before expensive lattice or factorization routines.
+signals:
+  - Mathematical encryption or signature scheme in challenge files
+  - Python or Sage script implementing custom or standard crypto primitives
+  - Moduli, public keys, ciphertexts, signature pairs, or oracle access provided
+  - Complex constraint system over integers or finite fields
+preconditions:
+  - Challenge files preserved unmodified in workspace
+  - Deterministic test script running against local Python or SageMath
+technique:
+  steps:
+    - Audit artifact formats and rule out pure encodings (Base64, hex, ROT, multi-layer XOR).
+    - Inspect primitive construction and compare parameters against standard implementations.
+    - Execute cheap discriminating tests in order (GCDs across moduli, integer roots, common modulus, small-d, smooth orders).
+    - Formulate explicit hypothesis with computational budget before escalating to expensive solvers.
+    - Decouple cleanly isolated mathematical problems into formal mathematical handoff for specialist or SMT/lattice solver.
+    - Deterministically verify candidate solution locally by re-encrypting or verifying against all original constraints.
+verification:
+  - Candidate plaintext re-encrypts to challenge ciphertext under challenge parameters.
+  - Candidate signature verifies under challenge public key and standard algorithm.
+  - Recovered secret satisfies all original algebraic congruences and bounds.
+failure_modes:
+  - Unbounded factorization or BKZ reduction launched without checking bit-length or dimension.
+  - Endianness mismatch between byte arrays and big integers (`big` vs `little`).
+  - Modular residues left in `[0, q)` instead of centered in `[-q/2, q/2]` for lattice reduction.
+  - Transposed lattice basis matrix feeding column vectors where rows are expected.
+  - Trusting printable fragments as true plaintext without full re-encryption verification.
+tool_hints:
+  - python3
+  - sagemath
+  - gmpy2
+  - pycryptodome
+  - z3-solver
+  - fpylll
+source_refs:
+  - references/crypto/operational-playbook.md
+  - references/crypto/attack-router.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

@@ -1,0 +1,13 @@
+challenge_name: CommonRSA
+category: crypto
+year: 2023
+event: ASEAN Cyber Shield Hacking Contest
+points: 100
+solvers:
+  - to016
+tags:
+  - rsa
+  - common-modulus
+  - xgcd
+techniques_used:
+  - crypto.rsa.common-modulus

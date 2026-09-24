@@ -1,0 +1,14 @@
+challenge_name: FROST-MeetS
+category: crypto
+year: 2025
+event: CSCV 2025 (Sinh viên An ninh mạng)
+points: 500
+solvers:
+  - BKSEC
+tags:
+  - schnorr
+  - frost
+  - threshold-signature
+  - nonce-reuse
+techniques_used:
+  - crypto.schnorr-frost.nonce-reuse

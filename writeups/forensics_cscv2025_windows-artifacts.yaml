@@ -1,0 +1,15 @@
+challenge_name: NostalgiaS & Case AlphaS
+category: forensics
+year: 2025
+event: CSCV 2025 (Sinh viên An ninh mạng)
+points: 500
+solvers:
+  - BKSEC
+tags:
+  - windows
+  - disk-forensics
+  - bitlocker
+  - appdata
+  - registry
+techniques_used:
+  - forensics.windows.artifact-correlation

@@ -1,0 +1,51 @@
+schema_version: 1
+id: crypto.linear-recurrence.matrix-exponentiation
+title: 'Technique: Fast Linear Recurrence via Transition Matrix Exponentiation'
+kind: technique
+category: crypto
+tags:
+- recurrence
+- fibonacci
+- matrix-exponentiation
+- fast-power
+- number-theory
+status: active
+summary: Computes the k-th term of high-order linear recurrences (such as Fibonacci
+  or generalized linear constant-coefficient recurrences) in O(d^3 * log k) time via
+  matrix exponentiation, bypassing O(k) loops.
+signals:
+- Key or pad generation defined by linear recurrence sequence F_{k} = a*F_{k-1} +
+  b*F_{k-2}
+- Extremely large index k (e.g. k >= 2^24 or 0xC0FFEE) causing linear loops to hang
+- Modulus or hash digest derived from the k-th sequence element
+preconditions:
+- Recurrence relation is linear with constant coefficients
+- Target index k is an integer
+technique:
+  steps:
+  - 'Express the linear recurrence in state transition matrix form: for F_k = c_1
+    * F_{k-1} + c_2 * F_{k-2}, transition matrix M = [[c_1, c_2], [1, 0]].'
+  - Notice that [F_{k+1}, F_k]^T = M^k * [F_1, F_0]^T.
+  - Implement binary matrix exponentiation in O(d^3 * log k) over integer ring ZZ
+    or finite field Z/mZ.
+  - In SageMath, define G = matrix(ZZ, [[c_1, c_2], [1, 0]]) and compute G^k directly
+    or use built-in `fibonacci(k)`.
+  - Extract the required coordinate to recover the secret key or decryption pad.
+verification:
+- 'Small k ground truth test: compare M^k for k in [1..10] against naive recurrence
+  loop output.'
+- Assert generated sequence satisfies recurrence equation locally.
+failure_modes:
+- 'Off-by-one error in exponent k: check whether initial state corresponds to index
+  0 or 1.'
+- Unbounded integer bit growth when recurrence is not taken modulo m (ensure Sage
+  memory allows large integers or compute modulo hash input format).
+tool_hints:
+- sagemath
+- python3
+source_refs:
+- references/crypto/advanced-math.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

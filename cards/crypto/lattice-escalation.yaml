@@ -1,0 +1,52 @@
+schema_version: 1
+id: crypto.lattice-escalation
+title: 'Technique: Bounded Error Lattice Escalation Gate (LLL / CVP / Babai)'
+kind: technique
+category: crypto
+tags:
+  - lattice
+  - lll
+  - cvp
+  - lwe
+  - hnp
+  - babai
+  - bkz
+status: active
+summary: Standard operating procedure and escalation gate for converting small noisy modular equations, partial nonce leakage, or bounded error relations into centered lattice bases, applying LLL and Babai nearest plane before expensive BKZ reduction.
+signals:
+  - Linear equations modulo q with small noise or sparse secret vector
+  - Hidden Number Problem (HNP) with biased or partial signature nonces
+  - Learning With Errors (LWE) or Ring-LWE public samples A * s + e = b (mod q)
+  - Small root finding for multivariate modular polynomials
+preconditions:
+  - Noise vector or target secret has strictly bounded infinity norm significantly smaller than modulus q
+  - Modular equations can be flattened into matrix-vector form A * x = b (mod q)
+technique:
+  steps:
+    - "Singularity audit: identify what is genuinely small (error vector e, secret scalar s, or nonce correction delta)."
+    - "Algebraic variable elimination: eliminate auxiliary or unconstrained variables algebraically to minimize lattice dimension before basis construction."
+    - "Center modular residues: shift all modular constants and samples from [0, q) to centered interval [-q/2, q/2]."
+    - "Coordinate scaling: weight target coordinates in the basis matrix so that the expected target vector has balanced Euclidean norm across all dimensions."
+    - "Basis reduction budget: run LLL first (fast, <30s). Test Babai nearest plane / CVP embedding."
+    - "Escalate to BKZ only if dimension is bounded (dim <= 60) and LLL reduction gap is insufficient."
+    - "Vector validation: check that recovered vector satisfies original congruences and sample equations, not merely small Euclidean length."
+verification:
+  - Recovered vector coordinates satisfy bound constraint.
+  - Candidate vector substituted into original system reproduces sample vector b modulo q.
+  - Decryption with recovered secret successfully decrypts challenge ciphertext.
+failure_modes:
+  - Modular residues left uncentered in [0, q), shifting average error norm to q/2 and preventing LLL convergence.
+  - Transposing basis matrix (using columns instead of rows or vice versa in Sage/fpylll).
+  - Launching unbudgeted high-blocksize BKZ (block size > 50) on high-dimensional instances without algebraic reduction.
+  - Mistaking an arbitrary short vector found by LLL for the target secret without verifying congruences.
+tool_hints:
+  - sagemath
+  - python3
+  - fpylll
+source_refs:
+  - references/crypto/lattice-and-lwe.md
+  - references/crypto/deep_dives/high-dimension-lattice.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

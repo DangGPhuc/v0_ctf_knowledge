@@ -1,0 +1,53 @@
+schema_version: 1
+id: rev.llvm.bitcode-disassembly
+title: 'Technique: LLVM Bitcode Disassembly & Intermediate Representation Static Triage'
+kind: technique
+category: rev
+tags:
+- llvm
+- bitcode
+- disassembly
+- intermediate-representation
+- static-analysis
+status: active
+summary: Identifies and decompiles LLVM bitcode files (.bc or binary containers with
+  BC\xc0\xde magic bytes) into human-readable LLVM Intermediate Representation (.ll)
+  using llvm-dis for high-level logic and constraint extraction.
+signals:
+- File command identifies "LLVM bitcode" or binary contains magic bytes `BC\xc0\xde`
+- Binary file fails standard ELF/PE disassembly but exhibits compiler-generated structure
+- File extension is `.bc` or `.bin` containing LLVM IR wrapper
+preconditions:
+- LLVM toolchain utilities (`llvm-dis`, `opt`) installed and available in terminal
+technique:
+  steps:
+  - 'Verify file signature: inspect first 4 bytes for LLVM bitcode magic number (0xDEC04342
+    / `BC\xc0\xde`).'
+  - 'Disassemble bitcode to textual representation: execute `llvm-dis input.bin -o
+    output.ll`.'
+  - 'Analyze SSA (Static Single Assignment) form: inspect functions, basic blocks,
+    and `%` register assignments.'
+  - 'Locate comparison operations: search for `icmp eq` or `icmp ne` instructions
+    validating user input.'
+  - Extract hardcoded comparison buffers or cryptographic keys directly from LLVM
+    global variables (`@.str`, `@key`).
+  - Map logic to Python equivalent script or solve branch conditions using Z3 solver.
+verification:
+- Disassembled `.ll` file contains valid LLVM assembly matching target architecture
+  data layout.
+- Candidate password or key extracted from SSA analysis satisfies the validation logic.
+failure_modes:
+- Attempting to disassemble bitcode with raw x86/ARM disassembler instead of `llvm-dis`.
+- Version incompatibility between LLVM bitcode producer version and installed `llvm-dis`
+  utility.
+tool_hints:
+- llvm-dis
+- opt
+- clang
+- python3
+source_refs:
+- references/rev/specialized-rev.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

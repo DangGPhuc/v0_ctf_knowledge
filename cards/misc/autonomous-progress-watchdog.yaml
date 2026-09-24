@@ -1,0 +1,127 @@
+schema_version: 2
+id: misc.autonomous-progress-watchdog
+title: 'Reasoning: Autonomous Progress Watchdog & Stagnation-Driven Strategy Pivot'
+kind: reference
+category: misc
+secondary_categories:
+  - rev
+  - pwn
+  - crypto
+  - web
+  - forensics
+tags:
+  - meta
+  - watchdog
+  - progress-tracking
+  - stagnation
+  - information-gain
+  - strategy-pivot
+status: active
+summary: >
+  Core meta-reasoning protocol for detecting and breaking autonomous execution loops.
+  Mandates that every solver iteration or experiment be evaluated strictly for INFORMATION GAIN (Delta I).
+  Maintains a stagnation counter (stagnation_count); if consecutive iterations yield zero information gain,
+  forces an immediate halt to script tweaking and mandates a strategic pivot (assumption challenge,
+  category re-evaluation, tool escalation, or strategic advisor consultation).
+signals:
+  - Solver runs near-identical commands (e.g. tweaking offsets by +/- 4 bytes) over multiple consecutive turns
+  - Script output produces identical error messages or crash dumps across repeated executions
+  - Search or fuzzing runs without reducing the remaining hypothesis search space
+  - Agent repeats a rejected hypothesis previously proven false in earlier turns
+  - Context window accumulates repetitive command outputs without extracting new structured facts
+challenge_shapes:
+  - deceptive
+  - high-complexity
+  - multi-path
+  - blind-alley
+anti_automation_signals:
+  - loop-entrapment
+  - rabbit-hole
+  - infinite-search-space
+statefulness:
+  level: low
+  state_sources:
+    - stagnation-counter
+    - information-gain-history
+  reset_risks:
+    - ignoring-stagnation-wastes-session-time
+remote_local_asymmetry:
+  possible: false
+artifact_flow:
+  - from: experiment-execution-result
+    operation: information-gain-assessment
+    to: strategic-decision-directive
+    evidence: delta-information metrics, updated confirmed facts, rejected hypotheses
+reasoning:
+  initial_questions:
+    - What specific new fact, primitive, or artifact did the last experiment produce?
+    - Did the last experiment reduce the remaining hypothesis search space, or merely consume time?
+    - What is the current value of stagnation_count?
+    - If stagnation_count >= 3, which foundational assumption is most likely flawed?
+  confirming_evidence:
+    - "Information Gain > 0: a new confirmed fact (e.g. leaked pointer, verified encryption algorithm) is logged"
+    - "Information Gain > 0: an artifact is carved or unpacked, exposing a new leaf node in the DAG"
+    - "Information Gain > 0: an explicit hypothesis is definitively rejected with disproving evidence"
+    - "Information Gain > 0: a new program state is unlocked or search space is reduced by an order of magnitude"
+  contradicting_evidence:
+    - Modifying script constants repeatedly without understanding why the previous run failed
+    - Treating successful command execution (exit code 0) as progress when no new knowledge was gained
+    - Continuing the same attack path when 3 consecutive experiments produced zero information gain
+  pivot_triggers:
+    - "stagnation_count >= 3: mandatory hypothesis review and strategy pivot"
+    - Same error string received 3 times consecutively
+    - Tool execution hangs, timeouts, or exhausts memory without diagnostic output
+  stop_conditions:
+    - Strategy pivot executed and verified by fresh information gain
+    - Challenge solved or escalated with clear assumption challenge to strategic advisor
+  progress_signals:
+    - Incrementing confirmed facts count or rejected hypotheses count
+    - Transitioning from an unproductive tool (e.g. naive fuzzing) to a precision primitive (e.g. symbolic solver)
+  failure_recovery:
+    - When stagnation threshold is reached, wipe current tactical plan and perform clean-slate triage
+    - Re-read challenge description and hints from first principles
+technique:
+  steps:
+    - "Initialize Progress Watchdog: maintain stagnation_count = 0 and previous_facts_count."
+    - "Execute Experiment: run specific, hypothesis-driven test script or diagnostic probe."
+    - "Evaluate Information Gain (Delta I): check if the run produced any of the 10 Canonical Progress Signals:"
+    - "  1. New Confirmed Fact (e.g. verified block size, detected ASLR base)."
+    - "  2. New Discovered Artifact (e.g. carved binary, extracted script)."
+    - "  3. New Reachable State (e.g. advanced menu tier, solved PoW)."
+    - "  4. New Leak (e.g. libc pointer, heap address, secret key chunk)."
+    - "  5. New Primitive (e.g. arbitrary read, write-what-where, controlled RIP)."
+    - "  6. New Concrete Hypothesis formulated."
+    - "  7. Hypothesis Definitively Rejected with disproving evidence."
+    - "  8. Search Space Reduced (e.g. eliminated 90% of candidate keys)."
+    - "  9. Environment Difference Discovered (e.g. remote libc identified)."
+    - "  10. Justified Tool Escalation (e.g. moving from strings to decompiler)."
+    - "Update Watchdog State:"
+    - "  - If Delta I > 0: reset stagnation_count = 0; log new facts in session state."
+    - "  - If Delta I == 0: increment stagnation_count += 1."
+    - "Enforce Stagnation Action:"
+    - "  - If stagnation_count == 1: allow 1 refinement with explicit discriminating experiment."
+    - "  - If stagnation_count == 2: issue warning; require alternative hypothesis."
+    - "  - If stagnation_count >= 3: TRIGGER MANDATORY PIVOT. Stop current tool/script immediately."
+    - "Execute Pivot Directive:"
+    - "  1. Hypothesis Review: re-audit the core premise."
+    - "  2. Domain Pivot: check secondary categories (rev -> crypto, pwn -> state-machine)."
+    - "  3. Tool Pivot: switch tooling (GDB -> IDA, regex -> AST parser)."
+    - "  4. Advisor Consultation: request strategic reframing from ChatGPT Web / Strategic Advisor."
+verification:
+  - Solver never exceeds 3 consecutive zero-information iterations on any single approach.
+  - Strategic pivots result in measurable information gain within 2 iterations.
+failure_modes:
+  - "Infinite Offset Fiddling: adjusting payload offsets by 1 byte 20 times in a row."
+  - "False Progress Illusion: considering 'script executed without Python traceback' as an information gain."
+  - "Sunk Cost Trap: refusing to abandon an attack path after 2 hours because 'it was almost working'."
+tool_hints:
+  - ctf-advisor
+  - git
+  - python3
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/TOOL_ESCALATION_PLAYBOOK.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

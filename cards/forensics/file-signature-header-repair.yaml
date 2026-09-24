@@ -1,0 +1,43 @@
+schema_version: 1
+id: forensics.file-signature.header-repair
+title: 'Technique: File Signature Mismatch Triage & Corrupted Header Repair'
+kind: technique
+category: forensics
+tags:
+  - file-signature
+  - magic-bytes
+  - header-repair
+  - hex-edit
+  - stego-triage
+status: active
+summary: Detects and repairs file signature (magic byte) mismatches and corrupted header chunks where files are deliberately misnamed (e.g. JPEG file with .png extension) or critical headers (PNG IHDR, ZIP central directory) are corrupted.
+signals:
+  - Image or archive fails to open with standard viewer or throws "corrupt header" error
+  - "file command output contradicts the file extension (e.g. file ends in .png but file identifies as JPEG image data)"
+  - Leading magic bytes in hex editor do not match official specification
+preconditions:
+  - Hex editor (xxd, hexedit, bless) or Python script available
+technique:
+  steps:
+    - Inspect first 16 bytes of the file using xxd -l 16 target_file.
+    - "Compare leading magic bytes against canonical file signatures (JPEG: FF D8 FF; PNG: 89 50 4E 47; GIF: 47 49 46; ZIP: 50 4B 03 04; 7Z: 37 7A BC AF; PDF: 25 50 44 46)."
+    - If magic bytes indicate a different valid file format, rename the file to the correct extension and re-run format-specific triage tools (e.g. stegseek on JPEG).
+    - If magic bytes are corrupted or zeroed, patch the header bytes directly in hex editor or Python with correct magic sequence.
+    - For PNG files with invalid dimensions or CRC, calculate correct CRC for IHDR chunk using zlib.crc32 and patch the 4-byte CRC field.
+verification:
+  - Repaired file opens cleanly in standard viewers or decoders (eog, display, unzip -t).
+  - Steganography extraction tools (e.g. stegseek, zsteg) execute without header parsing errors.
+failure_modes:
+  - Patching header with wrong image subtype (e.g. patching JPEG JFIF with Exif magic bytes).
+  - Corrupting subsequent stream offsets by inserting or deleting bytes instead of overwriting in-place.
+tool_hints:
+  - file
+  - xxd
+  - hexedit
+  - python3
+source_refs:
+  - writeups/forensics_cybershield2025_file-repair.yaml
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true
