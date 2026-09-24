@@ -15,9 +15,9 @@ tags:
 status: active
 summary: >
   Operational safety protocol for managing dynamic, containerized CTF challenge instances.
-  Prevents solvers from submitting stale flags or relying on invalidated evidence after a container restart.
-  Enforces explicit tracking of instance generation IDs, connection coordinates, and TTL expiry timestamps,
-  requiring that evidence generation strictly equals current generation before accepting results.
+  Enforces explicit tracking of instance generation IDs, coordinates, and TTL timestamps so that
+  generation-bound ephemeral claims match the active generation. Preserves historical observation
+  telemetry across container resets while permitting structural invariants to survive generation rotation.
 signals:
   - Target service is deployed as an on-demand container via CTFd or challenge portal (15-30 minute TTL)
   - Connection host, port, or access token changes after instance expiration or manual container restart

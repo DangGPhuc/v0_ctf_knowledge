@@ -18,9 +18,9 @@ tags:
 status: active
 summary: >
   Defense protocol against decoy flags, unreferenced constant traps, dead-code branches,
-  and deceptive victory messages. Enforces strict provenance auditing: treats candidate
-  strings solely as candidate evidence, requires reachability and acceptance verification,
-  and mandates authoritative platform confirmation before marking a challenge solved.
+  and deceptive victory messages. Uses candidate provenance and reachability as suspicion
+  and ranking signals without invalidating unintended solution paths. Mandates that parsed
+  authoritative platform confirmation (CORRECT / ALREADY_SOLVED) serves as final solved truth.
 signals:
   - Multiple distinct strings matching the flag format found via static strings search
   - Flag-like string located in .rodata or data section without incoming cross-references (xrefs)

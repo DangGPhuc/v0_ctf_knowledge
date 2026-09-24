@@ -18,11 +18,11 @@ tags:
   - strategy-pivot
 status: active
 summary: >
-  Core meta-reasoning protocol for detecting and breaking autonomous execution loops.
-  Mandates that every solver iteration or experiment be evaluated strictly for INFORMATION GAIN (Delta I).
-  Maintains a stagnation counter (stagnation_count); if consecutive iterations yield zero information gain,
-  forces an immediate halt to script tweaking and mandates a strategic pivot (assumption challenge,
-  category re-evaluation, tool escalation, or strategic advisor consultation).
+  Core meta-reasoning protocol for detecting and resolving execution stagnation.
+  Classifies experiment outcomes into discrete classes (KNOWLEDGE_DELTA, DATA_DELTA_ONLY,
+  ZERO_INFORMATION, MEASUREMENT_ERROR, BLOCKED_PREREQUISITE) without universal magic failure thresholds.
+  Applies context- and table-driven operational policies to guide method shifts, tooling pivots,
+  or prerequisite handling, enforcing that budget exhaustion marks hypotheses as DEPRIORITIZED, never REFUTED.
 signals:
   - Solver runs near-identical commands (e.g. tweaking offsets by +/- 4 bytes) over multiple consecutive turns
   - Script output produces identical error messages or crash dumps across repeated executions
