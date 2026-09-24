@@ -1,0 +1,59 @@
+schema_version: 1
+id: pwn.operational-playbook
+title: 'Operational Playbook: Binary Exploitation (Pwn) SOP'
+kind: reference
+category: pwn
+tags:
+- playbook
+- category-sop
+- pwn
+- rop
+- heap
+- mitigations
+status: active
+summary: Standard operating procedure for binary exploitation challenges. Enforces
+  strict mitigation fingerprinting, primitive isolation, local docker/libc reproduction,
+  and stack alignment verification.
+signals:
+- ELF or PE binary executable provided for exploitation
+- Network service listening on TCP port with interactive shell prompt
+- Crash logs, core dumps, or memory corruption vulnerabilities
+preconditions:
+- Binary and provided libc/ld-linux environment extracted locally
+- GDB with GEF or pwndbg available in workspace
+technique:
+  steps:
+  - Fingerprint binary architecture and active mitigations using checksec (RELRO,
+    Canary, NX, PIE).
+  - Identify vulnerability primitive through static review and dynamic crash generation
+    under GDB (stack buffer overflow, format string, heap UAF).
+  - Determine exact offset to saved RIP or target data pointer using cyclic pattern
+    generation.
+  - 'Check RELRO status to route exploit: Partial RELRO allows GOT overwrite; Full
+    RELRO requires return address or hook hijacking.'
+  - 'Inspect libc version for heap mechanics: Glibc <= 2.31 allows direct tcache poisoning;
+    Glibc >= 2.32 requires heap leak to unmangle pointers (Safe Linking).'
+  - Realign stack by 8 bytes with a ret gadget if targeting 64-bit Ubuntu libc functions
+    (movaps 16-byte alignment invariant).
+  - Verify exploit locally against patched binary before sending against remote service.
+verification:
+- Exploit spawns interactive shell or prints flag locally under challenge libc.
+- Remote exploit handles buffering and network latency deterministically.
+failure_modes:
+- Exploit crashes at movaps instruction in libc due to unaligned RSP.
+- Host libc offsets used instead of challenge-provided libc.so.6.
+- String null-byte terminator truncates payload before saved return address.
+- Fixed time.sleep delays cause synchronization failure on remote connection.
+tool_hints:
+- checksec
+- gdb
+- pwntools
+- ropper
+- ROPgadget
+- pwninit
+source_refs:
+- references/pwn/operational-playbook.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

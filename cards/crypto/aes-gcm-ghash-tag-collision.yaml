@@ -1,0 +1,59 @@
+schema_version: 1
+id: crypto.aes-gcm.ghash-tag-collision
+title: 'Technique: Dual-Key AES-GCM GHASH Linearity Tag Equalization'
+kind: technique
+category: crypto
+tags:
+- aes-gcm
+- ghash
+- gf2-128
+- tag-forgery
+- linear-algebra
+status: active
+summary: Exploits the linearity of the GHASH authentication function over GF(2^128)
+  to construct a single ciphertext and tag that simultaneously verifies under two
+  distinct AES keys with different plaintexts.
+signals:
+- Service exposes two distinct AES-GCM keys or key rotation mechanisms
+- System requires a single (nonce, ciphertext, tag) to verify under key A and key
+  B
+- Plaintext under key A must satisfy condition 1, while under key B must satisfy condition
+  2
+- Empty or identical Associated Authenticated Data (AAD) used for both verifications
+preconditions:
+- Encryption keys K_s and K_f are known or leaked via service rotation
+- Plaintext length and position constraints allow at least one 16-byte unconstrained
+  block
+technique:
+  steps:
+  - Compute GHASH subkeys H_s = AES(K_s, 0^16) and H_f = AES(K_f, 0^16).
+  - Choose a random 96-bit nonce and compute J_0 = nonce || 0x00000001; derive tag
+    masking keys S_1 = AES(K_s, J_0) and S_2 = AES(K_f, J_0).
+  - Generate AES counter keystreams for block indices for both keys.
+  - Set prefix plaintext blocks to satisfy condition 1 under K_s and condition 2 under
+    K_f using keystream differential delta = Ks_stream ^ Kf_stream.
+  - Formulate GHASH tag difference L(C) = GHASH_{H_s}(C) ^ GHASH_{H_f}(C). Because
+    GHASH is linear over GF(2^128), L(C || X) = A_0 ^ beta * X.
+  - 'Solve for trailing block X in GF(2^128): X = beta^(-1) * (S_1 ^ S_2 ^ A_0).'
+  - Assemble final ciphertext C = C_prefix || X and compute tag T = GHASH_{H_s}(C)
+    ^ S_1.
+verification:
+- Assert AES-GCM decrypt_and_verify(C, T) succeeds under K_s and produces Plaintext
+  1.
+- Assert AES-GCM decrypt_and_verify(C, T) succeeds under K_f and produces Plaintext
+  2.
+failure_modes:
+- 'Field arithmetic reduction polynomial mismatch: must use NIST SP 800-38D polynomial
+  x^128 + x^7 + x^2 + x + 1 (reduction constant 0xE1 << 120).'
+- Bit-reversal / endianness error when mapping between 128-bit byte arrays and GF(2^128)
+  field elements.
+- Length block omitted from GHASH calculation when evaluating A_0 and A_1.
+tool_hints:
+- python3
+- pycryptodome
+source_refs:
+- writeups/crypto_cscv2025_flag-keepers.yaml
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

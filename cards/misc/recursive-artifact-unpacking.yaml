@@ -1,0 +1,105 @@
+schema_version: 2
+id: misc.recursive-artifact-unpacking
+title: 'Reasoning: Recursive Artifact Unpacking & Directed Provenance Graph'
+kind: technique
+category: misc
+secondary_categories:
+  - forensics
+  - rev
+tags:
+  - meta
+  - unpacking
+  - artifact-graph
+  - forensics
+  - multi-stage
+  - layering
+status: active
+summary: >
+  Recursive extraction and provenance tracking protocol for deeply nested or multi-stage
+  challenge artifacts. Enforces that extraction does not stop at intermediate containers
+  (ZIPs, installers, loaders), tracking every transition in a Directed Acyclic Graph (DAG)
+  until true leaf payloads or decision sinks are isolated.
+signals:
+  - Challenge attachment contains nested archives (e.g. zip within tar within gzip)
+  - Extracted artifact is a dropper or loader script (PowerShell, VBScript, Python stub)
+  - Executable contains high-entropy overlay, resources (.rsrc), or embedded archives
+  - Binwalk or file command indicates multiple embedded filesystem or compressed signatures
+  - Binary drops secondary files into temporary directories (/tmp, %TEMP%) at runtime
+challenge_shapes:
+  - nested-archive
+  - staged-dropper
+  - layered-wrapper
+  - self-extracting
+anti_automation_signals:
+  - deep-layering
+  - multiple-compression-algorithms
+  - dynamic-payload-reconstitution
+statefulness:
+  level: low
+  state_sources:
+    - artifact-graph-lineage
+  reset_risks:
+    - losing-parent-child-association
+remote_local_asymmetry:
+  possible: false
+artifact_flow:
+  - from: root-container
+    operation: recursive-carving-and-unpacking
+    to: terminal-leaf-payload
+    evidence: file signatures, decompression streams, section extractions
+reasoning:
+  initial_questions:
+    - Is the current extracted file a terminal leaf node (executable/script sink) or merely another container/loader?
+    - What operational transformation (unzip, decompress, decrypt, carve, compile) produced this child artifact?
+    - What is the SHA-256 fingerprint, MIME type, and architecture of this child artifact?
+    - Why is this specific child node of interest for further analysis?
+  confirming_evidence:
+    - "Discovered artifact is an irreducible leaf: compiled machine code, bytecode verification logic, or plaintext config"
+    - Entropy analysis indicates payload has transitioned from compressed/encrypted (> 7.5) to structured code (< 6.8)
+    - All intermediate wrappers and unpacking stubs successfully unwound to underlying logic
+  contradicting_evidence:
+    - Stopping analysis at a generic loader stub (e.g. PyInstaller bootloader or electron runtime)
+    - Treating a base64 encoded string as text instead of decoding the secondary binary stream
+    - Analyzing files flattened into a single directory without tracking their causal origin
+  pivot_triggers:
+    - Extracted artifact is identical to standard open-source loader runtime (e.g. standard Node.js or Python interpreter)
+    - Intermediate script contains an eval() or Invoke-Expression on an embedded byte array
+    - Disassembly of parent reveals an embedded resource decrypted at runtime
+  stop_conditions:
+    - All terminal leaf nodes identified and classified
+    - Target verification logic or exploit sink located in leaf artifact
+  progress_signals:
+    - Depth of artifact DAG increases with each successful extraction step
+    - Discovery of the final core payload that performs input validation or flag calculation
+  failure_recovery:
+    - If extraction yields corrupted child, inspect parent for custom decompression offsets or XOR keys
+    - Run binwalk with -Me (matryoshka extract) to recursively carve nested streams
+technique:
+  steps:
+    - "Register Root Node: compute SHA-256 and identify MIME type of primary challenge attachment."
+    - "Execute Structural Carving: scan for embedded containers using 7z, binwalk, unrar, tar, or foremost."
+    - "Inspect Intermediate Nodes: if child is a script (e.g. bash/powershell/python), scan for encoded blobs (base64, hex, gzip)."
+    - "Inspect Executable Resources: if child is PE/ELF, inspect sections (.rsrc, overlay, custom sections) for secondary binaries or shellcode."
+    - "Log Directed Transition: for every extracted object, record parent ID, operation, MIME type, SHA-256, and rationale."
+    - "Terminal Leaf Assessment: determine if node is terminal (verification sink) or intermediate. Continue recursion if intermediate."
+    - "Focus Downstream Analysis: dispatch domain playbooks exclusively on terminal leaf artifacts."
+verification:
+  - Complete DAG path from root attachment to leaf payload documented with hashes and operations.
+  - Leaf artifact contains the active verification algorithm or target vulnerability sink.
+failure_modes:
+  - "Intermediate Halt: mistaking an unpacking wrapper for the actual challenge logic."
+  - "Blind Directory Flattening: extracting dozens of nested files into one folder and losing track of execution hierarchy."
+  - "Static Resource Blindness: ignoring high-entropy binary overlays containing encrypted payloads."
+tool_hints:
+  - binwalk
+  - 7z
+  - pyinstxtractor
+  - de4dot
+  - foremost
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/ARTIFACT_GRAPH_MODEL.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

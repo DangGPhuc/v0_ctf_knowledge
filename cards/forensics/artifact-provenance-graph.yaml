@@ -1,0 +1,105 @@
+schema_version: 2
+id: forensics.artifact-provenance-graph
+title: 'Reasoning: Forensic Artifact Provenance Graph & Multi-Tier Carving'
+kind: reference
+category: forensics
+secondary_categories:
+  - misc
+  - rev
+tags:
+  - forensics
+  - provenance
+  - artifact-graph
+  - carving
+  - lineage
+  - incident-response
+status: active
+summary: >
+  Graph-based provenance tracking framework for forensic investigations and incident response challenges.
+  Guides the solver through systematic multi-tier traversal: disk/memory/pcap -> launcher -> script ->
+  executable -> shellcode -> config/network artifacts. Preserves rigorous metadata (offsets, parent hashes,
+  timestamps, extraction operations) for every extracted node to maintain context integrity.
+signals:
+  - Forensic evidence provided as multi-gigabyte disk image (.E01, .raw, .vmdk) or memory dump (.vmem, .dmp)
+  - Network packet capture (.pcap, .pcapng) contains embedded file transfers or multi-stage malware staging
+  - Extracted files contain secondary scripts, shortcuts (.lnk), or scheduled task definitions (.xml)
+  - Memory analysis reveals injected process memory sections with PAGE_EXECUTE_READWRITE permissions
+  - Multiple correlated evidence sources (e.g. disk image + network capture + memory dump) provided simultaneously
+challenge_shapes:
+  - multi-tier-forensic
+  - correlated-sources
+  - deep-lineage
+  - attack-lifecycle
+anti_automation_signals:
+  - volume-overload
+  - noisy-os-artifacts
+statefulness:
+  level: low
+  state_sources:
+    - evidence-lineage-graph
+  reset_risks:
+    - losing-causal-linkage
+remote_local_asymmetry:
+  possible: false
+artifact_flow:
+  - from: forensic-container-image
+    operation: provenance-guided-carving
+    to: root-cause-compromise-artifact
+    evidence: file system MFT records, process memory descriptors, packet stream reassemblies
+reasoning:
+  initial_questions:
+    - What is the initial execution or entry vector documented in the forensic image?
+    - How did each secondary artifact transition from its parent container onto the system?
+    - What are the precise timestamps, paths, and cryptographic hashes of the extracted artifacts?
+    - Which leaf node contains the operational configuration, C2 domain, or flag artifact?
+  confirming_evidence:
+    - File system MFT record correlates execution time of LNK file with subsequent PowerShell invocation
+    - Network PCAP HTTP stream timestamp matches process network socket connection in memory dump
+    - Extracted shellcode offset and memory address match process injection detected by Volatility malfind
+    - Reconstructed config file decodes into C2 server address or flag string
+  contradicting_evidence:
+    - Carving thousands of unreferenced temporary OS cache files without causal linkage to the attack
+    - Treating a standard Windows system utility (svchost, explorer) as malicious without verifying hash or injection
+    - Analyzing files in isolation without temporal or process parent-child correlation
+  pivot_triggers:
+    - Discovery of process execution artifact (Prefetch, Shimcache, Amcache) pointing to unfamiliar binary
+    - Extraction of network payload matching an in-memory injected DLL
+    - Reaching an encrypted payload requiring key recovery from memory dump
+  stop_conditions:
+    - Full compromise lifecycle mapped from intrusion vector to payload execution
+    - Leaf payload unpacked and flag recovered
+  progress_signals:
+    - "Traversal advances across stages: PCAP -> Dropper -> PowerShell -> Staged DLL"
+    - Identification of malicious process PID and command line arguments in memory
+  failure_recovery:
+    - If carved payload is truncated, cross-reference filesystem unallocated clusters or swap space
+    - Use timeline analysis (log2timeline / plaso) to correlate events across disk and memory
+technique:
+  steps:
+    - "Ingest Primary Container: record container hash, format (E01, RAW, PCAP), and system profile."
+    - "Identify Initial Compromise Vector: inspect downloads folder, email attachments, web cache, or initial PCAP sessions."
+    - "Trace Process Execution Lineage: query Prefetch, Shimcache, or Volatility pstree to establish parent-child execution hierarchy."
+    - "Carve Staged Artifacts: isolate intermediate scripts, batch files, or dropped executables from disk or memory."
+    - "Record Graph Node Metadata: for every carved artifact, log artifact_id, parent_id, path, offset, sha256, and timestamp."
+    - "Analyze Memory Injections: if malware injected into legitimate process, dump memory segment using Volatility malfind/procdump."
+    - "Extract Operational Config: deobfuscate configuration strings or shellcode payloads to isolate the target flag or decrypted data."
+verification:
+  - Reconstructed attack path matches timeline across filesystem, memory, and network captures.
+  - Carved payload executes or decrypts cleanly without integrity errors.
+failure_modes:
+  - "Context Collapse: dumping 500 files into a workspace and losing track of which script dropped which binary."
+  - "Background Noise Rabbit Hole: investigating routine OS updates or antivirus telemetry instead of adversary actions."
+  - "Timestamp Blindness: confusing UTC, local time, and UTC+7 timestamps across different log sources."
+tool_hints:
+  - volatility3
+  - tshark
+  - wireshark
+  - bulk_extractor
+  - autopsy
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/ARTIFACT_GRAPH_MODEL.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

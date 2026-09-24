@@ -1,0 +1,51 @@
+schema_version: 1
+id: crypto.rsa.unvalidated-range-homomorphic
+title: 'Technique: Homomorphic RSA Unvalidated Message Range Bypass'
+kind: technique
+category: crypto
+tags:
+- rsa
+- homomorphic
+- signature-bypass
+- range-check
+- oracle-exploit
+status: active
+summary: Exploits missing range validation (m < N) in signing or decryption oracles
+  to bypass exact-match message blacklists (e.g. m != admin) by querying m' = m +
+  N.
+signals:
+- 'RSA signing or decryption oracle with an explicit string/integer blacklist (e.g.
+  `if m == target: reject`)'
+- Oracle computes signature as `pow(m, d, N)` directly without hashing or padding
+  (textbook RSA)
+- 'Missing bounds check `if m >= N: reject` in oracle verification logic'
+preconditions:
+- 'Textbook RSA operation: signature sig = pow(m, d, N)'
+- Oracle accepts arbitrary-length integers or raw byte arrays converted to integers
+technique:
+  steps:
+  - Encode target blacklisted message m to integer using standard challenge encoding
+    (e.g. `bytes_to_long(m)`).
+  - Construct transformed message m_sus = m + N.
+  - Verify that m_sus != m as a byte sequence or integer, successfully passing the
+    oracle blacklist check.
+  - 'Submit m_sus to the signing oracle: oracle computes sig = pow(m_sus, d, N).'
+  - By modular arithmetic, m_sus = m + N = m (mod N), so pow(m_sus, d, N) = pow(m,
+    d, N) = sig_target.
+  - Submit recovered signature sig to verification endpoint for target message m.
+verification:
+- Assert pow(sig, e, N) == m (mod N).
+- Verification endpoint accepts signature for original blacklisted message m.
+failure_modes:
+- Oracle enforces PKCS#1 v1.5 or PSS padding, or hashes input before exponentiation.
+- Oracle explicitly validates that input integer is strictly less than N.
+tool_hints:
+- python3
+- pwntools
+- pycryptodome
+source_refs:
+- references/crypto/rsa-attacks.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

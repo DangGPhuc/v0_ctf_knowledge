@@ -1,0 +1,44 @@
+schema_version: 1
+id: misc.timing.side-channel-sleep-oracle
+title: 'Technique: Timing Side-Channel via Sleep / Processing Latency Oracle'
+kind: technique
+category: misc
+tags:
+- misc
+- timing-attack
+- side-channel
+- latency
+- oracle
+status: active
+summary: Extracting secrets character-by-character by measuring response latency variations
+  caused by early exits or intentional sleep calls.
+signals:
+- Application validates input iteratively and delays response upon matching characters
+- Consistent latency differences (10ms - 100ms) per correct character
+preconditions:
+- Network or local measurement with low jitter relative to side-channel delay
+technique:
+  steps:
+  - Benchmark baseline latency against incorrect input prefix.
+  - Iterate through character set, measuring round-trip response time over multiple
+    samples.
+  - Calculate statistical mean/median latency for each candidate character.
+  - Select character exhibiting statistically significant latency delta as confirmed
+    prefix.
+  - Repeat iteratively until full secret or flag string is recovered.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- python
+- httpx
+reusable_snippets: []
+source_refs:
+- writeups/misc_side-channel-sleep-oracle.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

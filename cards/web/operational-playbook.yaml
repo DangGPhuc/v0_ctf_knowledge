@@ -1,0 +1,62 @@
+schema_version: 1
+id: web.operational-playbook
+title: 'Operational Playbook: Web Exploitation SOP'
+kind: reference
+category: web
+tags:
+- playbook
+- category-sop
+- web
+- sqli
+- ssti
+- ssrf
+- lfi
+status: active
+summary: Standard operating procedure for web exploitation challenges. Emphasizes
+  source-driven data-flow analysis, framework routing, minimal benign probes, and
+  avoiding blind noisy fuzzing.
+signals:
+- Web application URL, HTTP endpoints, or Docker environment provided
+- Source code archive (Python, Node.js, PHP, Java, Ruby) included
+- Dynamic user-controlled parameters reflected in responses or database queries
+preconditions:
+- Web proxy (Burp Suite / Caido) or HTTP client script (requests/httpx) available
+- Local Docker environment available for reproducing containerized targets
+technique:
+  steps:
+  - Inspect provided source files (Dockerfile, dependency manifests, configuration,
+    routing controllers) before attacking endpoints.
+  - Identify framework and routing architecture (Express, Flask, Django, Spring Boot,
+    PHP).
+  - 'Map user-controlled input sources to critical sinks: database queries (SQLi),
+    template rendering (SSTI), filesystem paths (LFI), network clients (SSRF), deserializers.'
+  - Send minimal benign probes to confirm sink responsiveness before escalating to
+    heavy payloads.
+  - 'Evaluate session and authentication mechanisms: check JWT signing secrets, algorithm
+    confusion, loose comparisons in PHP, or session upload progress race windows.'
+  - For multi-service targets, trace internal microservice requests to discover internal
+    APIs or credentials exposed via SSRF or LFI.
+  - Validate exploit in local docker-compose setup before executing against remote
+    instance.
+verification:
+- Exploitation yields demonstrable data leakage, file read, or code execution output
+  matching challenge flag format.
+failure_modes:
+- Loud directory fuzzing exhausting server resources or triggering IP-based rate limiting.
+- Blind SQLi timing jitter causing false positives without establishing baseline differential
+  delays.
+- WAF blocking keywords due to missing payload obfuscation or encoding.
+- Attacking frontend proxy rather than internal vulnerable microservice.
+tool_hints:
+- requests
+- httpx
+- burpsuite
+- curl
+- sqlmap
+- ysoserial
+source_refs:
+- references/web/operational-playbook.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

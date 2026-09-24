@@ -1,0 +1,44 @@
+schema_version: 1
+id: rev.anti-debug.ptrace-self-tracing-unwind
+title: 'Technique: Anti-Debugging ptrace Self-Tracing & Exception Unwinding'
+kind: technique
+category: rev
+tags:
+- rev
+- anti-debug
+- ptrace
+- exception-unwind
+- signals
+status: active
+summary: Bypassing ptrace(PTRACE_TRACEME) anti-debugging checks and handling intentional
+  signal/unwind exceptions.
+signals:
+- Binary calls ptrace(0, 0, 0, 0) and exits on failure
+- Execution relies on SIGTRAP / SIGSEGV handlers to advance decryption state machines
+preconditions:
+- Target binary executed under debugger or analysis instrumentation
+technique:
+  steps:
+  - Locate ptrace invocation in disassembly; identify error exit branch.
+  - Patch ptrace call to return 0 (xor eax, eax; ret) or intercept via LD_PRELOAD
+    wrapper.
+  - Identify custom signal handlers (sigaction for SIGTRAP / SIGILL / SIGSEGV).
+  - Allow intentional exceptions to execute or emulate instruction decoder to extract
+    verified string.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- gdb
+- ida
+- frida
+reusable_snippets: []
+source_refs:
+- writeups/rev_ptrace-self-tracing-unwind.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

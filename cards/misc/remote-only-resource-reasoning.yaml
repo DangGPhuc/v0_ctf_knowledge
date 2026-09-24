@@ -1,0 +1,109 @@
+schema_version: 2
+id: misc.remote-only-resource-reasoning
+title: 'Reasoning: Remote-Only Resource Inference & Missing Attachment Triage'
+kind: reference
+category: misc
+secondary_categories:
+  - web
+  - pwn
+  - rev
+tags:
+  - meta
+  - remote-only
+  - missing-attachment
+  - dynamic-resource
+  - server-side-data
+status: active
+summary: >
+  Reasoning protocol for recognizing and inferring server-side, remote-only assets that are intentionally
+  omitted from the local challenge attachment. Prevents solvers from assuming that the local directory
+  is comprehensive, teaching that critical parameters (server private keys, database schemas, dynamic
+  verification files, pre-seeded rows) must be probed, leaked, or inferred directly from the live remote endpoint.
+signals:
+  - Challenge code references a configuration file (.env, secret.py, flag.txt, /etc/passwd) not provided in attachment
+  - Application queries a database (db.sqlite3, PostgreSQL) with no bundled seed data or schema
+  - Local binary crashes on fopen("config.bin", "rb") or getenv("SECRET_KEY") with ENOENT
+  - Remote service displays prompts, banners, or data records that do not appear anywhere in local files
+  - Source code contains placeholder values (e.g. SECRET = os.environ.get("SECRET", "dev_secret"))
+challenge_shapes:
+  - partially-distributed
+  - remote-only-secrets
+  - server-dependent
+anti_automation_signals:
+  - omitted-dependencies
+  - missing-local-data
+statefulness:
+  level: medium
+  state_sources:
+    - remote-database-tables
+    - server-filesystem-files
+remote_local_asymmetry:
+  possible: true
+  signals:
+    - local-execution-fails-due-to-missing-file
+    - remote-service-contains-live-state-and-data
+  consequences:
+    - solver-must-mock-local-resource-or-leak-remote-resource
+artifact_flow:
+  - from: local-code-reference
+    operation: remote-resource-inference-and-leak
+    to: reconstructed-remote-resource
+    evidence: LFI file read, SQL injection dump, error diagnostics
+reasoning:
+  initial_questions:
+    - What specific files, databases, or environment variables are referenced in code but absent from local files?
+    - Does the challenge provide a partial vulnerability (e.g. LFI, SSRF, memory leak) specifically intended to read this missing resource?
+    - Can the missing resource be mocked locally to allow testing client exploit logic offline?
+    - Is the absence of this resource locally an intentional hint that it must be extracted from the remote host?
+  confirming_evidence:
+    - Source code inspection reveals open("secret.key") executed during startup
+    - Local File Inclusion (LFI) payload /proc/self/environ on remote host leaks the missing SECRET_KEY
+    - Error traceback on remote server reveals full path of server-side sqlite database (/var/www/app/prod.db)
+    - Mocking the missing file locally with dummy data enables full local execution and debugging
+  contradicting_evidence:
+    - Assuming the challenge is broken because a referenced file was not included in the ZIP attachment
+    - Halting analysis when local binary throws ENOENT on a missing configuration file
+    - Brute-forcing a secret locally when the vulnerability was designed to leak it via an information disclosure endpoint
+  pivot_triggers:
+    - Discovering that local binary expects a specific file structure or environment variable to execute
+    - Realizing that an authentication secret cannot be mathematically derived from available static assets
+    - Spotting an unauthenticated file-read or directory-traversal vulnerability in an auxiliary endpoint
+  stop_conditions:
+    - Missing remote resource leaked, extracted, or mocked successfully
+    - Full end-to-end exploit execution verified using the recovered remote resource
+  progress_signals:
+    - Creating a mock environment locally that allows the challenge binary/web app to run without errors
+    - Successfully leaking the remote secret key using an auxiliary vulnerability
+  failure_recovery:
+    - If remote file read is blocked, check for alternative disclosure vectors (e.g. git repository leak, phpinfo(), debug endpoints)
+    - If secret cannot be leaked, analyze whether the cryptographic scheme can be broken without knowing the secret (e.g. padding oracle, hash collision)
+technique:
+  steps:
+    - "Audit Code for External Dependencies: grep source code or strings for open(), fopen(), getenv(), os.environ, database queries, and static paths."
+    - "Catalog Missing Resources: list all files, variables, and database tables that exist only on the remote server."
+    - "Construct Local Mock Fixture: create dummy versions of the missing files (e.g. flag.txt='FLAG{test}', secret.key='00'*32) to enable local execution."
+    - "Identify Remote Extraction Vectors: search the application for information disclosure vulnerabilities:"
+    - "  1. Path Traversal / LFI: read /proc/self/environ, application config files, or database files."
+    - "  2. SQL Injection / GraphQL: query database schemas and extract administrative rows."
+    - "  3. Binary Memory Leaks: leak uninitialized heap memory or global buffers containing the loaded secret."
+    - "Extract Remote Resource: execute the disclosure primitive to retrieve the true server-side data."
+    - "Incorporate Recovered Resource: feed the authentic remote secret into the final exploit script to obtain the flag."
+verification:
+  - Mock fixture enables seamless local testing and debugging.
+  - Extracted remote secret validates against remote server authentication or decryption checks.
+failure_modes:
+  - "Local Frustration Trap: submitting bug reports to CTF organizers complaining that 'secret.key is missing from the attachment'."
+  - "Blind Guessing: trying to crack or brute-force a 256-bit AES key that was meant to be read via directory traversal."
+  - "Path Hardcoding Assumption: assuming remote file paths match local host directory layouts."
+tool_hints:
+  - curl
+  - python3
+  - gobuster
+  - sqlmap
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/CSCV_ASCIS_PATTERN_NOTES.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

@@ -1,0 +1,107 @@
+schema_version: 2
+id: web.client-side-protocol-reversal
+title: 'Technique: Client-Side Web Protocol Reversal (WASM, Obfuscated JS, Native)'
+kind: technique
+category: web
+secondary_categories:
+  - rev
+  - crypto
+tags:
+  - web
+  - wasm
+  - javascript-deobfuscation
+  - client-reverse
+  - api-protocol
+status: active
+summary: >
+  Protocol for reversing client-side verification and request signing engines in modern web applications.
+  Guides the pivot from standard black-box HTTP probing into reverse engineering of WebAssembly (WASM)
+  modules, heavily obfuscated JavaScript bundles (Webpack/Vite), Electron desktop helpers, and custom
+  cryptographic request-signing algorithms.
+signals:
+  - Web application submits encrypted payloads or hex/base64 signatures in HTTP headers (e.g. X-Signature, X-Token)
+  - Network tab reveals requests fetching .wasm binaries or minified app.bundle.js files
+  - Standard web enumeration (SQLi, XSS, SSRF, directory bruteforce) yields zero attack surface
+  - Application logic (flag validation, game score submission, license checking) executes in the browser
+  - Challenge distributes an Electron application or Chrome extension alongside web backend
+challenge_shapes:
+  - client-heavy
+  - wasm-embedded
+  - obfuscated-frontend
+  - signed-api
+anti_automation_signals:
+  - javascript-obfuscation
+  - client-side-cryptography
+  - wasm-compilation
+statefulness:
+  level: low
+  state_sources:
+    - client-side-session-memory
+    - local-storage-cache
+remote_local_asymmetry:
+  possible: false
+artifact_flow:
+  - from: web-page-assets
+    operation: client-bundle-extraction-and-decompilation
+    to: api-signing-algorithm-specification
+    evidence: extracted .wasm binary, de-minified JS AST, recovered cryptographic keys
+reasoning:
+  initial_questions:
+    - Is the client performing local verification before sending an API request, or signing requests for server validation?
+    - Where is the verification or signing logic located (JavaScript, WASM, native Electron helper)?
+    - Can the client code be beautified, deobfuscated, or converted into WebAssembly text (.wat)?
+    - What algorithm, shared secret, or hashing mechanism generates the required client tokens?
+  confirming_evidence:
+    - Intercepted HTTP request contains custom signature header generated from timestamp and request body
+    - WASM module exports a check_flag or sign_request function discovered via wasm2wat
+    - Browser DevTools breakpoints trigger inside WebAssembly linear memory during submission
+    - Extracted cryptographic key and hashing routine allow forging valid requests via Python script
+  contradicting_evidence:
+    - Spraying automated fuzzing payloads against an API endpoint that immediately rejects requests lacking valid signatures
+    - Assuming client obfuscation is unbreakable without checking for exposed source maps or dev endpoints
+    - Treating WebAssembly as a black box instead of disassembling with wabt or Ghidra
+  pivot_triggers:
+    - API returns 401/403 "Invalid Signature" for all manually crafted curl requests
+    - Inspecting page sources reveals WebAssembly.instantiateStreaming fetching a .wasm binary
+    - Network traffic shows WebSocket messages containing binary or encrypted framing
+  stop_conditions:
+    - Signing algorithm or verification predicate completely reversed into standalone Python/JS script
+    - Forged administrative request accepted by backend, releasing flag
+  progress_signals:
+    - Deobfuscating Webpack bundle reveals plaintext API endpoints and parameter schemas
+    - Disassembling WASM into WAT reveals simple XOR, AES, or arithmetic verification functions
+  failure_recovery:
+    - If JS obfuscator used control-flow flattening, use AST deobfuscators (webcrack, de4js)
+    - If WASM is complex, dynamically hook exported functions using browser console or Node.js runtime
+technique:
+  steps:
+    - "Inspect Network Architecture: observe request headers and bodies; identify custom headers (X-Sign, Authorization)."
+    - "Asset Harvesting: download all JavaScript bundles, source maps (.map), and WebAssembly (.wasm) binaries."
+    - "Audit JavaScript Bundles: run webcrack or de-obfuscation tools; search for crypto APIs (crypto.subtle, CryptoJS)."
+    - "Decompile WebAssembly:"
+    - "  1. Convert .wasm to .wat text format using wasm2wat."
+    - "  2. Decompile .wasm in Ghidra or IDA Pro to analyze linear memory and exported functions."
+    - "Hook Execution Oracles: in Chrome DevTools or Node.js, wrap the exported signing function to inspect inputs and outputs."
+    - "Extract Cryptographic Material: locate static salts, HMAC secret keys, or custom permutation tables."
+    - "Re-implement Client Engine: write clean Python script utilizing hashlib / hmac / cryptography to compute valid headers."
+    - "Execute Automated Exploit: dispatch forged administrative requests or solve the client verification puzzle."
+verification:
+  - Python script generates signatures accepted by the live web application without HTTP 403 errors.
+  - Verification algorithm accepts candidate flag, triggering backend release or local reveal.
+failure_modes:
+  - "Fuzzing the Front Door: running gobuster/sqlmap on an API that enforces client-side cryptographic HMAC signatures."
+  - "Ignoring Source Maps: manually reversing minified code when the server accidentally hosted app.js.map."
+  - "Linear Memory Confusion: misinterpreting WASM 32-bit linear memory offsets in Ghidra."
+tool_hints:
+  - wabt
+  - webcrack
+  - ghidra
+  - ida-pro
+  - nodejs
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/CSCV_ASCIS_PATTERN_NOTES.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

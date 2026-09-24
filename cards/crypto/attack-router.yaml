@@ -1,0 +1,59 @@
+schema_version: 1
+id: crypto.attack-router
+title: 'Reference: Cryptography Attack Router & Observable Triage'
+kind: reference
+category: crypto
+tags:
+- attack-router
+- triage
+- rsa
+- ecc
+- prng
+- lattice
+- signatures
+status: active
+summary: Comprehensive routing matrix mapping observable challenge structures (RSA
+  moduli, signature nonces, PRNG outputs, small modular errors) into cheap discriminating
+  checks before expensive solving.
+signals:
+- RSA parameters n, e, c or multiple public keys
+- Repeated signature nonces or commitments in ECDSA or Schnorr
+- Consecutive random outputs or pseudo-random state-derived tokens
+- Linear modular equations with small noise or bounded errors
+- AES-GCM tags with multi-key verification or repeated keystream
+preconditions:
+- Challenge mathematical objects parsed into numerical structures
+technique:
+  steps:
+  - Identify observable structures from challenge output and source code.
+  - 'Check RSA observables: batch GCD across pool, exact e-th integer root, common
+    modulus with coprime exponents, small private exponent d, Pollard p-1 smoothness.'
+  - 'Check ECC observables: singular discriminant, smooth group order, repeated r
+    or ephemeral state across distinct messages, partial nonce bias (HNP).'
+  - 'Check PRNG observables: generator family (MT19937, LCG), time-based seed window,
+    full state exposure vs truncation.'
+  - 'Check Lattice/LWE observables: identify small error quantity, center modular
+    residues, eliminate dependent variables algebraically before LLL/BKZ.'
+  - 'Check Symmetric/Oracle observables: block equality in ECB, keystream reuse in
+    CTR/GCM, GHASH linearity in GF(2^128).'
+verification:
+- Invariant condition confirmed by cheap test script before heavy solver execution.
+- Recovered parameters or secret vector independently validated against challenge
+  data.
+failure_modes:
+- Launching general integer factorization without checking pairwise GCDs or exact
+  roots.
+- Attempting high-dimension BKZ before eliminating unconstrained variables.
+- Treating nonce reuse as random coincidence rather than linear equation opening.
+tool_hints:
+- python3
+- sagemath
+- gmpy2
+- z3-solver
+source_refs:
+- references/crypto/attack-router.md
+- references/crypto/operational-playbook.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

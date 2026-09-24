@@ -91,6 +91,159 @@
         "confidence": { "type": "string" },
         "reusable": { "type": "boolean" }
       }
+    },
+    "secondary_categories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "pwn",
+          "rev",
+          "web",
+          "crypto",
+          "forensics",
+          "hardware",
+          "blockchain",
+          "cloud",
+          "ai",
+          "misc",
+          "boot2root"
+        ]
+      }
+    },
+    "challenge_shapes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "anti_automation_signals": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "statefulness": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": ["none", "low", "medium", "high"]
+        },
+        "state_sources": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "reset_risks": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": true
+    },
+    "remote_local_asymmetry": {
+      "type": "object",
+      "properties": {
+        "possible": { "type": "boolean" },
+        "signals": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "consequences": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": true
+    },
+    "artifact_flow": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "operation", "to"],
+        "properties": {
+          "from": { "type": "string" },
+          "operation": { "type": "string" },
+          "to": { "type": "string" },
+          "evidence": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "reasoning": {
+      "type": "object",
+      "properties": {
+        "initial_questions": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "confirming_evidence": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "contradicting_evidence": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "pivot_triggers": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "stop_conditions": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "progress_signals": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "failure_recovery": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "hypothesis_discipline": {
+          "type": "object",
+          "properties": {
+            "fact_vs_inference": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "confidence_rules": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "rejection_rules": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "instance_model": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "static",
+            "remote-fixed",
+            "ephemeral",
+            "per-team",
+            "dynamic",
+            "attack-defense",
+            "unknown"
+          ]
+        },
+        "generation_sensitive": { "type": "boolean" },
+        "restart_invalidates": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "remote_only_resources": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": true
     }
   }
 }

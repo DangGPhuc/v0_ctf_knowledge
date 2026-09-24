@@ -1,0 +1,53 @@
+schema_version: 1
+id: rev.shellcode.instruction-permutation
+title: 'Technique: Instruction Set Permutation Shellcode Synthesis'
+kind: technique
+category: rev
+tags:
+- shellcode
+- opcode-remapping
+- instruction-permutation
+- emulation
+- pwn-rev-hybrid
+status: active
+summary: Synthesizes valid shellcode under scrambled execution environments where
+  the target engine (e.g. MIPS or custom VM) permutes or re-encodes instruction opcodes
+  prior to execution.
+signals:
+- Program requests user shellcode or bytecode but applies an opcode shuffling or substitution
+  pass
+- Shuffled opcode mapping table or permutation seed is printed or observable via memory
+  leak
+- Target emulator executes modified opcodes
+preconditions:
+- Architecture opcode specification (MIPS, x86, ARM, or custom VM) is understood
+- Scrambled opcode mapping is either leaked or deterministic from source
+technique:
+  steps:
+  - Write target shellcode for standard instruction set architecture (e.g. MIPS `execve("/bin/sh")`).
+  - Disassemble standard shellcode into individual instructions and isolate the opcode
+    bitfield (e.g. primary opcode bits [31:26] or funct bits [5:0]).
+  - Extract the active permutation map between standard opcodes and execution engine
+    opcodes.
+  - 'Construct inverse permutation function: map each standard instruction''s opcode
+    to the corresponding scrambled opcode.'
+  - Re-encode modified instructions into a byte array preserving operand fields (registers,
+    immediate offsets).
+  - Send permuted payload to target engine and trigger execution.
+verification:
+- Emulate permuted shellcode with local emulator (e.g. QEMU or Unicorn) to assert
+  target syscall is dispatched.
+- Successfully spawns shell or executes payload on remote challenge instance.
+failure_modes:
+- Permuting operands instead of opcode bitfields (e.g. corrupting register index bits).
+- Failing to account for architecture delay slots (e.g. MIPS branch delay slot instructions).
+tool_hints:
+- pwntools
+- rasm2
+- python3
+source_refs:
+- references/rev/patterns-ctf.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

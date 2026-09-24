@@ -1,0 +1,44 @@
+schema_version: 1
+id: misc.filesystem.littlefs-firmware-image-extract
+title: 'Technique: LittleFS Embedded Filesystem Image Extraction'
+kind: technique
+category: misc
+tags:
+- misc
+- forensics
+- filesystem
+- littlefs
+- embedded
+- firmware
+status: active
+summary: Extracting files and metadata from LittleFS flash memory images used in microcontroller
+  and IoT firmware.
+signals:
+- Binary image contains LittleFS magic bytes or superblock structures (littlefs-v2)
+- Firmware flash dump from ESP32 / RP2040 / STM32
+preconditions:
+- Raw flash dump containing a valid LittleFS partition
+technique:
+  steps:
+  - Identify LittleFS block size and read/prog size parameters from flash image.
+  - 'Mount image using littlefs-python or littlefs-fuse: lfs mount --block-size=...
+    image.bin /mnt.'
+  - Browse directory structure and recover application files, configuration files,
+    and stored tokens.
+  - Inspect metadata attributes or unallocated blocks for deleted artifacts.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- littlefs-python
+- binwalk
+reusable_snippets: []
+source_refs:
+- writeups/misc_littlefs-firmware-image-extract.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

@@ -1,0 +1,23 @@
+challenge_name: misc_dyslexic
+category: misc
+year: 2026
+event: Nullcon HackIM / NNS CTF
+tags:
+- misc
+- encoding
+- mojibake
+- utf-16
+- endianness
+- unicode
+summary: Reusable technical pattern distilled from misc_dyslexic
+challenge_steps:
+- Unprivileged user `ctf` has a bash shell on serial port `/dev/ttyS0`.
+- '`/challenge/flag.txt` was owned by `root:root` with mode `0600` (`-rw-------`).'
+- '`/challenge` is mounted via `mount.vboxsf -o uid=0,gid=0 challenge /challenge`.'
+- Due to a missing permission validation in `vboxsf_setattr`, unprivileged guest processes
+  can issue `chmod 777 /challenge/flag.txt`, which passes directly through to the
+  host folder and changes the mode to world-readable (`-rwxrwxrwx`).
+- Read flag directly with `cat /challenge/flag.txt`.
+- "Status**: Solved & Submitted \u2714"
+techniques_used:
+- misc.encoding.mojibake-endianness-reversal

@@ -1,0 +1,55 @@
+schema_version: 1
+id: rev.arm-neon.simd-intrinsics
+title: 'Technique: ARM NEON / SIMD Vector Intrinsics Reversing'
+kind: technique
+category: rev
+tags:
+- arm64
+- neon
+- simd
+- vector-instructions
+- deobfuscation
+status: active
+summary: Reversing and symbolic emulation of ARM NEON SIMD vector operations (veor,
+  vadd, and vqtbl1 table lookups/shuffles) used in binary verification routines and
+  custom key derivation functions.
+signals:
+- ARM64 / AArch64 binary using vector registers v0-v31 or q0-q15
+- Disassembly contains veor, vadd, or vqtbl1_s8 vector intrinsics
+- Immediate operand indices representing 8-byte or 16-byte byte permutation tables
+preconditions:
+- ARM64 disassembler (IDA Pro, Ghidra, or Binary Ninja) available
+- Python emulation script or Unicorn engine for executing SIMD operations
+technique:
+  steps:
+  - Identify target verification function processing input in 8-byte or 16-byte vector
+    blocks.
+  - 'Extract constant vectors: parse immediate bitmasks and constants loaded into
+    vector registers (e.g. const1, const2, const3).'
+  - 'Map vector shuffle instruction vqtbl1_s8(table16, idx8): identify index table
+    immediate value; note that index >= 16 results in zero byte per ARM NEON specification.'
+  - 'Reconstruct byte-wise operations: translate veor (vector XOR), vadd (vector modular
+    8-bit addition with wrap-around), and vector permutations into clean Python byte
+    arrays.'
+  - If the transformation is linear and invertible, construct the direct inverse pipeline
+    by reversing permutation indices and subtracting constants.
+  - If non-invertible, emulate the forward transformation and compare with expected
+    output or solve coordinate-by-coordinate.
+verification:
+- Re-implemented Python SIMD model matches assembly output for known test inputs.
+- Candidate key generated from inverse model satisfies the binary check.
+failure_modes:
+- Endianness mistake when unpacking immediate index constant into 8 byte indices.
+- 'Forgetting ARM NEON vqtbl behavior: indices out of range [0, 15] produce 0x00,
+  not an exception or clamp.'
+- 'Overlooking 8-bit integer overflow in vadd: operations must wrap modulo 256.'
+tool_hints:
+- ida-pro
+- ghidra
+- python3
+source_refs:
+- writeups/rev_cscv2025_reverse-master.yaml
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

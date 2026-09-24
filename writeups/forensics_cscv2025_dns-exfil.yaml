@@ -1,0 +1,15 @@
+challenge_name: DNS Exfil (Candidate Archetype)
+category: forensics
+year: 2025
+event: CSCV / ASCIS Pattern Series
+tags:
+  - pcap
+  - dns
+  - exfiltration
+  - stream-reassembly
+techniques_used:
+  - forensics.pcap.dns-exfiltration-reconstruction
+source_refs:
+  - https://ctftime.org/event/2390
+verification_status: unverified
+verification_notes: "Generalized PCAP DNS exfiltration reassembly pattern. Challenge name and solver metadata are unverified candidate fixtures."

@@ -1,0 +1,23 @@
+challenge_name: pwn_BYOC
+category: pwn
+year: 2026
+event: Nullcon HackIM / NNS CTF
+tags:
+- pwn
+- shellcode
+- seccomp
+- x86-64
+- execve
+summary: Reusable technical pattern distilled from pwn_BYOC
+challenge_steps:
+- 'Binary creates an anonymous RWX memory mapping of 200 bytes using `mmap`, reads
+  up to 200 bytes from stdin, and jumps directly to it as a function pointer: `((void
+  (*)(void))code)();`.'
+- No seccomp or sandboxing enabled.
+- Constructed a 41-byte x86-64 shellcode using pwntools `shellcraft.cat('/flag.txt')`
+  (`open`, `sendfile`/`read+write` to stdout).
+- Sent the shellcode over TLS-wrapped TCP (`openssl s_client -quiet -connect HOST:1337`).
+- Remote service executed the shellcode and printed the flag.
+- "Status**: Solved & Submitted \u2714"
+techniques_used:
+- pwn.shellcode.bring-your-own-code

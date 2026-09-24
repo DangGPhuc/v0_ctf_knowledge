@@ -1,0 +1,15 @@
+challenge_name: Echoes of War & Speak My Language (Candidate Archetype)
+category: forensics
+year: 2025
+event: CyberShield CTF Pattern Series
+tags:
+  - file-signature
+  - magic-bytes
+  - header-repair
+  - hex-edit
+techniques_used:
+  - forensics.file-signature.header-repair
+source_refs:
+  - references/general/historical-event-priors.md
+verification_status: unverified
+verification_notes: "Header and magic bytes repair pattern. Challenge names and solver attribution are unverified candidate fixtures."

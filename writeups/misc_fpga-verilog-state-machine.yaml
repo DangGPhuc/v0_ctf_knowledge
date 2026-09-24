@@ -1,0 +1,22 @@
+challenge_name: misc_Hardware accelerated flag checker 1
+category: misc
+year: 2026
+event: Nullcon HackIM / NNS CTF
+tags:
+- misc
+- hardware
+- verilog
+- fpga
+- z3
+- state-machine
+summary: Reusable technical pattern distilled from misc_Hardware accelerated flag
+  checker 1
+challenge_steps:
+- Netlist defines a 5-bit state register `s` and 7-bit ASCII input `character`.
+- Target condition `found_flag = ~_228_` triggers when $s = 31$ (`5'b11111`).
+- Extracted 295 gate assign statements and simulated the DFA in Python.
+- Performed BFS from state 0 through printable ASCII characters to state 31, recovering
+  the unique 31-step transition path.
+- "Status**: Solved & Submitted \u2714"
+techniques_used:
+- misc.hardware.fpga-verilog-state-machine

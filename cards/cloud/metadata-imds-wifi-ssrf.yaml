@@ -1,0 +1,43 @@
+schema_version: 1
+id: cloud.aws.metadata-imds-wifi-ssrf
+title: 'Technique: Cloud Instance Metadata Service (IMDS) SSRF Exfiltration'
+kind: technique
+category: cloud
+tags:
+- cloud
+- aws
+- ssrf
+- imds
+- metadata
+- credentials
+status: active
+summary: Retrieving cloud IAM credentials or instance identities by abusing SSRF against
+  internal link-local metadata endpoints.
+signals:
+- Web application proxying user URLs or performing remote media fetches
+- Application hosted on AWS EC2 / ECS / GCP / Azure without IMDSv2 token enforcement
+preconditions:
+- SSRF primitive reaching link-local address 169.254.169.254
+technique:
+  steps:
+  - Identify server-side URL fetch functionality (webhook, preview, avatar download).
+  - Send request targeting http://169.254.169.254/latest/meta-data/iam/security-credentials/.
+  - Recover associated IAM role name from the directory listing.
+  - Fetch temporary access credentials (AccessKeyId, SecretAccessKey, Token).
+  - Authenticate with cloud CLI to verify permissions and exfiltrate secrets.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- curl
+- burp
+reusable_snippets: []
+source_refs:
+- writeups/cloud_metadata-imds-wifi-ssrf.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

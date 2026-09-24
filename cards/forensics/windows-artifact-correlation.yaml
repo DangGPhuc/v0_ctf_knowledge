@@ -1,0 +1,58 @@
+schema_version: 1
+id: forensics.windows.artifact-correlation
+title: 'Technique: Windows Disk Forensic Artifact Correlation & Key Recovery'
+kind: technique
+category: forensics
+tags:
+- windows
+- disk-forensics
+- bitlocker
+- appdata
+- registry
+- event-logs
+status: active
+summary: Correlates disparate forensic artifacts across Windows disk images (.ad1,
+  .vhdk) to recover credentials, BitLocker keys, and encrypted archives by inspecting
+  local application packages, VM temp caches, NTUSER.DAT, and event logs.
+signals:
+- Disk image in forensic format (.ad1, .e01, .raw) or virtual disk (.vhdk, .vmdk)
+  provided
+- BitLocker-encrypted partition or password-protected archive present on system
+- Windows filesystem structure with user profiles (`Users\<username>\`)
+preconditions:
+- FTK Imager, 7z, or Autopsy available for disk mounting and directory exploration
+- Windows registry viewer or parser available
+technique:
+  steps:
+  - Mount or inspect disk image partitions using FTK Imager or 7z.
+  - 'Check user profile application packages in `Users\<user>\AppData\Packages\`:
+    inspect chat logs and local databases (e.g. ChatGPT chat history, Simplenote notes)
+    for stored recovery keys or passwords.'
+  - 'Check temporary virtualization directories: inspect `%TEMP%` for hypervisor artifacts,
+    such as VMware Workstation Drag-and-Drop cached files (`secret.zip`).'
+  - Parse Windows event logs in `Windows\System32\winevt\Logs\System.evtx` to recover
+    exact computer name and user logon timestamps.
+  - Parse user registry hive in `Users\<user>\NTUSER.DAT` under `Software\` for custom
+    registry values, persistence keys, or encoded configuration strings.
+  - Correlate recovered identifiers (Desktop name, registry keys, passwords) to unlock
+    BitLocker partitions or extract protected archives.
+verification:
+- BitLocker key successfully unlocks encrypted virtual disk.
+- Extracted password successfully decrypts protected archive without checksum error.
+failure_modes:
+- Overlooking local electron/UWP application storage in AppData\Packages in favor
+  of traditional desktop paths.
+- Relying solely on wordlist cracking for BitLocker recovery keys instead of inspecting
+  user notes and logs.
+tool_hints:
+- ftk-imager
+- 7z
+- python3
+- evtxecmd
+- regripper
+source_refs:
+- writeups/forensics_cscv2025_windows-artifacts.yaml
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

@@ -1,0 +1,46 @@
+schema_version: 1
+id: forensics.pcap.dns-exfiltration-reconstruction
+title: 'Technique: DNS Exfiltration Packet Capture Parser & Data Reconstruction'
+kind: technique
+category: forensics
+tags:
+  - pcap
+  - dns
+  - exfiltration
+  - stream-reassembly
+  - data-reconstruction
+status: active
+summary: Extracts, sorts, and reassembles structured data exfiltrated over DNS queries in network packet captures (PCAP). Handles sequence indexing, multi-label concatenation, and payload decoding (Base64/Hex/RC4).
+signals:
+  - Network capture contains thousands of DNS A/AAAA or TXT query packets to a single root domain
+  - Subdomains contain encoded high-entropy strings (e.g. idx.payload.domain.com)
+  - "Subdomain query labels follow structured format: seq_num.chunk_data.checksum.domain"
+preconditions:
+  - PCAP/PCAPNG file available in workspace
+  - Python with scapy or dpkt, or tshark CLI available
+technique:
+  steps:
+    - "Inspect DNS query distribution using tshark: tshark -r capture.pcap -Y 'dns.flags.response == 0' -T fields -e dns.qry.name"
+    - "Identify root domain and format of exfiltration labels: extract pattern index.hex_or_b64_data.target_domain."
+    - Extract all distinct query names, removing redundant duplicate retransmissions.
+    - Parse sequence index to integer and sort chunks in strictly ascending numerical order.
+    - Concatenate data labels in sequential order.
+    - "Identify encoding and cipher: check for Base64 characters, raw hex bytes, or XOR/RC4 key specified in challenge notes."
+    - Decode assembled bytes into the original file (e.g. ZIP, PNG, PDF) and verify file integrity.
+verification:
+  - Reconstructed file matches valid file signature (e.g. PK0304 for zip, PNG for image).
+  - Decompression or file rendering succeeds without truncation error.
+failure_modes:
+  - Sorting sequence numbers alphabetically (1, 10, 2) instead of numerically (1, 2, 10), corrupting data alignment.
+  - Failing to deduplicate repeated DNS queries caused by UDP retransmission timeouts.
+  - Case folding in DNS resolvers altering case-sensitive Base64 characters (inspect if Base32 or Hex was used instead).
+tool_hints:
+  - tshark
+  - python3
+  - scapy
+source_refs:
+  - writeups/forensics_cscv2025_dns-exfil.yaml
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

@@ -1,0 +1,51 @@
+schema_version: 1
+id: misc.staged-evidence-contract
+title: 'Contract: Five-Stage Evidence Ladder & Verification Invariants'
+kind: reference
+category: misc
+tags:
+- evidence-ladder
+- verification
+- methodology
+- invariants
+status: active
+summary: Standardized five-stage evidence protocol (Classification -> Weakness ->
+  Model -> Solve -> Verify) enforcing non-negotiable invariants (plausible hypothesis
+  != confirmed weakness, short vector != secret, printable output != verified plaintext).
+signals:
+- Multi-step challenge reasoning across any CTF category
+- Need to evaluate hypothesis credibility before committing computational budget
+- Candidate solution produced by external model or heuristic search
+preconditions:
+- Challenge state and observations tracked in experiment ledger
+technique:
+  steps:
+  - 'Stage 1 (Classification): Confirm file type, architecture, primitive, and environment
+    through reproducible observations.'
+  - 'Stage 2 (Weakness): Execute minimal calculation, counterexample, or measured
+    probe demonstrating non-standard flaw.'
+  - 'Stage 3 (Model): Formulate explicit mathematical or procedural model with variables,
+    domains, memory layout, and bounds.'
+  - 'Stage 4 (Solve): Implement deterministic, reproducible solver script producing
+    a concrete candidate.'
+  - 'Stage 5 (Verify): Independently evaluate candidate against original challenge
+    constraints and oracle responses before claiming success.'
+verification:
+- Candidate solution strictly satisfies every constraint and reproduces original challenge
+  evidence.
+- Zero reliance on unverified assumptions or unexecuted model proposals.
+failure_modes:
+- Conflating plausible hypothesis with confirmed weakness.
+- Accepting a short lattice vector without checking original problem congruences.
+- Mistaking printable ASCII fragments for true verified plaintext.
+- Submitting candidate flag string without proving the underlying exploit path.
+tool_hints:
+- python3
+- gdb
+- sagemath
+source_refs:
+- references/general/staged-evidence-contract.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

@@ -1,0 +1,45 @@
+schema_version: 1
+id: rev.patch-analysis.binary-diffing-opcode-patch
+title: 'Technique: Binary Diffing & Runtime Opcode Patching'
+kind: technique
+category: rev
+tags:
+- rev
+- binary-diffing
+- patching
+- opcode
+- control-flow
+status: active
+summary: Identifying security regressions or intentional logic inversions via binary
+  diffing, and hotpatching opcodes at runtime.
+signals:
+- Two versions of a binary provided (original vs patched) or self-patching binary
+  routines
+- Conditional jumps (jz/jnz) guarding success logic
+preconditions:
+- Access to binary disassembly or debugging environment with memory write capabilities
+technique:
+  steps:
+  - Diff binary functions against baseline or analyze conditional jump flow.
+  - Identify key verification branches determining valid versus invalid flag states.
+  - 'Locate exact opcode offset in binary: e.g. replacing 0x74 (jz) with 0x75 (jnz)
+    or 0x90 0x90 (nop).'
+  - Patch executable image on disk or patch runtime memory via debugger / LD_PRELOAD
+    to invert check.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- ida
+- ghidra
+- radare2
+reusable_snippets: []
+source_refs:
+- writeups/rev_binary-diffing-opcode-patch.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

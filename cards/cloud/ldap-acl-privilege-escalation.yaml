@@ -1,0 +1,43 @@
+schema_version: 1
+id: cloud.ldap.acl-privilege-escalation
+title: 'Technique: Active Directory / LDAP ACL Misconfiguration Privilege Escalation'
+kind: technique
+category: cloud
+tags:
+- cloud
+- active-directory
+- ldap
+- privilege-escalation
+- acl
+status: active
+summary: Exploiting overly permissive Active Directory / LDAP object permissions (GenericAll,
+  WriteDacl, Self) to gain administrative control.
+signals:
+- Domain user account has WriteProperty or GenericWrite over sensitive groups or accounts
+- BloodHound / ldapsearch reveals control paths to Domain Admins
+preconditions:
+- Valid domain credentials with write ACLs on target directory objects
+technique:
+  steps:
+  - Enumerate user ACLs and object security descriptors via ldapsearch or BloodHound.
+  - Identify misconfigured permissions allowing password reset, shadow credentials,
+    or group membership modification.
+  - Execute targeted modification (e.g. AddMember to privileged group or set msDS-KeyCredentialLink).
+  - Request new Kerberos TGT with elevated privileges and access domain controllers.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- ldapsearch
+- certipy
+- impacket
+reusable_snippets: []
+source_refs:
+- writeups/cloud_ldap-acl-privilege-escalation.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

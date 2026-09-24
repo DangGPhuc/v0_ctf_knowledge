@@ -1,0 +1,52 @@
+schema_version: 1
+id: crypto.ecc.parameter-recovery
+title: 'Technique: Weierstrass Elliptic Curve Parameter Recovery from Known Points'
+kind: technique
+category: crypto
+tags:
+- ecc
+- weierstrass
+- parameter-recovery
+- curve-equation
+- linear-system
+status: active
+summary: Recovers hidden curve parameters a and b for the short Weierstrass equation
+  y^2 = x^3 + a*x + b (mod p) given two known curve points (x_1, y_1) and (x_2, y_2)
+  by solving a 2x2 linear system over GF(p).
+signals:
+- Elliptic curve implementation with undisclosed curve parameters a and b
+- Base field prime p is known (or recovered via modulus factorization)
+- At least two distinct points (x_1, y_1) and (x_2, y_2) on the curve are observed
+  or leaked
+preconditions:
+- Base field prime p is prime and known
+- Points (x_1, y_1) and (x_2, y_2) satisfy x_1 != x_2 mod p
+technique:
+  steps:
+  - 'Write the Weierstrass equation for both points: y_1^2 = x_1^3 + a*x_1 + b (mod
+    p) and y_2^2 = x_2^3 + a*x_2 + b (mod p).'
+  - 'Subtract the second equation from the first to eliminate parameter b: (y_1^2
+    - y_2^2) = (x_1^3 - x_2^3) + a * (x_1 - x_2) (mod p).'
+  - 'Solve for a: a = ((y_1^2 - y_2^2) - (x_1^3 - x_2^3)) * pow(x_1 - x_2, -1, p)
+    mod p.'
+  - 'Substitute a back to solve for b: b = (y_1^2 - x_1^3 - a * x_1) mod p.'
+  - Validate recovered parameters with any remaining known points (x_k, y_k).
+  - Construct the full elliptic curve group E = EllipticCurve(GF(p), [a, b]) in SageMath.
+verification:
+- Assert (y_1^2 - (x_1^3 + a * x_1 + b)) % p == 0.
+- Assert (y_2^2 - (x_2^3 + a * x_2 + b)) % p == 0.
+- 'Check non-singularity: (4 * a^3 + 27 * b^2) % p != 0.'
+failure_modes:
+- 'x_1 == x_2 mod p (points have identical x-coordinates): subtraction yields division
+  by zero; select another point pair.'
+- 'Prime p is composite (e.g. RSA modulus N = p*q): must factor N first to work over
+  individual fields GF(p) and GF(q).'
+tool_hints:
+- python3
+- sagemath
+source_refs:
+- references/crypto/ecc-attacks.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

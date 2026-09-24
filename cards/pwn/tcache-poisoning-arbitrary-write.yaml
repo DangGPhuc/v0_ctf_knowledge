@@ -1,0 +1,46 @@
+schema_version: 1
+id: pwn.heap.tcache-poisoning-arbitrary-write
+title: 'Technique: Glibc Heap Tcache Poisoning & Arbitrary Write'
+kind: technique
+category: pwn
+tags:
+- pwn
+- heap
+- tcache
+- use-after-free
+- arbitrary-write
+- glibc
+status: active
+summary: Overwriting next (fd) pointers in freed glibc tcache chunks (via UAF or heap
+  overflow) to allocate arbitrary memory addresses.
+signals:
+- Glibc 2.27+ heap allocator managing small chunks in per-thread tcache bins
+- Use-After-Free (UAF) or heap buffer overflow into freed chunk metadata
+preconditions:
+- Ability to allocate, free, and edit heap memory chunks
+technique:
+  steps:
+  - Allocate two chunks A and B in target tcache bin size range.
+  - Free chunk A, inserting it into corresponding tcache single-linked list.
+  - Exploit UAF or heap overflow to overwrite next pointer of chunk A with target
+    address (e.g. __free_hook or GOT).
+  - Allocate chunk of same size to consume original chunk A.
+  - Allocate second chunk of same size; glibc returns target memory address as chunk
+    payload.
+  - Write win function address or system() into target location and trigger execution.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- pwntools
+- pwndbg
+reusable_snippets: []
+source_refs:
+- writeups/pwn_tcache-poisoning-arbitrary-write.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

@@ -14,3 +14,5 @@ solution_steps:
 signals:
 - Artifact category match for misc
 source_hash: 08ff0792efddf044
+year: 2026
+event: Nullcon HackIM / NNS CTF

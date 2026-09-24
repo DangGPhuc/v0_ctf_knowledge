@@ -1,0 +1,18 @@
+challenge_name: rev_Patch Tuesday
+category: rev
+year: 2026
+event: Nullcon HackIM / NNS CTF
+tags:
+- rev
+- binary-diffing
+- patching
+- opcode
+- control-flow
+summary: Reusable technical pattern distilled from rev_Patch Tuesday
+challenge_steps:
+- Encrypted buffer at `.data:0x140003000` (length 0x4c).
+- 'Key: `0x5A`.'
+- 'Decrypt logic:'
+- "Status**: Solved & Submitted \u2714"
+techniques_used:
+- rev.patch-analysis.binary-diffing-opcode-patch

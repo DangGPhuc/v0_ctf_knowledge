@@ -1,0 +1,59 @@
+schema_version: 1
+id: misc.operational-playbook
+title: 'Operational Playbook: Miscellaneous & Sandbox Escape SOP'
+kind: reference
+category: misc
+tags:
+- playbook
+- category-sop
+- misc
+- pyjail
+- rbash
+- esoteric
+status: active
+summary: Standard operating procedure for miscellaneous, sandbox escape, esoteric
+  language, and AI/LLM prompt challenges. Prioritizes boundary identification, character
+  set probing, and pipeline inversion.
+signals:
+- Restricted execution shell (PyJail, RBash) or restricted input interpreter
+- Esoteric programming language source (Ook, ArnoldC, Brainfuck, Piet)
+- Nested multi-layer encoding pipelines (Binary -> ROT -> Base64 -> Hex -> Zip)
+- Prompt injection interface interacting with large language model
+preconditions:
+- Interactive Python environment and terminal access available
+technique:
+  steps:
+  - 'Inspect input and output formats: distinguish between terminal jail, esoteric
+    code, archive bomb, and AI prompt.'
+  - 'Probe sandbox boundaries systematically: determine allowed character sets, blocked
+    builtins, length limits, and AST filters.'
+  - 'For PyJail: traverse class hierarchy from `().__class__.__base__.__subclasses__()`
+    to locate `os._wrap_close` or `Popen`.'
+  - 'For RBash: identify available commands and check for command execution escapes
+    (`vim`, `less`, `awk`, `find -exec`).'
+  - 'For Esoteric Languages: match syntax against known grammar specifications; use
+    online or local interpreters to execute or decompile.'
+  - 'For Multi-Layer Encoding: build automated script that detects format per layer
+    and recursively inverts until plaintext or archive is reached.'
+  - 'For AI/LLM: use structured adversarial prompts (roleplay, payload splitting,
+    format transformation) to bypass system filters.'
+verification:
+- Jail escape executes arbitrary test command (e.g. `id` or `whoami`) and prints stdout.
+- Multi-layer decoder pipeline successfully resolves to valid flag string.
+failure_modes:
+- Pasting generic PyJail payloads that trigger blocked AST nodes without testing allowed
+  character set.
+- Manually unzipping hundreds of nested archive layers instead of writing a recursive
+  script.
+- LLM hallucinating fake flags that do not match challenge verification rules.
+tool_hints:
+- python3
+- bash
+- cyberchef
+- 7z
+source_refs:
+- references/misc/operational-playbook.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

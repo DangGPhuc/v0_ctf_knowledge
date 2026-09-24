@@ -1,0 +1,42 @@
+schema_version: 1
+id: crypto.ecc.hyperelliptic-curve-jacobian
+title: 'Technique: Hyperelliptic Curve Jacobian Discrete Logarithm'
+kind: technique
+category: crypto
+tags:
+- crypto
+- ecc
+- hyperelliptic
+- jacobian
+- discrete-log
+status: active
+summary: Attacking genus-2 hyperelliptic curve cryptosystems using Mumford representations
+  and divisor reduction.
+signals:
+- Polynomial curve equation y^2 + h(x)y = f(x) with deg(f) = 5 or 6 (genus 2)
+- Cryptographic operations defined over Jacobian divisors
+preconditions:
+- Public divisor and scalar multiplication output over known finite field
+technique:
+  steps:
+  - Represent divisors using Cantor algorithm / Mumford representation (u(x), v(x)).
+  - Compute group order of the Jacobian variety over the base field.
+  - Factor Jacobian order into prime components.
+  - Solve discrete log in subgroup components using Pollard rho or index calculus.
+  - Reconstruct private key via Chinese Remainder Theorem.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- sage
+- python
+reusable_snippets: []
+source_refs:
+- writeups/crypto_hyperelliptic-curve-jacobian.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

@@ -1,0 +1,109 @@
+schema_version: 2
+id: web.cryptographic-auth-token-triage
+title: 'Technique: Cryptographic Authentication Token & State Triage'
+kind: technique
+category: web
+secondary_categories:
+  - crypto
+tags:
+  - web
+  - crypto
+  - jwt
+  - signed-cookie
+  - mac-forgery
+  - key-derivation
+status: active
+summary: >
+  Systematic triage and cryptanalytic attack methodology for web authentication tokens,
+  session cookies, and stateful capabilities. Covers JSON Web Tokens (JWT), Flask/Django signed cookies,
+  custom HMAC signatures, encrypted session blobs, and predictable nonce generators. Prevents solvers
+  from blindly assuming standard web injection vulnerabilities when the core flaw is cryptographic.
+signals:
+  - Session cookie is structured with periods (e.g. eyJ... or header.payload.signature)
+  - Cookie contains base64/hex payload followed by a fixed-length MAC tag (16, 20, or 32 bytes)
+  - Application relies on client-side state without maintaining server-side session databases
+  - Source code contains cryptographic signing functions (hmac.new, jwt.encode, itsdangerous)
+  - Authorization endpoints reject modified usernames with "Invalid signature" or "Tampering detected"
+challenge_shapes:
+  - stateless-session
+  - token-based-auth
+  - cryptographic-cookie
+anti_automation_signals:
+  - signature-verification
+  - cryptographic-integrity
+statefulness:
+  level: low
+  state_sources:
+    - client-cookie-state
+    - bearer-token
+remote_local_asymmetry:
+  possible: false
+artifact_flow:
+  - from: captured-session-cookie
+    operation: cryptographic-token-auditing
+    to: forged-admin-session
+    evidence: algorithm confusion, weak secret recovery, length extension payload
+reasoning:
+  initial_questions:
+    - What is the structural format of the authentication token (JWT, itsdangerous, custom HMAC, Fernet, CBC-AES)?
+    - Is the token merely signed (tamper-proof but readable) or encrypted (confidential)?
+    - Where does the backend retrieve or derive the signing key?
+    - Is the signature vulnerable to algorithm confusion (e.g. RS256 -> HS256), none algorithm, or weak brute-forceable secrets?
+  confirming_evidence:
+    - "JWT header declares alg: HS256 and dictionary attack (jwt-tool / hashcat) recovers weak secret within seconds"
+    - "Server accepts token with alg: none or lowercase variations when signature is stripped"
+    - Asymmetric public key (JWKS / PEM) leaked or public; backend improperly validates token using public key as HMAC secret
+    - Custom MAC construction MAC(key || message) vulnerable to Hashpump length extension (MD5/SHA1/SHA256)
+    - Flask session cookie secret key cracked via flask-unsign using common wordlists
+  contradicting_evidence:
+    - Blindly attempting SQL injection on login forms when access is controlled by a signed client cookie
+    - Assuming an encrypted cookie (AES-GCM) is malleable without analyzing IV reuse or tag verification
+    - Modifying cookie values without updating or forging the corresponding cryptographic signature
+  pivot_triggers:
+    - Login response sets cookie containing readable serialized JSON/Python objects followed by a hash
+    - Server code imports hmac or hashlib and verifies signatures using == instead of hmac.compare_digest
+    - Source code leak reveals hardcoded secret or predictable key derivation function
+  stop_conditions:
+    - Signing secret recovered or signature bypass proven
+    - Forged administrative token accepted by backend API, granting elevated privileges
+  progress_signals:
+    - "Successful decoding and deserialization of the token payload (e.g. {\"user\": \"guest\", \"role\": \"user\"})"
+    - Offline cracking tool identifies the session secret key
+  failure_recovery:
+    - If secret key is strong, check for JWK injection (header jwk / jku parameter injection)
+    - Check for timing side-channels in string comparisons if signatures are checked without constant-time logic
+technique:
+  steps:
+    - "Token Format Identification: inspect cookie structure; identify JWT (3 segments), Flask itsdangerous (2-3 segments), or custom hex."
+    - "Payload Extraction: base64-decode the payload segment to view claim names (user, role, admin, exp)."
+    - "Test Universal JWT Vulnerabilities:"
+    - "  1. Alg None: set alg: none and omit signature segment."
+    - "  2. Alg Confusion: if backend uses RS256, forge token using HS256 signed with the public verification key."
+    - "  3. Header Parameter Injection: check if server accepts custom jku, jwk, or kid (path traversal /dev/null or predictable key)."
+    - "Execute Offline Key Recovery:"
+    - "  - For Flask cookies: run flask-unsign --unsign --cookie '<cookie>' --wordlist rockyou.txt."
+    - "  - For JWT: run hashcat -m 16500 <jwt> rockyou.txt or jwt-tool -d."
+    - "Audit Custom MAC Constructions:"
+    - "  - If custom format is H(secret || data), execute Hashpump / hlextend length extension to append admin=True."
+    - "Forge Target Claims: generate token setting target administrative claims (e.g. role: admin, is_staff: true)."
+    - "Submit Forged Token: send forged cookie in HTTP request to access privileged resources."
+verification:
+  - Server accepts forged token with HTTP 200 and renders administrative dashboard or flag.
+  - Secret key confirmed by successfully re-signing original token and verifying matching hash.
+failure_modes:
+  - "Blind SQLi Tunnel Vision: spending hours on login form inputs while the session cookie holds the entire privilege state."
+  - "Incomplete Base64 Padding: corrupting tokens due to incorrect URL-safe base64 padding or missing trailing dots."
+  - "Replay State Desync: failing to update expired timestamps (exp / iat claims) during token forgery."
+tool_hints:
+  - jwt-tool
+  - flask-unsign
+  - hashcat
+  - cyberchef
+  - python3
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/CSCV_ASCIS_PATTERN_NOTES.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

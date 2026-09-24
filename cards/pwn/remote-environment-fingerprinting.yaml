@@ -1,0 +1,108 @@
+schema_version: 2
+id: pwn.remote-environment-fingerprinting
+title: 'Technique: Remote Libc & Runtime Environment Dynamic Fingerprinting'
+kind: technique
+category: pwn
+secondary_categories:
+  - misc
+tags:
+  - pwn
+  - libc
+  - environment-fingerprinting
+  - got-leak
+  - patchelf
+  - pwninit
+status: active
+summary: >
+  Dynamic fingerprinting and runtime harmonization methodology for binary exploitation.
+  Systematically distinguishes between local host libc, bundled challenge libc, and true
+  remote libc. Leaks runtime function addresses from the Global Offset Table (GOT) across
+  network connections to identify the exact remote distribution and patch local fixtures for full congruence.
+signals:
+  - Challenge distributes binary without accompanying libc.so.6 or ld-linux.so
+  - Exploit spawns a shell or calls win function locally, but crashes silently when executed against remote server
+  - Leaked pointer lower 12 bits match standard function offsets (e.g. puts ends in 0xaa0 or 0x690) but differ from local libc
+  - Stack alignment crash occurs at movaps instruction inside system() or do_system()
+  - Remote service runs in a Docker container (Alpine musl, Ubuntu 20.04/22.04/24.04, Debian)
+challenge_shapes:
+  - stripped-environment
+  - libc-unknown
+  - containerized-target
+anti_automation_signals:
+  - missing-runtime-libraries
+  - environment-divergence
+statefulness:
+  level: low
+  state_sources:
+    - process-address-space-layout
+remote_local_asymmetry:
+  possible: true
+  signals:
+    - local-system-uses-glibc-2.39-while-remote-uses-glibc-2.31
+    - one-gadget-constraints-fail-remotely
+  consequences:
+    - hardcoded-local-offsets-cause-immediate-sigsegv
+artifact_flow:
+  - from: remote-socket-leak
+    operation: libc-database-identification
+    to: patched-local-binary
+    evidence: leaked GOT function offsets, libc build-id, patchelf configuration
+reasoning:
+  initial_questions:
+    - Is the remote server running the exact same libc version as my local analysis system?
+    - How many function addresses can be leaked from GOT during the initial exploitation phase?
+    - Which specific libc build (Ubuntu, Debian, CentOS, Alpine musl) matches the leaked 12-bit page offsets?
+    - Are one_gadget constraints satisfied under the remote execution environment?
+  confirming_evidence:
+    - Leaking puts and __libc_start_main returns addresses whose offset difference uniquely identifies libc6_2.31-0ubuntu9.9_amd64
+    - Querying libc-database (via find or download) returns an exact match with Build-ID
+    - Local binary patched with identified libc and linker exhibits identical behavior to remote instance
+    - Exploit succeeds on both local patched container and remote server
+  contradicting_evidence:
+    - Assuming host /lib/x86_64-linux-gnu/libc.so.6 matches the remote challenge container
+    - Hardcoding one_gadget offsets found on local machine without validating remote libc
+    - Blaming exploit failure on network buffering when memory offsets are misaligned
+  pivot_triggers:
+    - Leaked puts address ends in different lower 3 nibbles than local puts
+    - Program crashes inside system() at movaps instruction due to 16-byte stack misalignment
+    - Remote server drops connection with EOF upon receiving ROP payload
+  stop_conditions:
+    - Remote libc identified and downloaded locally
+    - Local binary patched with pwninit / patchelf and verified
+  progress_signals:
+    - Initial ROP leak successfully prints puts@GOT address over the socket
+    - libc-database uniquely narrows candidates down to 1 specific build
+  failure_recovery:
+    - If 1 function leak yields multiple libc matches, leak a second function (e.g. read@GOT, printf@GOT) to disambiguate
+    - Add a ret gadget into the ROP chain immediately before system() to fix 16-byte stack alignment
+technique:
+  steps:
+    - "Never Assume Host Libc: do not use local /lib/x86_64-linux-gnu/libc.so.6 offsets for remote targets."
+    - "Construct Stage 1 Leak Payload: write minimal ROP chain to call puts(puts@GOT) and loop back to _start or main."
+    - "Capture Leaked Pointers: parse remote response to extract 6-byte/8-byte raw address of leaked function."
+    - "Verify Page Alignment: assert lower 12 bits match known puts offset in standard glibc distributions."
+    - "Query Libc Database: run libc-database/find puts <hex_offset> or blukat.me API to identify candidate libraries."
+    - "Disambiguate if Necessary: leak second function (e.g. read, write, __libc_start_main) to reduce candidates to 1."
+    - "Download & Patch Environment: download matching libc and ld.so; patch binary using patchelf or pwninit."
+    - "Calculate Accurate Remote Offsets: compute libc_base = leaked_puts - libc.symbols['puts']."
+    - "Dispatch Stage 2 Payload: compute remote system() and '/bin/sh' addresses; add ret gadget for 16-byte alignment; trigger shell."
+verification:
+  - Leaked libc base address ends in 000 (page-aligned).
+  - Stage 2 ROP payload executes /bin/sh on both local patched binary and remote server.
+failure_modes:
+  - "Movaps Alignment Crash: forgetting that calling system requires (RSP % 16) == 0 in 64-bit binaries."
+  - "Libc Guesswork: guessing offsets manually instead of querying libc-database with two leaked symbols."
+  - "One-Gadget Constraint Failure: selecting a one_gadget whose register preconditions (e.g. [rsp+0x70] == NULL) are not satisfied."
+tool_hints:
+  - pwntools
+  - libc-database
+  - pwninit
+  - patchelf
+  - one_gadget
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/CSCV_ASCIS_PATTERN_NOTES.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

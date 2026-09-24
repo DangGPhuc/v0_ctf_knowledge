@@ -1,0 +1,42 @@
+schema_version: 1
+id: misc.encoding.mojibake-endianness-reversal
+title: 'Technique: Multi-byte Mojibake & UTF-16 Endianness Reversal'
+kind: technique
+category: misc
+tags:
+- misc
+- encoding
+- mojibake
+- utf-16
+- endianness
+- unicode
+status: active
+summary: Recovering distorted text (mojibake) caused by interpreting UTF-16 LE/BE
+  encodings with mismatched byte order or encodings.
+signals:
+- Plaintext appears as CJK ideographs or unintelligible Unicode high planes
+- Text generated from string processing with mismatched codepages
+preconditions:
+- Corrupted Unicode string with intact byte sequence
+technique:
+  steps:
+  - Identify source and destination encoding mismatch (e.g. UTF-16LE read as UTF-8
+    or UTF-16BE).
+  - Encode corrupted string back into raw bytes under misidentified encoding.
+  - 'Swap adjacent bytes (endianness correction) if needed: raw_bytes[::2], raw_bytes[1::2].'
+  - Decode corrected byte stream using intended encoding to restore ASCII/UTF-8 plaintext.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- python
+reusable_snippets: []
+source_refs:
+- writeups/misc_mojibake-endianness-reversal.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

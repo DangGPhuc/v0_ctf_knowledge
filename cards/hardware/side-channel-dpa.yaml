@@ -1,0 +1,46 @@
+schema_version: 1
+id: hardware.power-analysis.side-channel-dpa
+title: 'Technique: Differential Power Analysis (DPA) on Embedded Ciphers'
+kind: technique
+category: hardware
+tags:
+- hardware
+- power-analysis
+- dpa
+- cpa
+- side-channel
+- aes
+status: active
+summary: Extracting cryptographic keys from power traces of embedded hardware using
+  Pearson correlation power analysis (CPA).
+signals:
+- Oscilloscope or simulation power traces recorded during encryption operations
+- Fixed key with known random plaintexts
+preconditions:
+- Array of power traces aligned to cipher clock cycles and corresponding input plaintexts
+technique:
+  steps:
+  - Align power traces to the first round of the target cipher (e.g. SubBytes in AES).
+  - Model intermediate power consumption using Hamming Weight or Hamming Distance
+    of S-box output.
+  - Iterate through all 256 possible subkey hypothesis values for each key byte.
+  - Calculate Pearson correlation coefficient between predicted power and measured
+    power traces.
+  - Select subkey candidates yielding maximum absolute correlation spikes.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- python
+- numpy
+- scipy
+reusable_snippets: []
+source_refs:
+- writeups/hardware_side-channel-dpa.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

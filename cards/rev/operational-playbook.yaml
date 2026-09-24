@@ -1,0 +1,53 @@
+schema_version: 1
+id: rev.operational-playbook
+title: 'Operational Playbook: Reverse Engineering (Rev) SOP'
+kind: reference
+category: rev
+tags:
+  - playbook
+  - category-sop
+  - rev
+  - static-analysis
+  - dynamic-tracing
+  - z3
+status: active
+summary: Standard operating procedure for reverse engineering CTF challenges. Enforces runtime classification, anti-debug bypassing, cryptographic constant scanning, and symbolic constraint inversion.
+signals:
+  - Compiled binary (ELF, PE, Mach-O), APK, Python bytecode, or WebAssembly
+  - Verification routine checking input key, serial, or flag
+  - Obfuscated control flow, VM dispatchers, or vector instruction transforms
+preconditions:
+  - Disassembler (IDA Pro, Ghidra, or Binary Ninja) available
+  - Python runtime with z3-solver installed
+technique:
+  steps:
+    - Identify binary format, target architecture, and compilation runtime (C/C++, Go, Rust, Java/APK, .NET, Python, WASM, LLVM IR).
+    - Check for packers (UPX) and anti-analysis mechanisms (ptrace, timing, self-debugging).
+    - Scan for cryptographic constants or standard algorithms (AES S-box, MD5/SHA constants, CRC polynomials).
+    - Trace execution flow dynamically using ltrace, strace, or debugger breakpoints to capture input transformations.
+    - Extract pure validation logic; if branchless bitwise operations, formulate as Z3 BitVec constraints.
+    - If specialized runtime (APK/Java, .NET, LLVM), route to specialized decompilers (jadx, dnSpy, llvm-dis) before raw assembly reversing.
+    - Pass candidate solution through original binary verification routine locally to prove correctness.
+verification:
+  - Recovered input key or flag causes original binary to execute success branch and print acceptance message.
+failure_modes:
+  - Brute-forcing standard cryptographic hash or cipher instead of extracting keys or reversing input space.
+  - Z3 solver hangs due to unconstrained search space or non-linear modular multiplications.
+  - ARM NEON or AVX vector lane ordering misinterpreted as big-endian instead of little-endian bytes.
+  - Analyzing compiler-generated startup code or runtime libraries instead of user logic in stripped Go/Rust binaries.
+tool_hints:
+  - file
+  - strings
+  - readelf
+  - ida-pro
+  - ghidra
+  - jadx-gui
+  - llvm-dis
+  - dnspy
+  - z3-solver
+source_refs:
+  - references/rev/operational-playbook.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

@@ -1,0 +1,44 @@
+schema_version: 1
+id: rev.arm-cortexm.zephyr-gatt-crypto-tracing
+title: 'Technique: ARM Cortex-M Zephyr Bluetooth GATT Reverse Engineering'
+kind: technique
+category: rev
+tags:
+- rev
+- arm-cortex-m
+- zephyr
+- ble
+- bluetooth
+- firmware
+status: active
+summary: Analyzing ARM Cortex-M firmware running Zephyr RTOS to locate Bluetooth GATT
+  service handlers and extract crypto logic.
+signals:
+- Raw firmware binary or ELF for ARM Cortex-M architecture
+- Presence of Zephyr RTOS kernel symbols and BT_GATT_SERVICE declarations
+preconditions:
+- Firmware image with correct load base address (typically 0x0 or 0x08000000)
+technique:
+  steps:
+  - Load binary into disassembler targeting ARM Little-Endian Cortex-M.
+  - Identify vector table at base address; locate Reset_Handler entry point.
+  - Scan for Zephyr GATT attribute structures (UUIDs, read/write callback function
+    pointers).
+  - Trace write callback function processing incoming BLE packets.
+  - Reverse verification or decryption routine to recover expected challenge response.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- ida
+- ghidra
+reusable_snippets: []
+source_refs:
+- writeups/rev_zephyr-gatt-crypto-tracing.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

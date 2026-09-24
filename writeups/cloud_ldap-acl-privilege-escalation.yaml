@@ -1,0 +1,25 @@
+challenge_name: devsecoops_Self-service
+category: cloud
+year: 2026
+event: Nullcon HackIM / NNS CTF
+tags:
+- cloud
+- active-directory
+- ldap
+- privilege-escalation
+- acl
+summary: Reusable technical pattern distilled from devsecoops_Self-service
+challenge_steps:
+- Initial access via SSH over TLS as contractor `ereid:Summer2026` on jump host.
+- 'Inspected 389 Directory Server ACIs on `dc=corp,dc=nns`:'
+- '`Self service` ACL allows modifying own `title`.'
+- '`Contractor to permanent conversion` ACL allows group `cn=onboarding-agents` to
+  `moddn` entries from `ou=contractors` to `ou=staff`. `ereid` was already in `onboarding-agents`.'
+- Group `cn=helpdesk` automatically grants membership to staff with title `Platform
+  Engineer` via 389-ds `automember` plugin.
+- '`Helpdesk resets service account passwords` ACL allows `cn=helpdesk` to write `userPassword`
+  on `uid=ops,ou=staff,dc=corp,dc=nns`.'
+- 'Exploit chain:'
+- 1. Changed own `title` to `Platform Engineer` via self-service `ldapmodify`.
+techniques_used:
+- cloud.ldap.acl-privilege-escalation

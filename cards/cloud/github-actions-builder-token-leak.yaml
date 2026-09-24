@@ -1,0 +1,44 @@
+schema_version: 1
+id: cloud.cicd.github-actions-builder-token-leak
+title: 'Technique: CI/CD Pipeline Artifact & Secret Exfiltration'
+kind: technique
+category: cloud
+tags:
+- cloud
+- cicd
+- github-actions
+- token-leak
+- secrets
+status: active
+summary: Exfiltrating environment secrets or deployment tokens from CI/CD runner workflows,
+  build artifacts, or unmasked logs.
+signals:
+- Public or accessible repository build logs printing environment blocks
+- GitHub Actions runner caching workspace containing .git or deploy credentials
+preconditions:
+- Access to build logs, pull request trigger, or artifact download permissions
+technique:
+  steps:
+  - Review workflow configuration YAML files for secret usage in run commands or artifact
+    archiving.
+  - Check build step outputs and artifact archives for credential leaks (.npmrc, id_rsa,
+    GITHUB_TOKEN).
+  - Analyze log outputs for base64-encoded or split secrets evading simple mask filters.
+  - Authenticate using exfiltrated tokens against production deployment targets.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- gh
+- git
+- curl
+reusable_snippets: []
+source_refs:
+- writeups/cloud_github-actions-builder-token-leak.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

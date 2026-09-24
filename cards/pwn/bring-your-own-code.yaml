@@ -1,0 +1,43 @@
+schema_version: 1
+id: pwn.shellcode.bring-your-own-code
+title: 'Technique: Shellcode Injection & Constrained Environment Bypasses'
+kind: technique
+category: pwn
+tags:
+- pwn
+- shellcode
+- seccomp
+- x86-64
+- execve
+status: active
+summary: Crafting alphanumeric, length-restricted, or seccomp-restricted shellcode
+  for direct memory execution.
+signals:
+- Application maps writable and executable page (mmap with PROT_READ|PROT_WRITE|PROT_EXEC)
+- Direct jump to user-supplied buffer (call rax / jmp rdi)
+preconditions:
+- Readable/writable/executable memory page or stack without NX
+technique:
+  steps:
+  - Analyze memory protections via /proc/self/maps or checksec to confirm executable
+    page.
+  - Inspect seccomp filter rules using seccomp-tools dump ./binary.
+  - Construct shellcode using permitted syscalls (e.g. open/read/write when execve
+    is blocked).
+  - Deliver payload to designated execution buffer and trigger execution.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- pwntools
+- seccomp-tools
+reusable_snippets: []
+source_refs:
+- writeups/pwn_bring-your-own-code.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

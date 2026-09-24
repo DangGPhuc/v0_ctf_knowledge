@@ -1,0 +1,107 @@
+schema_version: 2
+id: misc.hypothesis-rejection-playbook
+title: 'Reasoning: Negative Knowledge & Discriminating Hypothesis Rejection'
+kind: reference
+category: misc
+secondary_categories:
+  - rev
+  - pwn
+  - crypto
+  - web
+  - forensics
+tags:
+  - meta
+  - reasoning
+  - hypothesis-rejection
+  - negative-knowledge
+  - discriminating-experiment
+status: active
+summary: >
+  Falsification-driven reasoning framework that prioritizes negative knowledge (proving what a challenge is NOT).
+  Requires every formulated hypothesis to specify expected evidence, contradicting evidence, and a cheap
+  discriminating experiment. Emphasizes experiments that test multiple hypotheses simultaneously (e.g. distinguishing
+  packing vs encryption vs custom container with a single entropy/magic test) and mandates logging rejected hypotheses
+  to prevent redundant execution loops.
+signals:
+  - Multiple plausible hypotheses compete to explain challenge behavior (e.g. Is it packed, encrypted, or a VM?)
+  - Solver oscillates between different attack strategies without definitively proving or disproving any of them
+  - Significant time spent exploring dead ends because failed avenues were not recorded as negative knowledge
+  - Expensive brute force or complex tooling considered before running simple discriminating checks
+challenge_shapes:
+  - ambiguous
+  - multi-hypothesis
+  - deceptive
+anti_automation_signals:
+  - hypothesis-thrashing
+  - unrecorded-failure
+statefulness:
+  level: low
+  state_sources:
+    - rejected-hypotheses-registry
+  reset_risks:
+    - forgetting-negative-knowledge-causes-loops
+remote_local_asymmetry:
+  possible: false
+artifact_flow:
+  - from: competing-hypotheses-set
+    operation: discriminating-falsification-experiment
+    to: reduced-hypothesis-space
+    evidence: entropy distributions, magic byte offsets, protocol response variations
+reasoning:
+  initial_questions:
+    - What are the top mutually exclusive hypotheses currently explaining the observed phenomena?
+    - For each hypothesis, what is its explicit, testable falsification_condition?
+    - What is the single cheapest discriminating experiment that can test the falsification condition?
+    - Was this hypothesis refuted by evidence that has since been retracted, invalidated, or become stale?
+  confirming_evidence:
+    - "A targeted discriminator produces positive evidence matching expected_evidence for H_k"
+    - "Decisive contradictory evidence satisfies the explicit falsification_condition for competing H_j"
+  contradicting_evidence:
+    - Declaring a hypothesis REFUTED due to tool timeouts, permission errors, or budget limits (Timeout != Refuted)
+    - Treating a hypothesis as permanently dead when its sole refuting basis was invalidated or retracted
+    - Conducting experiments that only produce ambiguous results without discriminating power
+  pivot_triggers:
+    - Discriminating experiment produces conclusive evidence matching the explicit falsification condition
+    - Sole refuting claim collapses, triggering hypothesis reopening and reconsideration
+  stop_conditions:
+    - Surviving hypothesis verified by confirming evidence
+    - Refuted hypotheses documented with explicit falsification evidence and dependency links
+  progress_signals:
+    - Decisively refuting an active hypothesis via its explicit falsification condition
+    - Reopening a previously refuted hypothesis when its refuting evidence collapses
+  failure_recovery:
+    - When all active hypotheses are exhausted without contradiction, mark as DEPRIORITIZED (never REFUTED)
+    - Re-evaluate hypotheses whose prerequisite or refuting claims have updated
+technique:
+  steps:
+    - "Enumerate Competing Hypotheses: specify statement, expected_evidence, and explicit falsification_condition."
+    - "Execute Cheap Discriminating Experiment: prioritize fastest test with maximum discriminating power."
+    - "Apply Epistemic State Transition:"
+    - "  - If falsification_condition is met by valid contradiction: transition status to REFUTED."
+    - "  - If measurement fails (timeout/error): record MEASUREMENT_ERROR, keep hypothesis ACTIVE or SUSPENDED."
+    - "  - If budget runs out without contradiction: transition status to DEPRIORITIZED (never REFUTED)."
+    - "Support Hypothesis Reopening:"
+    - "  - Track dependencies between refuting claims and the hypothesis."
+    - "  - If the sole basis for refutation is RETRACTED, STALE, or INVALID, reopen hypothesis to ACTIVE."
+    - "Prune Execution Tree: allocate deep analysis resources only to active, plausible hypotheses."
+verification:
+  - Falsification strictly requires real contradictory evidence matching the falsification condition.
+  - Timeouts and tool errors never mark a hypothesis REFUTED.
+  - Refuted hypotheses are eligible for reconsideration if their refuting basis collapses.
+failure_modes:
+  - "Premature Death: marking a hypothesis false because a script timed out or had a syntax bug."
+  - "Permanent Refutation Trap: refusing to reconsider an approach after the evidence that 'disproved' it is shown to be flawed."
+  - "Budget-Death Confusion: declaring an exploit mechanism impossible simply because iteration limit was reached."
+tool_hints:
+  - binwalk
+  - ent
+  - file
+  - curl
+  - python3
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/TOOL_ESCALATION_PLAYBOOK.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

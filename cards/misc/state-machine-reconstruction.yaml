@@ -1,0 +1,107 @@
+schema_version: 2
+id: misc.state-machine-reconstruction
+title: 'Reasoning: Stateful Protocol & Service Finite State Machine Reconstruction'
+kind: technique
+category: misc
+secondary_categories:
+  - pwn
+  - web
+  - rev
+tags:
+  - meta
+  - state-machine
+  - fsm
+  - protocol
+  - menu-service
+  - game-state
+status: active
+summary: >
+  Systematic methodology for mapping, modeling, and traversing stateful challenge services.
+  Converts complex multi-stage protocols, text-based RPG/banking games, menu navigation trees,
+  and proof-of-work gates into formal Finite State Machines (FSMs) before attempting exploitation.
+signals:
+  - Target service presents numbered interactive menus with nested sub-menus
+  - Memory corruption or vulnerable code block is unreachable from initial connection prompt
+  - Service requires completing computational Proof-of-Work (PoW) or captcha before presenting menu
+  - Features require accumulating resources (balance, score, experience, game items) before unlocking actions
+  - Protocol expects sequential handshake phases (HELO -> AUTH -> SELECT -> COMMAND)
+challenge_shapes:
+  - stateful
+  - menu-driven
+  - game-logic
+  - multi-stage-protocol
+anti_automation_signals:
+  - pow-gate
+  - interactive-prompts
+  - session-timeout
+statefulness:
+  level: high
+  state_sources:
+    - transport-connection-socket
+    - in-memory-player-struct
+    - database-session-record
+  reset_risks:
+    - socket-disconnect-wipes-in-memory-state
+    - invalid-input-triggers-early-exit
+remote_local_asymmetry:
+  possible: false
+artifact_flow:
+  - from: interactive-service-prompts
+    operation: state-machine-modeling
+    to: automated-fsm-client-harness
+    evidence: menu regex strings, state transition matrix, precondition rules
+reasoning:
+  initial_questions:
+    - What state am I currently in within the application lifecycle?
+    - What specific capabilities or input handlers are unlocked in this state?
+    - What sequence of inputs or mathematical conditions advances the state forward?
+    - Does disconnecting or timing out reset the challenge state, connection state, or backend database?
+  confirming_evidence:
+    - Decompiled dispatch table shows switch-case on global state variable (e.g. g_state == 3)
+    - Output prompt changes deterministically upon supplying matching sequence of commands
+    - Game inventory or balance increments across sequential menu interactions
+    - Service log or response displays elevated role or unlocked administrative submenu
+  contradicting_evidence:
+    - Firing memory corruption payloads directly into initial prompt without advancing state
+    - Assuming game state persists across disconnected TCP sockets without token or session key
+    - Ignoring session timeouts or idle keep-alive constraints
+  pivot_triggers:
+    - Exploit payload ignored or rejected due to unsatisfied state precondition
+    - Service drops connection after receiving unexpected command verb in wrong state
+    - Reaching an unexpected state due to unhandled error branch
+  stop_conditions:
+    - Target vulnerable state reached reliably and verified via automated test harness
+    - State transition path documented and reproducible in exploit script
+  progress_signals:
+    - Automated client transitions from UNAUTH -> POW_SOLVED -> USER_TIER -> ADMIN_TIER
+    - Unlocking the specific prompt that accepts unbounded user input or raw memory commands
+  failure_recovery:
+    - Add state tracing logs to client script to print active state on every prompt match
+    - Trace decompiler logic around state variables to find hidden transition shortcuts or integer overflows
+technique:
+  steps:
+    - "Map State Set S: identify all distinct prompt screens, menu tiers, and protocol phases."
+    - "Map Transition Alphabet: identify all valid verbs, menu choices, and inputs accepted at each state."
+    - "Identify Preconditions: reverse engineer or empirically test requirements to reach each transition (e.g. balance >= 1000, is_admin == 1)."
+    - "Model Reset Dynamics: test whether closing the socket preserves state (e.g. through database ID) or resets to S_0."
+    - "Build Automated Interaction Harness: write a robust pwntools or requests client that handles PoW and drives the FSM to the target state."
+    - "Deploy Exploitation Primitive: only after arriving at the target state S_target, deploy the memory corruption or business logic payload."
+verification:
+  - Client script transitions reliably to target state across 10 consecutive automated runs.
+  - Vulnerable function entry point reached and confirmed via GDB breakpoint or unique response string.
+failure_modes:
+  - "Premature Payload Dispatch: firing ROP or format string payloads into an initial menu before reaching the vulnerable function."
+  - "Desynchronization: client sends inputs before server has finished outputting prompts, filling TCP buffers with misaligned commands."
+  - "Reset Amnesia: assuming heap layout or game achievements survive a reconnect when the backend creates an independent fork per connection."
+tool_hints:
+  - pwntools
+  - gdb
+  - ida-pro
+  - ghidra
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/STATE_MODEL_REASONING.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

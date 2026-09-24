@@ -1,0 +1,24 @@
+challenge_name: pwn_No win
+category: pwn
+year: 2026
+event: Nullcon HackIM / NNS CTF
+tags:
+- pwn
+- rop
+- static-elf
+- x86-64
+- syscall
+- buffer-overflow
+summary: Reusable technical pattern distilled from pwn_No win
+challenge_steps:
+- Binary `no-win` is statically linked x86-64 ELF with partial RELRO, no canary in
+  `main`, and no PIE.
+- '`main()` reads 512 bytes into a 64-byte stack buffer (`buf` at `rbp - 0x40`).'
+- Buffer overflow allows overwriting return address after 72 bytes.
+- 'Statically linked libc provides abundant ROP gadgets:'
+- '`pop rdi; pop rbp; ret`: `0x402128`'
+- '`pop rsi; pop rbp; ret`: `0x40a3c2`'
+- '`pop rdx; ret`: `0x413210`'
+- '`pop rax; ret`: `0x427eeb`'
+techniques_used:
+- pwn.rop.static-elf-syscall-chain

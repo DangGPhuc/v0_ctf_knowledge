@@ -1,0 +1,113 @@
+schema_version: 2
+id: crypto.protocol-invariant-auditing
+title: 'Reasoning: Cryptographic Protocol Invariant Auditing & Surface Reduction'
+kind: reference
+category: crypto
+secondary_categories:
+  - misc
+tags:
+  - crypto
+  - protocol
+  - threshold-crypto
+  - mpc
+  - zkp
+  - fiat-shamir
+  - invariant-auditing
+status: active
+summary: >
+  Surface reduction and invariant auditing methodology for complex, large-codebase cryptographic protocols.
+  Applicable to threshold signatures (FROST), Multi-Party Computation (MPC), Zero-Knowledge Proofs (ZKP),
+  Fiat-Shamir transformations, and multi-round key exchange schemes. Replaces linear code reading with
+  structured architectural mapping against formal security invariants.
+signals:
+  - Cryptography challenge provides large codebase (1000+ lines of Python/Rust/Go) across multiple modules
+  - Implementation references formal cryptographic papers, RFCs, or academic protocols (e.g. FROST, Bulletproofs, Groth16)
+  - Protocol involves multiple interactive rounds (commit, challenge, response, broadcast)
+  - Mathematical operations utilize standard, uncompromised curves (Ed25519, Secp256k1, BLS12-381)
+  - Challenge author added custom modifications or omissions to standard protocol implementations
+challenge_shapes:
+  - complex-codebase
+  - multi-round-protocol
+  - threshold-scheme
+  - interactive-proof
+anti_automation_signals:
+  - code-volume-exhaustion
+  - standard-primitive-camouflage
+statefulness:
+  level: high
+  state_sources:
+    - protocol-transcript-hash
+    - round-commitments-map
+    - participant-shares
+  reset_risks:
+    - missing-binding-enables-replay
+    - unverified-shares-corrupt-state
+remote_local_asymmetry:
+  possible: false
+artifact_flow:
+  - from: protocol-source-tree
+    operation: invariant-matrix-auditing
+    to: targeted-protocol-violation-exploit
+    evidence: transcript hashing code, range verification checks, commitment bindings
+reasoning:
+  initial_questions:
+    - What are the distinct actors, message types, and state transitions in this protocol?
+    - Where are trust boundaries drawn between the prover/signer and the verifier/coordinator?
+    - How are randomness and nonces sampled, committed, and revealed?
+    - What mathematical verification equations govern round acceptance?
+    - Does the implementation diverge from standard cryptographic specifications?
+  confirming_evidence:
+    - Nonce aggregation omits individual participant binding factors (enabling Wagner's ROS attack or forgery)
+    - Fiat-Shamir hash transformation omits public inputs or previous round messages from the hash transcript
+    - Range checks or curve subgroup membership checks (is_on_curve, point * order == infinity) are missing
+    - Paillier / MtA multiplication protocol fails to verify that encrypted inputs are within the allowed range
+    - Replaying past signature shares or manipulating round order is accepted by the coordinator
+  contradicting_evidence:
+    - Attempting to factor standard 2048-bit RSA keys or compute discrete log on Ed25519
+    - Linearly reading every helper class and utility function before understanding message flow
+    - Assuming protocol is broken at the primitive level rather than the composition layer
+  pivot_triggers:
+    - Underlying elliptic curve parameters and base field match standard NIST or RFC definitions
+    - Spotting custom hash functions or omitted parameters in transcript creation
+    - Participant verification passes even when malformed inputs are submitted
+  stop_conditions:
+    - Protocol invariant violation identified and formulated into a polynomial or algebraic relation
+    - Forgery or secret recovery script succeeds against local mock protocol instance
+  progress_signals:
+    - Construction of message sequence chart identifying all rounds and commitments
+    - Identification of missing validation check in coordinator verification logic
+  failure_recovery:
+    - Re-read original academic paper or RFC specification to identify intended security proofs and checks
+    - Diff challenge implementation against authoritative reference implementation (e.g. pyfrost or arkworks)
+technique:
+  steps:
+    - "Map Protocol Topology: identify participating entities (Prover, Verifier, Coordinator, Signers) and communication channels."
+    - "Chart Interactive Message Flow: trace Round 1 (Commitments), Round 2 (Challenges/Shares), and Round 3 (Responses/Aggregation)."
+    - "Extract Verification Equations: locate functions checking validity (e.g. verify_proof, aggregate_signature)."
+    - "Audit Security Invariants:"
+    - "  1. Fresh Randomness: are nonces reused across rounds or sessions?"
+    - "  2. Transcript Integrity: does the Fiat-Shamir hash include all public keys, statements, and previous messages?"
+    - "  3. Binding Factors: in threshold Schnorr, does each commitment include rho_i = H(i, msg, {D_j})?"
+    - "  4. Range Checks: are scalar inputs validated to be strictly within [0, q-1] without wrap-around?"
+    - "  5. Group Membership: are points validated to lie on curve and within the primary prime-order subgroup?"
+    - "Formulate Algebraic Attack: solve for the private key or forge the acceptance equation based on the missing invariant."
+    - "Execute Attack Script: interact with local or remote protocol to forge signatures or extract master key."
+verification:
+  - Forged signature or proof passes verification check without requiring private key.
+  - Coordinate extraction recovers master signing secret.
+failure_modes:
+  - "Primitive Fixation: searching for mathematical flaws in Ed25519 instead of checking the multi-party coordination logic."
+  - "Context Exhaustion: dumping 5,000 lines of protocol code into LLM context instead of isolating verification functions."
+  - "Ignoring Transcript Binding: failing to notice that message m is not hashed into the challenge scalar e."
+tool_hints:
+  - sagemath
+  - python3
+  - z3
+  - ast
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/CSCV_ASCIS_PATTERN_NOTES.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

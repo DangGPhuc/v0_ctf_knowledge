@@ -1,0 +1,40 @@
+schema_version: 1
+id: misc.encoding.chirality-bit-flipping
+title: 'Technique: Bitwise Chirality & Symmetrical Transformation Reversal'
+kind: technique
+category: misc
+tags:
+- misc
+- encoding
+- bitwise
+- reflection
+- symmetry
+status: active
+summary: Reversing mirror/chiral bit transformations, byte reversals, and nibble swapping.
+signals:
+- Ciphertext preserves byte lengths and block alignment
+- Reference to chirality, reflection, or mirrored binary streams
+preconditions:
+- Encoded data stream with consistent bitwise or bytewise symmetry
+technique:
+  steps:
+  - Inspect bit patterns for endianness or bit-reversal symmetries (bit 7 <-> bit
+    0).
+  - Implement lookup table or bitwise shift-mask operations to invert the transformation.
+  - Verify decoded output against known magic headers (PNG, ELF, ZIP, ASCII text).
+  - Recover full decoded payload.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- python
+reusable_snippets: []
+source_refs:
+- writeups/misc_chirality-bit-flipping.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

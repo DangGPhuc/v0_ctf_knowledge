@@ -1,0 +1,105 @@
+schema_version: 2
+id: misc.fact-inference-discipline
+title: 'Reasoning: Epistemic Fact vs Inference Separation Protocol'
+kind: reference
+category: misc
+secondary_categories:
+  - rev
+  - pwn
+  - crypto
+  - web
+  - forensics
+tags:
+  - meta
+  - reasoning
+  - epistemic-discipline
+  - fact-partitioning
+  - inference-rules
+status: active
+summary: >
+  Epistemic governance protocol preventing autonomous agents from conflating raw observations
+  with subjective interpretations. Establishes a strict three-tier epistemic classification
+  (CONFIRMED FACT, SUPPORTED INFERENCE, SPECULATION). Mandates that raw tool output is never
+  equated to an unverified interpretation (e.g. observing 16-byte block size is a fact; claiming
+  the algorithm is AES is an inference until keys or S-boxes are verified).
+signals:
+  - Agent makes unverified assertions ("This binary uses AES-CBC", "The vulnerability is SQL injection") based solely on string occurrences
+  - Exploit scripts fail because an inferred premise was treated as an absolute constraint
+  - Discrepancy between what tool outputs actually show vs what the agent's summary claims
+  - Inferences promoted to baseline truths without passing a discriminating experiment
+challenge_shapes:
+  - deceptive
+  - high-ambiguity
+  - subtle-crypto
+  - masked-vulnerability
+anti_automation_signals:
+  - confirmation-bias
+  - premature-conclusion
+statefulness:
+  level: none
+remote_local_asymmetry:
+  possible: false
+artifact_flow:
+  - from: raw-tool-output
+    operation: epistemic-partitioning
+    to: verified-fact-base
+    evidence: execution stdout, memory dumps, disassembly slices, network captures
+reasoning:
+  initial_questions:
+    - What did the tool output literally observe as historical telemetry (Observation != Claim)?
+    - Is this a deterministic structural measurement (which establishes fact once) or a dynamic interpretation?
+    - Does this claim scope exceed the supporting evidence scope?
+    - If this observation fails or is retracted, which specific dependent claims require re-evaluation?
+  confirming_evidence:
+    - "HISTORICAL OBSERVATION: Immutable record of tool execution telemetry (status, parameters, stdout/stderr slices)"
+    - "SCOPED CLAIM: Proposition precisely bounded by entity, parameter, and coverage scope matching evidence"
+    - "STRUCTURAL FACT: Deterministic authoritative measurement established once (e.g. static binary ELF header, constant S-box)"
+  contradicting_evidence:
+    - Conflating an observation event with an unverified claim (Observation == Claim error)
+    - Demoting all premises globally when a single execution attempt fails (false cascade error)
+    - Assuming repeated runs of the same broken tool provide independent corroboration
+    - Generalizing a measurement beyond its declared scope (e.g. endpoint /login disproof generalized to whole application)
+  pivot_triggers:
+    - Decisive empirical discriminator contradicts an active claim
+    - Supporting observation becomes invalid, triggering targeted dependency re-evaluation
+  stop_conditions:
+    - Operational premises are supported by valid, scoped claims traceable to immutable observations
+  progress_signals:
+    - Establishing a scoped claim supported by decisive evidence
+    - Re-evaluating dependent claims upon retraction without global state wipe
+  failure_recovery:
+    - When an attack fails, isolate the failed step and re-evaluate only directly dependent claims
+    - Preserve historical telemetry and untouched independent claims
+technique:
+  steps:
+    - "Record Immutable Observation: capture execution telemetry (ObservationEvent) without subjective assertions."
+    - "Establish Scoped Claim:"
+    - "  - Define claim statement, polarity (POSITIVE/NEGATIVE), target entity, and exact scope."
+    - "  - Ensure claim scope does NOT exceed measurement coverage."
+    - "Distinguish Measurement Determinism:"
+    - "  - Deterministic measurements (e.g. file hashes, static disassembly) establish structural facts once."
+    - "  - Dynamic runtime measurements require empirical verification bounded to instance generation."
+    - "Maintain Adjacency Dependency Structure: map which claims and hypotheses depend on specific observations."
+    - "Execute Targeted Re-Evaluation upon Retraction:"
+    - "  - If an observation loses evidentiary validity, re-evaluate directly dependent claims."
+    - "  - If independent sufficient support remains, preserve the claim (prevent false cascades)."
+    - "  - Never globally wipe the reasoning state or demote unrelated premises."
+verification:
+  - Observation history is never rewritten when evidentiary status changes.
+  - Claim scopes never exceed the empirical bounds of their supporting observations.
+  - Retraction triggers targeted dependency re-evaluation rather than global state wipes.
+failure_modes:
+  - "Observation-Claim Conflation: treating a parser string output as ground truth without verifying its basis."
+  - "False Cascade Collapse: wiping all working hypotheses because one supporting parameter was updated."
+  - "Overbroad Extrapolation: concluding an entire class of vulnerability is impossible from a partial search."
+tool_hints:
+  - python3
+  - gdb
+  - curl
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/TOOL_ESCALATION_PLAYBOOK.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

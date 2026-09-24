@@ -1,0 +1,43 @@
+schema_version: 1
+id: boot2root.linux.privesc-cron-clean-sweep
+title: 'Technique: Linux Privilege Escalation via Wildcard / Insecure Cron Cleanup'
+kind: technique
+category: boot2root
+tags:
+- boot2root
+- privilege-escalation
+- cron
+- wildcard-injection
+- linux
+status: active
+summary: Exploiting privileged periodic maintenance scripts (cron) performing unquoted
+  wildcards or insecure temp file handling.
+signals:
+- Root crontab running cleanup scripts periodically in writable directories
+- Tar/rsync commands executing with * wildcard
+preconditions:
+- Local shell access with write access to target directory cleaned by root cron
+technique:
+  steps:
+  - Monitor running processes with pspy or examine /etc/crontab and /etc/cron.* for
+    scheduled jobs.
+  - Inspect cleanup script logic for tar * or chown/chmod on user-writable files.
+  - Place checkpoint files (--checkpoint=1, --checkpoint-action=exec=sh) or symlinks
+    to hijack execution.
+  - Wait for cron execution cycle and verify elevated privileges or SUID shell creation.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- pspy
+- bash
+reusable_snippets: []
+source_refs:
+- writeups/boot2root_privesc-cron-clean-sweep.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

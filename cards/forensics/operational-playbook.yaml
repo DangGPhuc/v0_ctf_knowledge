@@ -1,0 +1,64 @@
+schema_version: 1
+id: forensics.operational-playbook
+title: 'Operational Playbook: Digital Forensics SOP'
+kind: reference
+category: forensics
+tags:
+- playbook
+- category-sop
+- forensics
+- pcap
+- memory
+- disk
+- stego
+status: active
+summary: Standard operating procedure for digital forensics challenges. Prioritizes
+  file signature inspection, metadata triage, protocol stream analysis, and multi-artifact
+  correlation over blind carving.
+signals:
+- Network packet captures (PCAP, PCAPNG) provided
+- Memory dump (raw, vmem, dmp) or disk image (.ad1, .vmdk, .vhdk) provided
+- Media file with suspected steganography or corrupted headers
+preconditions:
+- Packet analysis tools (tshark/Wireshark) and Volatility 3 available
+- Disk imaging and extraction utilities (FTK Imager, 7z, binwalk) available
+technique:
+  steps:
+  - Validate file magic bytes against file extension; repair corrupted headers or
+    dimensions (e.g. PNG IHDR) if mismatched.
+  - Inspect file metadata with exiftool, strings, and binwalk to detect embedded files
+    or passwords.
+  - 'Route by domain: Network PCAP -> check protocol hierarchy and extract credentials/DNS
+    exfiltration queries; Memory -> run Volatility 3 pslist/filescan/malfind; Disk
+    -> inspect %TEMP%, AppData packages, and registry.'
+  - 'Reassemble fragmented data: sort DNS subdomain queries or TCP stream segments
+    by sequence index before decoding.'
+  - 'Correlate cross-artifact evidence: cross-reference IP connections with process
+    IDs or desktop app caches (ChatGPT, Simplenote) with BitLocker/archive passwords.'
+  - Verify recovered archives or media files using checksums or format validation
+    tools before extracting flags.
+verification:
+- Carved or reassembled file passes integrity validation (e.g. valid zip, renderable
+  image, valid executable).
+- Recovered data is independently corroborated by at least two forensic artifacts.
+failure_modes:
+- Carving entire multi-gigabyte disk dump blindly instead of inspecting timeline and
+  user AppData directories.
+- Reassembling DNS queries out-of-order due to asynchronous UDP packet arrival.
+- Failing to detect steganography because tool failed on corrupted header bytes.
+- Relying solely on registry hives while ignoring local application cache in AppData\Packages.
+tool_hints:
+- file
+- exiftool
+- tshark
+- wireshark
+- volatility3
+- binwalk
+- zsteg
+- stegseek
+source_refs:
+- references/forensics/operational-playbook.md
+last_verified: '2026-09-24'
+quality:
+  confidence: high
+  reusable: true

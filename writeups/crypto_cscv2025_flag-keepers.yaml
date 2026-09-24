@@ -1,0 +1,15 @@
+challenge_name: Flag Keepers (Candidate Archetype)
+category: crypto
+year: 2025
+event: CSCV / ASCIS Pattern Series
+tags:
+  - aes-gcm
+  - ghash
+  - tag-forgery
+  - gf2-128
+techniques_used:
+  - crypto.aes-gcm.ghash-tag-collision
+source_refs:
+  - https://ctftime.org/event/2390
+verification_status: unverified
+verification_notes: "Generalized technique modeled on AES-GCM GHASH polynomial root collision under nonce reuse. Challenge name, point value, and team attribution are unverified candidate fixtures."

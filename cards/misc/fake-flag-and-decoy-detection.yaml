@@ -1,0 +1,117 @@
+schema_version: 2
+id: misc.fake-flag-and-decoy-detection
+title: 'Reasoning: Decoy Flags & Anti-Automation False-Success Defense'
+kind: technique
+category: misc
+secondary_categories:
+  - rev
+  - forensics
+  - web
+  - pwn
+tags:
+  - meta
+  - anti-automation
+  - decoy
+  - fake-flag
+  - verification
+  - provenance
+status: active
+summary: >
+  Defense protocol against decoy flags, unreferenced constant traps, dead-code branches,
+  and deceptive victory messages. Uses candidate provenance and reachability as suspicion
+  and ranking signals without invalidating unintended solution paths. Mandates that parsed
+  authoritative platform confirmation (CORRECT / ALREADY_SOLVED) serves as final solved truth.
+signals:
+  - Multiple distinct strings matching the flag format found via static strings search
+  - Flag-like string located in .rodata or data section without incoming cross-references (xrefs)
+  - Code contains conditional branch comparing input against dummy string while genuine routine decrypts separate buffer
+  - "Binary contains fake victory message (\"Congratulations! Flag is: ...\") located inside dead or unreachable code"
+  - Web page HTML comments or script files contain flag-like tokens alongside active validation endpoints
+challenge_shapes:
+  - deceptive
+  - honey-token
+  - dead-code-guarded
+  - multi-branch
+anti_automation_signals:
+  - fake-flag
+  - decoy-strings
+  - honeypot-branches
+  - simulated-success
+statefulness:
+  level: low
+  state_sources:
+    - candidate-provenance-record
+  reset_risks:
+    - false-positive-closes-session-prematurely
+remote_local_asymmetry:
+  possible: true
+  signals:
+    - local-sample-contains-dummy-flag-placeholder
+    - remote-server-generates-dynamic-flag-at-runtime
+  consequences:
+    - submitting-static-decoy-fails-on-remote-platform
+artifact_flow:
+  - from: candidate-string
+    operation: provenance-verification
+    to: verified-submission-candidate
+    evidence: cross-reference graph, execution trace, dynamic verification oracle
+reasoning:
+  initial_questions:
+    - Where did this candidate string originate (static section, dynamic memory, unreferenced constant)?
+    - Is the code containing or generating this candidate reachable from the program entry point?
+    - Does the challenge verification logic compare user input against this candidate, or does it transform it?
+    - Is there an encrypted real value stored beside this plaintext fake value?
+    - Does an authoritative platform submission endpoint confirm this candidate?
+  confirming_evidence:
+    - Disassembly shows active xref from a valid basic block directly verifying or outputting the string
+    - Dynamic execution trace reaches print routine during local verification run
+    - "Authoritative platform parsed response confirms correctness (CORRECT or ALREADY_SOLVED outcome, not HTTP 200 alone)"
+  contradicting_evidence:
+    - Concluding an exploit hypothesis is REFUTED merely because an individual candidate flag was rejected by platform
+    - Discarding valid candidates solely because they did not follow the challenge author's intended path
+    - Treating HTTP 200 alone as authoritative proof of success without parsing response body
+  pivot_triggers:
+    - Platform explicitly rejects candidate flag with incorrect verdict (retains exploit hypothesis, reviews candidate extraction)
+    - Static analysis reveals candidate is an unreferenced literal
+  stop_conditions:
+    - Authoritative platform parsed CORRECT or ALREADY_SOLVED response received
+    - Candidate marked SUSPICIOUS or REJECTED_BY_PLATFORM without falsely refuting underlying exploit mechanism
+  progress_signals:
+    - Logging provenance for candidate flags to distinguish plausible flags from static decoys
+    - Isolating intended vs unintended solution paths without suppressing valid flags
+  failure_recovery:
+    - If a candidate flag is rejected by platform, keep the producing hypothesis ACTIVE or DEPRIORITIZED
+    - Re-examine candidate extraction and format rather than declaring exploit mechanism dead
+technique:
+  steps:
+    - "Ingest candidate string matching flag format. Set lifecycle status to DETECTED -> PROVENANCE_RECORDED."
+    - "Audit Candidate Provenance: evaluate origin (static .rodata, runtime decrypt, network payload, memory leak)."
+    - "Apply Suspicion Heuristics without Premature Rejection:"
+    - "  - Unreferenced strings or obvious decoy keywords flag candidate as SUSPICIOUS."
+    - "  - SUSPICIOUS candidates remain testable; never discard valid flags merely because they diverge from author intent."
+    - "Enforce Authoritative Submission Verification:"
+    - "  - Submit candidate to platform via hardened write-ahead ledger."
+    - "  - Only parsed platform verdicts (CORRECT, ALREADY_SOLVED) mark authoritative solved truth."
+    - "  - If platform returns INCORRECT: mark candidate REJECTED_BY_PLATFORM; do NOT refute the exploit hypothesis."
+    - "  - If platform times out or resets: mark AMBIGUOUS and follow WAL reconciliation."
+verification:
+  - Candidate rejection does not refute the exploit mechanism that produced it.
+  - Platform parsed outcome (CORRECT / ALREADY_SOLVED) is the sole authoritative confirmation of solved truth.
+  - No intended-solution-path requirement is enforced for valid flags.
+failure_modes:
+  - "Premature Hypothesis Murder: declaring an exploit hypothesis REFUTED because one candidate flag had an off-by-one error."
+  - "Author-Intent Dogmatism: discarding a real flag found via unintended side-channel because it didn't use the 'proper' cipher."
+  - "HTTP 200 False Acceptance: treating web server 200 OK as success when body contains 'Invalid Flag'."
+tool_hints:
+  - ida-pro
+  - ghidra
+  - gdb
+  - rabin2
+  - curl
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/CSCV_ASCIS_PATTERN_NOTES.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true

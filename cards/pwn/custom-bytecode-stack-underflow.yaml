@@ -1,0 +1,45 @@
+schema_version: 1
+id: pwn.vm.custom-bytecode-stack-underflow
+title: 'Technique: Custom Bytecode VM Stack Underflow & Out-of-Bounds R/W'
+kind: technique
+category: pwn
+tags:
+- pwn
+- vm
+- custom-bytecode
+- stack-underflow
+- oob
+status: active
+summary: Exploiting custom virtual machine interpreters lacking stack boundary checks
+  to achieve out-of-bounds read/write.
+signals:
+- Application implements custom opcode interpreter loop (fetch-decode-execute)
+- Stack pointer (sp) decremented or incremented without upper/lower boundary validation
+preconditions:
+- Ability to provide custom bytecode programs to interpreter
+technique:
+  steps:
+  - Reverse engineer bytecode instruction set architecture (ISA) and opcode dispatch
+    table.
+  - Identify stack pointer handling in push/pop/load/store instructions.
+  - Craft bytecode sequence triggering stack underflow to point stack pointer into
+    host binary data/GOT.
+  - Overwrite return addresses or function pointers in host context to redirect control
+    flow.
+verification:
+- Verify exploit payload or constraint solver against challenge environment or test
+  oracle
+failure_modes:
+- Target mitigations active, network rate-limiting, or unmodeled environmental constraints
+version_constraints: []
+tool_hints:
+- ida
+- ghidra
+- pwntools
+reusable_snippets: []
+source_refs:
+- writeups/pwn_custom-bytecode-stack-underflow.yaml
+last_verified: '2026-09-18'
+quality:
+  confidence: high
+  reusable: true

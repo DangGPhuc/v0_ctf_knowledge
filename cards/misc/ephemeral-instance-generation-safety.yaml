@@ -1,0 +1,124 @@
+schema_version: 2
+id: misc.ephemeral-instance-generation-safety
+title: 'Reasoning: Ephemeral Instance Generation Safety & Stale Evidence Invalidation'
+kind: reference
+category: misc
+secondary_categories:
+  - pwn
+  - web
+tags:
+  - meta
+  - ephemeral-instance
+  - generation-safety
+  - container-reset
+  - state-staleness
+status: active
+summary: >
+  Operational safety protocol for managing dynamic, containerized CTF challenge instances.
+  Enforces explicit tracking of instance generation IDs, coordinates, and TTL timestamps so that
+  generation-bound ephemeral claims match the active generation. Preserves historical observation
+  telemetry across container resets while permitting structural invariants to survive generation rotation.
+signals:
+  - Target service is deployed as an on-demand container via CTFd or challenge portal (15-30 minute TTL)
+  - Connection host, port, or access token changes after instance expiration or manual container restart
+  - "Target server uses dynamic flags generated per instance (e.g. FLAG{<redacted>})"
+  - Leaked ASLR memory addresses or session cookies suddenly stop functioning on a re-launched target
+  - Solver runs asynchronous or background tasks that outlive the container lifecycle
+challenge_shapes:
+  - ephemeral-container
+  - ttl-bounded
+  - dynamic-endpoint
+anti_automation_signals:
+  - container-timeout
+  - dynamic-port-rotation
+  - per-instance-flag-generation
+statefulness:
+  level: high
+  state_sources:
+    - container-generation-id
+    - port-and-host-mapping
+    - instance-ttl-timer
+  reset_risks:
+    - container-restart-wipes-all-memory-and-tokens
+    - old-commands-target-dead-ports
+remote_local_asymmetry:
+  possible: true
+  signals:
+    - container-port-closed-after-ttl-expiry
+    - dynamic-flag-differs-from-earlier-run
+  consequences:
+    - submitting-expired-instance-flag-returns-incorrect
+instance_model:
+  type: ephemeral
+  generation_sensitive: true
+  restart_invalidates:
+    - memory-pointers
+    - dynamic-port-allocation
+    - session-tokens
+  remote_only_resources:
+    - dynamic-container-flag
+artifact_flow:
+  - from: platform-instance-metadata
+    operation: generation-binding
+    to: validated-active-connection-target
+    evidence: container start timestamp, generation ID, dynamic port mapping
+reasoning:
+  initial_questions:
+    - What is the active instance generation ID and remaining time-to-live (TTL)?
+    - Did the container restart between the time a memory leak was obtained and the exploit payload was sent?
+    - Is the flag static or dynamically generated at container spin-up?
+    - Does this background task or exploit command point to the current generation's IP and port?
+  confirming_evidence:
+    - "Generation ID check confirms: generation_candidate == generation_active"
+    - Target port is open and responsive to health-check pings
+    - Leaked heap/libc addresses match the active process memory map of the current container
+    - Candidate flag retrieved within the active container's lifetime accepted by platform
+  contradicting_evidence:
+    - Submitting a flag retrieved from a container that expired 10 minutes ago
+    - Sending ROP payloads using libc base addresses leaked from an earlier container instance
+    - Exploitation script hardcodes a port number from a previous ephemeral session
+  pivot_triggers:
+    - Socket connection refused or timeout indicating container expired
+    - Platform reports "Instance expired" or generates new host:port credentials
+    - Candidate flag rejected by platform because it belongs to an expired container run
+  stop_conditions:
+    - Exploit pipeline automated to execute end-to-end within a single active instance generation
+    - Flag verified against current generation before submission
+  progress_signals:
+    - Synchronizing solver target coordinates with latest platform container launch
+    - Automated exploit executes in < 30 seconds, well within container TTL
+  failure_recovery:
+    - When instance rotates, preserve historical observation telemetry and mark generation-bound claims as STALE
+    - Re-evaluate structural facts based on artifact hash invariance rather than wiping state
+technique:
+  steps:
+    - "Record Instance Generation: bind all remote observations to current instance_generation."
+    - "Reconcile State upon Transport Interrupts:"
+    - "  - Treat connection drops or timeouts as state reconciliation signals, not automatic generation changes."
+    - "  - Query platform or probe endpoint to verify actual instance generation."
+    - "Handle Generation Rotation:"
+    - "  - PRESERVE: all historical observation telemetry (ObservationEvent history is append-only)."
+    - "  - MARK STALE: ephemeral memory pointers, session tokens, dynamic nonces from previous generations."
+    - "  - EVALUATE STRUCTURAL FACTS: verify static binary logic and protocol grammar survive if artifact hashes match."
+    - "  - RE-EVALUATE: only claims and hypotheses with dependencies on generation-specific parameters."
+    - "Automate End-to-End Execution: run full exploit sequence against verified active generation."
+verification:
+  - Historical observation events are never deleted or wiped on generation change.
+  - Generation-bound conclusions transition to STALE, while structural invariants are preserved.
+  - Connection drops trigger state reconciliation rather than arbitrary instance resets.
+failure_modes:
+  - "Historical Telemetry Deletion: purging logs and observations upon container restart."
+  - "Unwarranted Reset Assumption: declaring a generation change purely from a transient network drop."
+  - "Stale Parameter Cross-Contamination: using Gen1 ASLR addresses against Gen2 instances."
+tool_hints:
+  - curl
+  - nc
+  - pwntools
+  - python3
+source_refs:
+  - references/CSCV_HARD_CHALLENGE_REASONING.md
+  - references/INSTANCE_MODEL_REASONING.md
+last_verified: '2026-09-25'
+quality:
+  confidence: high
+  reusable: true
