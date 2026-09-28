@@ -1,0 +1,47 @@
+schema_version: 1
+id: blockchain.solana.cpi-account-substitution
+title: 'Technique: Solana eBPF / Anchor CPI Account Substitution & Authority Bypass'
+kind: technique
+category: blockchain
+secondary_categories:
+  - pwn
+tags:
+  - solana
+  - ebpf
+  - anchor
+  - cpi
+  - account-substitution
+  - authority-bypass
+status: active
+summary: Exploits missing AccountInfo address checks or unchecked executable program IDs in Solana Anchor / native eBPF Cross-Program Invocations (CPI), allowing fake accounts or attacker-controlled CPI targets to bypass authorization.
+signals:
+  - Anchor smart contract or native Solana BPF program using AccountInfo instead of Account or Program type
+  - invoke() or invoke_signed() call passing target_program_info without verifying target_program_info.key == &expected_program::ID
+  - Unchecked authority or mint account passed into instruction account vector
+preconditions:
+  - Attacker can construct custom transaction instruction with arbitrary account pubkeys
+  - Program relies on CPI state mutation without enforcing owner or program ID invariants
+technique:
+  steps:
+    - Audit Anchor instruction constraints #[account(...)] or native entrypoint account validation logic.
+    - Identify target CPI call (e.g. token::transfer, system_program::create_account, or custom DEX CPI).
+    - Check if target CPI program ID or account pubkey is validated against hardcoded program address or PDA.
+    - Construct malicious transaction supplying attacker-controlled mock AccountInfo or fake target program ID.
+    - Invoke instruction to execute CPI logic under substituted account context.
+    - Drain vault funds, mint unauthorized tokens, or override governance state.
+verification:
+  - Transaction succeeds on local solana-test-validator or anchor test suite.
+  - Vault balance or state account reflects unauthorized transfer/upgrade.
+failure_modes:
+  - Anchor IDL or macro auto-checks (e.g. Program<'info, Token>) enforcing program key verification.
+  - Missing required PDA seeds or bump validation on substituted accounts.
+tool_hints:
+  - solana-cli
+  - anchor-cli
+  - cargo
+source_refs:
+  - references/web/web3.md
+last_verified: '2026-09-28'
+quality:
+  confidence: high
+  reusable: true

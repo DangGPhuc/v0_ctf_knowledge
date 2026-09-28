@@ -1,0 +1,46 @@
+schema_version: 1
+id: rev.packed-pe.iat-dynamic-tracing
+title: 'Technique: PE Dynamic Unpacking, Import Address Table (IAT) Restoration & Memory Tracing'
+kind: technique
+category: rev
+tags:
+  - windows-pe
+  - unpacking
+  - iat-restoration
+  - dynamic-tracing
+  - flare-on
+status: active
+summary: Automated methodology for reversing packed Windows PE executables, restoring obfuscated Import Address Tables (IAT), and extracting unpacked payload binaries directly from process memory.
+signals:
+  - High entropy PE sections (e.g. .upx, .packed, or randomized section names)
+  - Minimal IAT exports/imports (only LoadLibraryA and GetProcAddress present)
+  - Self-modifying code, VirtualProtect calls with PAGE_EXECUTE_READWRITE permissions
+preconditions:
+  - Access to dynamic tracer / debugger (x64dbg, IDA Pro MCP, or Frida/Unicorn emulator)
+  - Ability to execute binary in sandboxed environment or emulator
+technique:
+  steps:
+    - Load target packed PE binary into tracer or IDA Pro MCP.
+    - Set breakpoints on VirtualProtect, VirtualAlloc, or memory tail jumps (JMP EAX/RAX to newly allocated heap/stack).
+    - Execute binary until unpacking loop completes and execution transfers to Original Entry Point (OEP).
+    - Inspect process memory map to identify unencrypted text/code section boundaries.
+    - Dump unpacked memory image to disk using memory dumper script (dump_unpacked.py).
+    - Resolve IAT thunks by parsing API hashing or dynamic LoadLibraryA/GetProcAddress binding loop.
+    - Rebuild PE header and import directory using Scylla or custom PE parser script to produce runnable decompilable binary.
+verification:
+  - Dumped binary opens cleanly in IDA Pro / Ghidra with decompiled functions visible.
+  - Rebuilt PE passes PEfile validation and preserves imported DLL function pointers.
+failure_modes:
+  - Dumping memory before unpacking stub completes execution (partial code decryption).
+  - Anti-debugging checks (IsDebuggerPresent, NtGlobalFlag, RDTSC timing checks) aborting execution early.
+tool_hints:
+  - idapro
+  - x64dbg
+  - python3
+  - pefile
+source_refs:
+  - references/rev/pe-and-dotnet.md
+last_verified: '2026-09-28'
+quality:
+  confidence: high
+  reusable: true

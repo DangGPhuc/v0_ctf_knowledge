@@ -5,17 +5,17 @@
     "schema_v1",
     "schema_v2"
   ],
-  "total_active_cards": 76,
+  "total_active_cards": 79,
   "categories": {
-    "blockchain": 1,
+    "blockchain": 2,
     "boot2root": 1,
     "cloud": 3,
-    "crypto": 16,
+    "crypto": 17,
     "forensics": 7,
     "hardware": 1,
     "misc": 19,
     "pwn": 8,
-    "rev": 10,
+    "rev": 11,
     "web": 10
   },
   "index_file": "index.jsonl",
@@ -23,5 +23,5 @@
     "technique_card": "schemas/technique-card.schema.json",
     "writeup_meta": "schemas/writeup-meta.schema.json"
   },
-  "generated_at": "2026-09-24T21:59:14.374978+00:00"
+  "generated_at": "2026-09-28T04:35:17.426773+00:00"
 }
