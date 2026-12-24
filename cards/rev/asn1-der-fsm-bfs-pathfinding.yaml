@@ -1,0 +1,68 @@
+schema_version: 2
+id: rev.windows.asn1-der-fsm-bfs-pathfinding
+title: 'Technique: Large ASN.1 DER Finite State Machine Graph Modeling & BFS Pathfinding'
+kind: technique
+category: rev
+tags:
+- rev
+- asn1-der
+- state-machine-graph
+- bfs-shortest-path
+- jit-calculator
+- tea-decryption
+- windows-pe
+status: active
+summary: Deconstructing massive ASN.1 DER state machines and JIT calculator bytecode
+  via Breadth-First Search (BFS) graph pathfinding to extract 128-bit block cipher
+  keys.
+signals:
+- Windows x64 calculator application embedding a 1000+ node ASN.1 DER structure
+- State transition table mapping character inputs to 16-bit state IDs
+- Target decryption routine fn_4485 strictly guarded by state 4485
+preconditions:
+- C compiler (GCC/Clang) for fast graph simulation and memory layout mapping
+- IDA Pro for identifying the entry state (52090) and exit state (4485)
+technique:
+  steps:
+  - Extract ASN.1 DER data structures and state transition tables from FlareCalc.exe
+  - Identify start state (52090) and victory state (4485) calling target decryption
+    routine
+  - Write C BFS pathfinder maintaining visited states array to prevent infinite loops
+  - Traverse graph edges to find the shortest character sequence leading to state
+    4485
+  - Derive 128-bit TEA key from the recovered 32-byte key string
+  - Decrypt the 40-byte ciphertext from ASN.1 item 9990
+verification:
+- Confirm BFS input path reaches target decryption state and decrypts target payload
+  cleanly
+failure_modes:
+- Using DFS instead of BFS (gets stuck in endless loops or sub-optimal dead ends)
+tool_hints:
+- gcc
+- ida-pro-mcp
+source_refs:
+- https://flare-on.com
+last_verified: '2026-10-01'
+quality:
+  confidence: high
+  reusable: true
+secondary_categories:
+- crypto
+reasoning:
+  initial_questions:
+  - What is the topology of the state transition graph?
+  - Can state 4485 be reached from state 52090 with a human-readable ASCII sequence?
+  confirming_evidence:
+  - Symbolic execution suffers state explosion across 1000+ ASN.1 transition nodes,
+    whereas directed BFS in C resolves shortest transition path in milliseconds
+  contradicting_evidence:
+  - Greedy/depth-first search hits dead-end traps (e.g., state 46496)
+  pivot_triggers:
+  - Depth-first search fails after 23 characters; pivot to breadth-first search (BFS)
+    queue
+  stop_conditions:
+  - Queue reaches state 4485
+  progress_signals:
+  - Target state reached in < 1 second of BFS graph exploration
+  failure_recovery:
+  - Avoid cycles by tracking visited state sets during BFS

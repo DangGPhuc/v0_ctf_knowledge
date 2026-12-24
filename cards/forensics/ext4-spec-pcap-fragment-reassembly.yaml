@@ -1,0 +1,69 @@
+schema_version: 2
+id: forensics.disk-pcap.ext4-spec-fragment-reassembly
+title: 'Technique: Ext4 Protocol Spec Recovery & Out-of-Order PCAP Fragment Reassembly'
+kind: technique
+category: forensics
+tags:
+- forensics
+- pcap-reassembly
+- ext4-filesystem
+- disk-carving
+- protocol-reverse-engineering
+- fragmentation
+status: active
+summary: 'Multi-artifact forensics correlating ext4 disk images with PCAP packet captures:
+  Reconstructing custom fragmented uplink streams to extract archived messages.'
+signals:
+- Raw ext4 disk image (KBR17_relay.img) and network packet capture (KBR17_uplink.pcap)
+- Maintenance documentation describing a short 14-second uplink transmission and fragment
+  catalog format
+- Custom framing headers containing chunk sequence numbers, burst timestamps, and
+  CRC checksums
+preconditions:
+- debugfs, 7z, or sleuthkit (fls/icat) for ext4 file extraction
+- Scapy or tshark for PCAP packet filtering and stream extraction
+technique:
+  steps:
+  - 'Carve files from ext4 image using debugfs or 7z: extract maintenance logs and
+    protocol specifications'
+  - 'Analyze fragment structure: header size, sequence field offset, payload length,
+    and checksum'
+  - Filter PCAP uplink packets using Scapy matching destination port and burst time
+    window
+  - Parse each packet payload, strip framing headers, and sort by sequence number
+  - Concatenate ordered payloads into assembled.bin
+  - Unpack resulting archive or carve strings to retrieve CSSCTF token
+verification:
+- Unpack assembled archive cleanly and verify magic headers
+failure_modes:
+- Concatenating packets in raw arrival order when out-of-order delivery occurred
+tool_hints:
+- scapy
+- debugfs
+- 7z
+- tar
+source_refs:
+- https://ctf.cybersecurity.sydney
+last_verified: '2026-10-01'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - What is the structural format of the fragments documented in the filesystem?
+  - How are fragments indexed and sequenced in the network capture?
+  confirming_evidence:
+  - Disk image contains protocol specification and maintenance logs documenting custom
+    fragment headers
+  - Sorting extracted PCAP payloads by internal sequence index rather than arrival
+    order reconstructs clean archive
+  contradicting_evidence:
+  - Directly running 'tar' on raw PCAP payload fails due to framing header padding
+  pivot_triggers:
+  - PCAP payloads contain repeating metadata headers; cross-reference with disk documentation
+  stop_conditions:
+  - Flag recovered matching 'CSSCTF{...}'
+  progress_signals:
+  - Fragment sequence numbers 0..N align monotonically with no missing sequence gaps
+  failure_recovery:
+  - Sort packet fragments by internal sequence ID rather than network arrival timestamp

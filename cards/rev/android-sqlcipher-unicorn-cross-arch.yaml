@@ -1,0 +1,50 @@
+schema_version: 1
+id: rev.android-sqlcipher-unicorn-cross-arch
+title: 'Technique: Android Native Key Derivation, SQLCipher4 Verification & Unicorn
+  VM Emulation'
+kind: technique
+category: rev
+tags:
+- rev
+- android
+- sqlcipher
+- aes-gcm
+- unicorn
+- arm64
+status: active
+summary: Solve Android native key-derivation state machines, decrypt AES-GCM + SQLCipher4
+  databases, and cross-verify custom native VMs with Unicorn across x86_64 and arm64-v8a.
+signals:
+- APK bundles native lib*.so across ABIs alongside encrypted assets (*.enc) or SQLCipher
+  databases
+- Native JNI functions implement multi-stage key derivation (HMAC/HKDF/AES-GCM) and
+  custom bytecode VM execution
+preconditions:
+- Unpacked APK native libraries (.so) and encrypted asset files
+technique:
+  steps:
+  - Solve the input state-machine constraints statically or with Z3 to recover the
+    seed/rune material.
+  - Emulate the native key-derivation function in Unicorn and verify key/IV bytes
+    across both x86_64 and arm64-v8a libraries.
+  - Decrypt the outer container (AES-GCM) and validate SQLCipher4 pages via PBKDF2-SHA512
+    + page HMAC-SHA512.
+  - Extract records from decrypted tables and emulate the native VM function in Unicorn
+    to compute final output.
+verification:
+- Cross-check identical outputs across x86_64 and arm64-v8a builds under Unicorn.
+failure_modes:
+- TLS/TPIDR_EL0 or stack-canary uninitialized register faults during Unicorn emulation
+version_constraints: []
+tool_hints:
+- python3
+- unicorn
+- cryptography
+- jadx
+reusable_snippets: []
+source_refs:
+- https://ctf.bi0s.in
+last_verified: '2026-12-06'
+quality:
+  confidence: high
+  reusable: true

@@ -1,0 +1,59 @@
+schema_version: 2
+id: rev.loop-bound.null-terminator-audit
+title: 'Technique: Binary Comparison Loop Bound & Null-Terminator Length Verification'
+kind: technique
+category: rev
+tags:
+- rev
+- elf
+- padding-edgecase
+- null-terminator
+- boundary-analysis
+status: active
+summary: Distilled lesson on binary reversing padding edge-cases and boundary analysis
+  post-mortem on 3 failed submissions
+signals:
+- 64-bit ELF binary with custom linear transformation
+- Ambiguous buffer length during reversing
+preconditions:
+- Static analysis of verification function
+technique:
+  steps:
+  - Disassemble target verification function in IDA / Ghidra
+  - Trace comparison loop counter initialization and termination condition
+  - Verify whether trailing null terminator is included in the hash/transformation
+  - Invert transformation using Z3 or exact arithmetic
+  - Extract exact string of length determined by the loop bound
+verification:
+- Verify inverted input satisfies all comparison constraints in binary
+failure_modes:
+- Submitting heuristic variations of string endings when loop bounds are statically
+  observable in disassembly
+tool_hints:
+- objdump
+- ghidra
+- z3
+source_refs:
+- https://play.l3m0nctf.xyz
+last_verified: '2026-11-29'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - Does the comparison loop check null-terminator or fixed buffer length?
+  confirming_evidence:
+  - Assembly cmp instruction compares loop counter against fixed immediate 0x24 (36
+    bytes)
+  contradicting_evidence:
+  - Trial submissions with guessing trailing characters returned incorrect
+  pivot_triggers:
+  - Repeated submission failures on trailing character triggers rigorous loop counter
+    audit
+  stop_conditions:
+  - Flag verified correct by platform
+  progress_signals:
+  - Loop bound register traced to immediate value
+  failure_recovery:
+  - Audit binary comparison instruction (cmp / jge) to determine exact index count
+    before submitting

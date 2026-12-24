@@ -1,0 +1,48 @@
+schema_version: 2
+id: crypto.aes-cbc.iv-bitflip-malleability
+title: 'Technique: AES-CBC Initialization Vector (IV) Bit-Flipping'
+kind: technique
+category: crypto
+tags:
+- crypto
+- aes-cbc
+- bit-flipping
+status: active
+summary: AES-128-CBC unauthenticated token malleability via initialization vector
+  XOR differential
+signals:
+- AES-128-CBC encrypted session token without HMAC/MAC verification
+- Predictable plaintext role field within first 16-byte block
+preconditions: []
+technique:
+  steps:
+  - Identify byte offset of role string in first plaintext block
+  - Compute XOR mask = known_bytes ^ target_bytes
+  - Apply mask to corresponding IV bytes and submit modified token
+verification:
+- Verify deterministic reproduction against target test harness
+failure_modes:
+- Misaligned offsets or unverified state assumptions
+tool_hints:
+- python3
+source_refs:
+- https://blackhat.com
+last_verified: '2026-11-30'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - What root-cause invariant enables verification in Cipher CBC Bitflip?
+  confirming_evidence:
+  - Modifying byte i in IV flips exact differential into plaintext block 0
+  - XORing known guest string with admin target elevates token role
+  contradicting_evidence: []
+  pivot_triggers:
+  - Constraint mismatch or boundary failure
+  stop_conditions:
+  - Expected verification output obtained
+  progress_signals:
+  - CBC block-0 IV XOR differential transformation
+  failure_recovery:
+  - Re-check static offsets, alignments, and state transitions

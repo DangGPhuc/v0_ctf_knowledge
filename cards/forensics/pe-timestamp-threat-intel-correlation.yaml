@@ -1,0 +1,61 @@
+schema_version: 2
+id: forensics.malware.pe-timestamp-threat-intel-correlation
+title: 'Technique: Malware Hash Threat-Intel Triage & PE Compile Timestamp Correlation'
+kind: technique
+category: forensics
+tags:
+- forensics
+- dfir
+- malware-triage
+- threat-intel
+- yara
+status: active
+summary: Distilled lesson on threat intelligence hash triage (ZombieBoy DLL) and exact
+  flag template field formatting
+signals:
+- SHA256 815eccf206bc39d67ad9c903c823cc76c59ebb5e0e24ff1028b5242c53686a3a
+- Flag format RxR{toolkit_yyyy-mm-dd_product_bulletin}
+preconditions:
+- Access to threat intelligence workbench, MalwareBazaar, or VirusTotal reports
+technique:
+  steps:
+  - Query sample SHA256 across MalwareBazaar, VirusTotal, and threat intelligence
+    feeds
+  - Extract PE header TimeDateStamp and convert to UTC yyyy-mm-dd
+  - Search public GitHub / InQuest YARA rules for the sample hash to locate the exact
+    User-Agent product
+  - Map the SMB propagation mechanism (EternalBlue) to Microsoft security bulletin
+    MS17-010
+  - Assemble into exact template RxR{toolkit_yyyy-mm-dd_product_bulletin}
+verification:
+- Verify SHA256 hash match on threat repositories and cross-check YARA rule strings
+failure_modes:
+- Submitting local time zone instead of UTC date or informal bulletin naming (CVE
+  instead of MS bulletin)
+tool_hints:
+- threat-intel-search
+- pefile
+source_refs:
+- https://qualification.redx.site
+last_verified: '2026-11-29'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - Which specific toolkit does this downloader DLL belong to?
+  - What are its PE compile timestamp and public YARA rules?
+  confirming_evidence:
+  - YARA rule matches User-Agent product header string
+  - PE header timestamp confirms UTC compile date
+  contradicting_evidence:
+  - Generic family names rejected by template validator
+  pivot_triggers:
+  - Format mismatch on date format prompts UTC header extraction
+  stop_conditions:
+  - Flag accepted on platform
+  progress_signals:
+  - All 4 fields of the ticket template identified
+  failure_recovery:
+  - Verify exact date formatting yyyy-mm-dd against UTC header and bulletin format
+    MS17-010

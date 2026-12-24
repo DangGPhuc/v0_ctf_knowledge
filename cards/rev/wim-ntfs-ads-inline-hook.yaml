@@ -1,0 +1,87 @@
+schema_version: 2
+id: rev.windows.wim-ntfs-ads-inline-hook
+title: 'Technique: WIM NTFS Alternate Data Stream Extraction & Metamorphic CRT Inline
+  Hook Emulation'
+kind: technique
+category: rev
+tags:
+- rev
+- ntfs-ads
+- wim-archive
+- inline-hooking
+- self-modifying-code
+- named-pipe-ipc
+- rc4-variant
+- anti-analysis
+status: active
+summary: 'Malware evasion reversing: Extracting NTFS Alternate Data Streams from WIM
+  archives, tracing dual-process Named Pipe IPC, and reversing metamorphic inline
+  API hooks on strlen.'
+signals:
+- Windows Imaging Format (.wim) container carrying hidden NTFS Alternate Data Streams
+  (ADS)
+- Parent binary spawning child dropper from resource BIN 101 communicating via Named
+  Pipe (\\.\pipe\FlareChallenge)
+- Dynamic inline hooking of ucrtbase.dll!strlen via VirtualProtect RWX overwriting
+  function prologue with self-modifying machine code
+- Anti-analysis checks calculating FILETIME difference between creation/access timestamps
+  against a 7-day threshold
+preconditions:
+- 7-zip / wimlib installed with Alternate Data Stream preservation flags enabled (-snt)
+- Static PE disassembler and dynamic emulation harness (Capstone / Unicorn / C runner)
+technique:
+  steps:
+  - Inspect and unpack WIM archives using stream-aware tools (7z -snt) to extract
+    NTFS Alternate Data Streams
+  - Locate embedded PE payloads in resource directory (e.g. BIN 101) and extract dropper
+    logic
+  - Identify inter-process communication mechanisms (Named Pipes \\.\pipe\... and
+    TCP socket backdoors)
+  - Trace memory protection modifications (VirtualProtect RWX) to uncover ephemeral
+    inline API hooks
+  - Disassemble self-modifying shellcode injected into hooked functions and identify
+    transformed global buffers
+  - Model the custom stream cipher PRGA (RC4 with dual-byte stepping and secondary
+    key XOR) and evaluate keys
+verification:
+- Emulate hooked transformation routine cleanly to verify decrypted output format
+failure_modes:
+- Extracting WIM archive with tools that drop Alternate Data Streams (losing LordVoldemort
+  stream)
+- Running under Wine without redirecting or simulating ucrtbase.dll inline hooks
+tool_hints:
+- 7z
+- pefile
+- capstone
+- unicorn
+source_refs:
+- https://flare-on.com
+last_verified: '2026-10-01'
+quality:
+  confidence: high
+  reusable: true
+secondary_categories:
+- forensics
+reasoning:
+  initial_questions:
+  - Where is the hidden payload located when PolyjuicePotion.txt only contains decoy
+    lore text?
+  - Why does the child process hook strlen before calling strlen on its own buffers?
+  confirming_evidence:
+  - WIM archives preserve NTFS Alternate Data Streams when extracted with stream-aware
+    flags (7z -snt)
+  - Runtime VirtualProtect(RWX) hooks on CRT functions transform strings in-place;
+    Wine native CRT redirection may bypass hooks unless explicitly emulated
+  contradicting_evidence:
+  - Static decompilation showed strlen called with no apparent side effects, concealing
+    the ephemeral hook
+  pivot_triggers:
+  - Decryption produces gibberish when running natively under Wine without CRT hook
+    execution
+  stop_conditions:
+  - Recovered flag matches format ...@flare-on.com
+  progress_signals:
+  - Successful emulation of strlen shellcode revealing valid English Latin spell
+  failure_recovery:
+  - Extract shellcode and emulate memory transformations explicitly in Python/C rather
+    than relying on Wine runtime

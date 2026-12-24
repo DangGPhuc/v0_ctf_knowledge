@@ -1,0 +1,62 @@
+schema_version: 2
+id: forensics.disk.fat-carving-ocr-disambiguation
+title: 'Technique: Unallocated FAT Image Carving & 1-Bit Monochrome OCR Disambiguation'
+kind: technique
+category: forensics
+tags:
+- forensics
+- fat12
+- file-carving
+- ocr-ambiguity
+- bitmap-analysis
+status: active
+summary: Distilled lesson on filesystem carving and post-mortem on OCR digit 1 vs
+  letter l confusion in 1-bit monochrome scans
+signals:
+- Floppy/SD card image card.img with cleared directory entry
+- Deleted image CAN0003.PNG
+preconditions:
+- "Image file carved from unallocated clusters using PNG magic bytes \x89PNG\r\n\x1A\
+  \n"
+technique:
+  steps:
+  - Analyze card.img filesystem structure (fls / tsk_recover)
+  - "Carve PNG image starting from signature \x89PNG to IEND chunk"
+  - Perform initial OCR with Tesseract psm 6 to locate flag bounding box
+  - 'Identify ambiguous glyphs: 1 vs l vs I, 0 vs O, 3 vs 8, 5 vs S'
+  - Cross-reference semantic context of the challenge (deleted scan) to disambiguate
+    characters
+verification:
+- Verify PNG CRC32 checksums on chunks and confirm platform acceptance of disambiguated
+  flag
+failure_modes:
+- Direct submission of raw OCR text with unvalidated punctuation or glyph errors (£
+  for f, 1 for l)
+tool_hints:
+- tesseract
+- sleuthkit
+- pillow
+source_refs:
+- https://wolvctf.io
+last_verified: '2026-11-29'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - Is the missing scan recoverable from unallocated clusters?
+  - Is the OCR output subject to character confusion?
+  confirming_evidence:
+  - PNG header at offset 16896 matches deleted CAN0003.PNG entry
+  - Word semantics confirm deleted (d3l3t3d) over leet d313t3d
+  contradicting_evidence:
+  - Submission with digit 1 rejected by CTFd platform
+  pivot_triggers:
+  - Platform rejection of raw OCR flag string
+  stop_conditions:
+  - Flag verified correct by platform
+  progress_signals:
+  - CAN0003.PNG carved successfully; flag text visible
+  failure_recovery:
+  - Render bitmap characters at 10x zoom or terminal ASCII art to inspect serifs,
+    dot spacing, and stroke terminals

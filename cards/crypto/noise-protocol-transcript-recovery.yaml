@@ -1,0 +1,44 @@
+schema_version: 1
+id: crypto.noise-protocol.transcript-recovery
+title: 'Technique: Noise Protocol Stream Cipher & Handshake Transcript State Recovery'
+kind: technique
+category: crypto
+tags:
+  - noise-protocol
+  - stream-cipher
+  - handshake-transcript
+  - symmetric-state
+  - h7tex
+status: active
+summary: Exploits stateful Noise Protocol implementations where handshake transcript hash chain or length mask derivation can be computed from initial exchanges to unmask encrypted payload frames and recover communication streams.
+signals:
+  - Noise protocol handshake pattern (e.g., Noise_IK, Noise_XX, or custom variant)
+  - Stateful length masking XORing payload length bytes with PRNG or transcript hash output
+  - Handshake payload containing static or ephemeral public keys in raw hex or JSON lines
+preconditions:
+  - Access to raw network capture or transcript log of initial handshake messages
+  - Known static public key or curve parameters for transcript hash initialization
+technique:
+  steps:
+    - Parse initial handshake exchange messages (n2g and g2n events).
+    - Initialize SymmetricState hash with protocol prologue and public key parameters.
+    - Mix ephemeral and static public key bytes sequentially into running transcript hash.
+    - Compute handshake transcript hash h2 following exact mix_hash state transition rules.
+    - Derivate length mask sequence using length_mask(h2, frame_index).
+    - Unmask 2-byte frame length header via XOR with length mask to split wire payload into frame types and AEAD ciphertexts.
+    - Decrypt transport payload or extract plaintext flag from recovered frame streams.
+verification:
+  - AEAD auth tag verifies cleanly on decrypted payload frames.
+  - Decrypted payload contains valid protocol messages or flag regex match.
+failure_modes:
+  - Incorrect byte order (big-endian vs little-endian) when parsing 2-byte length headers.
+  - Skipping prologue or mixing public keys in wrong sequential order during hash chain derivation.
+tool_hints:
+  - python3
+  - pycryptodome
+source_refs:
+  - references/crypto/modern-ciphers-2.md
+last_verified: '2026-09-28'
+quality:
+  confidence: high
+  reusable: true

@@ -1,0 +1,61 @@
+schema_version: 2
+id: misc.gif.frame-pause-duration-charset
+title: 'Technique: GIF Frame Pause Duration Clustering & Physical Medium Alphabet
+  Constraints'
+kind: technique
+category: misc
+tags:
+- misc
+- gif-analysis
+- timing-analysis
+- frame-duration
+- ouija-board
+status: active
+summary: Distilled lesson on GIF frame duration timing analysis and Ouija board character
+  set constraints
+signals:
+- seance.gif animation of drifting planchette
+- Variable frame durations (90ms transition vs 990ms pause)
+preconditions:
+- Extraction of individual GIF frame metadata including delay times
+technique:
+  steps:
+  - Open GIF with PIL/ImageIO and extract duration metadata for all frames
+  - Filter frames where duration >= 500ms to identify deliberate pauses
+  - Crop image at planchette window coordinates for each paused frame
+  - Identify selected characters from the underlying board layout
+  - Assemble characters directly without inserting imaginary delimiters or lowering
+    case
+verification:
+- Verify frame duration timestamps and confirm spelling matches semantic intent of the underlying medium charset
+failure_modes:
+- Inserting underscores into ciphers derived from physical boards that lack punctuation
+  keys
+tool_hints:
+- pillow
+- imageio
+source_refs:
+- https://qualification.redx.site
+last_verified: '2026-11-29'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - How does the animation distinguish between wandering movement and intentional
+    letter selection?
+  - What characters exist on a physical Ouija board?
+  confirming_evidence:
+  - 'Histogram of frame durations shows bimodal distribution: 90ms (141 frames) and
+    990ms (11 frames)'
+  contradicting_evidence:
+  - Submissions containing underscores or lowercase letters rejected by platform
+  pivot_triggers:
+  - Rejection of snake_case string prompts inspection of physical medium limitations
+  stop_conditions:
+  - Flag finalized as correct on platform
+  progress_signals:
+  - 11 deliberate letter pauses cleanly extracted
+  failure_recovery:
+  - 'Strictly enforce physical medium constraints: physical Ouija boards do not have
+    spaces or underscores'

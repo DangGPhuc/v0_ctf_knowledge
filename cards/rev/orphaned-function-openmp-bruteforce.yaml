@@ -1,0 +1,71 @@
+schema_version: 2
+id: rev.windows.orphaned-function-openmp-bruteforce
+title: 'Technique: Unreferenced Dead-Code Isolation & OpenMP 32-Bit Hardware-Key Brute
+  Force'
+kind: technique
+category: rev
+tags:
+- rev
+- windows-pe
+- unreferenced-functions
+- ida-pro
+- openmp-multithreading
+- rc4-decryption
+- volume-serial-number
+status: active
+summary: Reversing Windows x64 binary with unreferenced dead-code decryption primitives
+  and OpenMP-accelerated 32-bit hardware key brute-forcing.
+signals:
+- Windows x64 executable masquerading as a crypto mining simulator
+- Dead code / unreferenced decryption function in IDA Pro not reached in standard
+  call graph
+- Hardware-bound key generation calling GetVolumeInformationA for VolumeSerialNumber
+preconditions:
+- IDA Pro or Ghidra with decompilation capability
+- GCC / Clang compiler with OpenMP support (-fopenmp) for parallel key space search
+technique:
+  steps:
+  - Audit binary functions in IDA Pro to locate unreferenced/orphaned functions with
+    crypto constants
+  - Identify key generation routine querying GetVolumeInformationA (VolumeSerialNumber)
+  - Isolate ciphertext block (51 bytes) and KDF function sub_140134CA0
+  - Write C multithreaded harness using OpenMP to iterate 32-bit integer keyspace
+    (0x00000000 - 0xFFFFFFFF)
+  - Verify candidate plaintext against known CTF suffix
+verification:
+- OpenMP harness recovers valid hardware seed producing expected plaintext format
+failure_modes:
+- Brute-forcing in pure Python (too slow for 2^32 keyspace, takes days instead of
+  seconds)
+- Overlooking endianness of VolumeSerialNumber DWORD
+tool_hints:
+- ida-pro-mcp
+- gcc -O3 -fopenmp
+source_refs:
+- https://flare-on.com
+last_verified: '2026-10-01'
+quality:
+  confidence: high
+  reusable: true
+secondary_categories:
+- crypto
+reasoning:
+  initial_questions:
+  - Is the flag generated through standard game mining logic or a separate routine?
+  - What hardware environment variables does the binary query for cryptography?
+  confirming_evidence:
+  - Unreferenced subroutines in binary call graphs may hold key-derivation logic tied
+    to 32-bit hardware identifiers
+  - Translating the KDF to OpenMP C exhausts 2^32 candidates in under a minute across
+    CPU cores
+  contradicting_evidence:
+  - Standard game execution loop only produces simulated hashes without flag triggers
+  pivot_triggers:
+  - Call graph analysis shows target decryption function is orphaned or triggered
+    only under unreachable condition
+  stop_conditions:
+  - Recovered string contains '@flare-on.com'
+  progress_signals:
+  - C harness evaluates > 50,000,000 keys/sec across CPU cores
+  failure_recovery:
+  - Map binary image memory directly or copy decompiled logic into C harness

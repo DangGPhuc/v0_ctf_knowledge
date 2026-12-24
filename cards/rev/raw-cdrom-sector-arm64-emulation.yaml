@@ -1,0 +1,70 @@
+schema_version: 2
+id: rev.polyglot.raw-cdrom-sector-arm64-emulation
+title: 'Technique: RAW CD-ROM Mode-1 2352-Byte Sector Descrambling & ARM64 Unicorn
+  Emulation'
+kind: technique
+category: rev
+tags:
+- rev
+- polyglot
+- cdrom-mode1
+- arm64
+- unicorn
+- arc4
+- sha256-kdf
+status: active
+summary: RAW CD-ROM 2352-byte sector descrambling and ARM64 binary Unicorn Engine
+  emulation to recover multi-byte UTF-8 token from polyglot document.
+signals:
+- Multi-format polyglot container with RAW 2352-byte CD-ROM sector sync markers (00
+  ff ff ... ff 00)
+- Mach-O / ARM64 embedded binary inside misaligned sectors causing unpacker parsing
+  failures
+- Multi-byte UTF-8 tokens in embedded binaries resisting ASCII-only brute-force attacks
+preconditions:
+- Extracted RAW sector volume stream from document file
+- Unicorn Engine installed for dynamic code emulation
+technique:
+  steps:
+  - Detect repeated 2352-byte RAW CD-ROM sector sync patterns
+  - Descramble sector data by stripping 16-byte header and 288-byte ECC per 2352-byte
+    chunk
+  - Mount/load recovered ARM64 Mach-O binary in Unicorn Engine
+  - Set up stack and mock external runtime symbols
+  - Emulate until computation finishes and extract registers/memory
+verification:
+- Check reconstructed MD5 of extracted token against target hash
+- Verify recovered ARC4 key against challenge decryption payload
+failure_modes:
+- Attempting ASCII-only wordlist brute-force on multi-byte UTF-8 string tokens
+- Extracting raw files without stripping ECC/EDC overhead in CD-ROM raw dumps
+tool_hints:
+- unicorn
+- mutool
+source_refs:
+- https://flare-on.com
+last_verified: '2026-10-01'
+quality:
+  confidence: high
+  reusable: true
+secondary_categories:
+- misc
+reasoning:
+  initial_questions:
+  - Why is the carved Mach-O binary corrupt?
+  - What is the correct sector format of the ISO partition?
+  confirming_evidence:
+  - Repeated sync pattern b'\x00' + b'\xff'*10 + b'\x00' spaced exactly 2352 bytes
+    apart
+  - Emulation at target stop address yields clean string
+  contradicting_evidence:
+  - Standard 7z/binwalk extracts corrupt Mach-O slices due to ignoring 304B sector
+    framing
+  pivot_triggers:
+  - Carved binary header invalid or instructions corrupt
+  stop_conditions:
+  - Token recovered matching MD5 validation checksum
+  progress_signals:
+  - Valid Mach-O magic header 0xfeedfacf found after sector stripping
+  failure_recovery:
+  - Inspect raw byte offsets and align sector boundaries before dynamic emulation

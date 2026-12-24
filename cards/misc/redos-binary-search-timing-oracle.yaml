@@ -1,0 +1,49 @@
+schema_version: 1
+id: misc.redos-binary-search-timing-oracle
+title: 'Technique: ReDoS Regex Evaluation Timing Oracle via Per-Position Binary Search'
+kind: technique
+category: misc
+tags:
+- misc
+- redos
+- side-channel
+- timing-oracle
+- binary-search
+status: active
+summary: Recover a hidden server secret by crafting catastrophic-backtracking regex
+  lookaheads that trigger measurable evaluation latency only when a candidate character
+  subset matches.
+signals:
+- Service accepts user regex patterns evaluated against an internal secret and returns
+  elapsed execution time
+- Hard cap on number of allowed queries favors binary search over linear per-character
+  brute force
+preconditions:
+- Observable timing difference between matching prefix/lookahead and immediate rejection,
+  plus known or calibratable secret length
+technique:
+  steps:
+  - Calibrate an unambiguous catastrophic-backtracking suffix (e.g. ^.{k}(?:.+)+!$)
+    whose mismatch rejects fast while match incurs detectable milliseconds.
+  - Confirm timing separation between true and false branches before querying secret
+    positions.
+  - For each index pos, run binary search over the candidate alphabet using positive
+    lookahead ^(?=.{pos}[subset]).
+  - Assemble the recovered secret within the request budget and verify with the service
+    validation endpoint.
+verification:
+- Re-query the full recovered string equality regex and confirm acceptance by target
+  endpoint.
+failure_modes:
+- Exceeding server regex timeout/budget due to overly slow backtracking suffix
+version_constraints: []
+tool_hints:
+- python3
+- httpx
+reusable_snippets: []
+source_refs:
+- https://ctf.bi0s.in
+last_verified: '2026-12-06'
+quality:
+  confidence: high
+  reusable: true

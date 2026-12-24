@@ -1,0 +1,47 @@
+schema_version: 1
+id: crypto.frost-lagrange-basis-forgery
+title: 'Technique: FROST2 Leader Lagrange Basis Bridging with Compromised Signer Shares'
+kind: technique
+category: crypto
+tags:
+- crypto
+- frost
+- schnorr
+- threshold-signatures
+- lagrange
+status: active
+summary: Forge a non-trivial FROST2 threshold Schnorr signature using one honest partial
+  signature and compromised shares by rescaling preprocessed nonce commitments between
+  Lagrange bases.
+signals:
+- FROST2 threshold Schnorr oracle exposes preprocessing (PPO) and partial signing
+  (PSignO) with leader-controlled nonce commitment lists
+- Aggregator checks signer set inequality (e.g. non-trivial S3 != S2) against verification
+  group
+preconditions:
+- Attacker holds t-1 corrupted shares or partial secret shares alongside 1 honest
+  signing session
+technique:
+  steps:
+  - Request preprocessing nonces from two honest parties PPO(h0) and PPO(h1).
+  - Compute the Lagrange multiplier bridge ratio k = mu_h0 * lambda_h0^(-1) mod q
+    mapping honest-set basis to corrupt-set basis.
+  - Inject crafted commitments into compromised party tokens so the binding factor
+    product yields R = (R_h0 * S_h0^d)^k * g^w.
+  - Obtain partial signature z_h0 on the honest subset and combine z_forge = k*z_h0
+    + w + c*(mu_c0*x_c0 + mu_c1*x_c1) mod q.
+verification:
+- Verify Schnorr equation g^z_forge == R * Y^c and confirm signer set inequality passes
+  oracle checks locally.
+failure_modes:
+- Mixing binding-factor inputs d between target signer set S3 and queried set S2
+version_constraints: []
+tool_hints:
+- python3
+reusable_snippets: []
+source_refs:
+- https://ctf.bi0s.in
+last_verified: '2026-12-06'
+quality:
+  confidence: high
+  reusable: true

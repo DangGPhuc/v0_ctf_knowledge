@@ -1,0 +1,58 @@
+schema_version: 2
+id: hardware.plc.relay-ladder-logic-fsm
+title: 'Technique: Sequential Relay Ladder Logic Finite State Machine Simulation'
+kind: technique
+category: hardware
+tags:
+- hardware
+- ladder-logic
+- relay-simulation
+- profile-isolation
+status: active
+summary: Distilled lesson on relay ladder logic state solving and cross-tournament
+  profile isolation post-mortem
+signals:
+- Web API exposing relay cabinet switches (/api/state, /api/toggle)
+- Wiring ladder logic sheet
+preconditions:
+- Interactive HTTP API allowing state observation and toggle operations
+technique:
+  steps:
+  - Map ladder diagram to finite state machine (switches, latching relays, timer delays)
+  - Interact with /api/toggle to step through valid transition states
+  - Monitor /api/state to confirm no trip coil (alarm bell) is energized
+  - Retrieve flag payload from solenoid door response
+  - 'Enforce origin binding: confirm target host matches platform URL in active profile
+    before submitting'
+verification:
+- Verify state machine sequence deterministically against local mock or live endpoint
+failure_modes:
+- Cross-profile flag submission when switching between concurrent tournaments
+tool_hints:
+- urllib
+- requests
+source_refs:
+- https://qualification.redx.site
+last_verified: '2026-11-29'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - Does relay circuit maintain state across toggle cycles?
+  - Is current submission client bound to correct tournament profile?
+  confirming_evidence:
+  - State polling confirms solenoid engagement after sequential switch activation
+  - API returns flag upon successful door latch release
+  contradicting_evidence:
+  - Cross-profile submission to NovaCTF generated platform errors on mismatched ID
+    194
+  pivot_triggers:
+  - HTTP 500 error on cross-tournament submission triggers strict profile origin check
+  stop_conditions:
+  - Flag accepted on qualification.redx.site
+  progress_signals:
+  - All relay coils energized in correct sequence
+  failure_recovery:
+  - Verify challenge_id belongs to active platform catalog before invoking submit
+    pipeline

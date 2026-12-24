@@ -1,0 +1,49 @@
+schema_version: 1
+id: hardware.meteor-lrpt-oqpsk-ccsds-aes-gcm
+title: 'Technique: Meteor LRPT OQPSK IQ Demodulation, CCSDS Reed-Solomon & ASN.1 PBES2/AES-GCM'
+kind: technique
+category: hardware
+tags:
+- hardware
+- sdr
+- oqpsk
+- ccsds
+- reed-solomon
+- aes-gcm
+status: active
+summary: Demodulate Meteor LRPT OQPSK IQ WAV recordings into CCSDS CADUs, reconstruct
+  MSU-MR imagery to read visual key sequences, and parse ASN.1 DER PBES2/AES-GCM APIDs.
+signals:
+- Stereo IQ WAV file centered near 137.x MHz (e.g. auxi chunk) with 72 ksps RRC-filtered
+  OQPSK signal
+- CCSDS frames carrying MSU-MR image APIDs (64/65/66) plus auxiliary telemetry APIDs
+preconditions:
+- IQ WAV recording containing clean CCSDS 0x1ACFFC1D sync markers after demodulation
+technique:
+  steps:
+  - Demodulate the OQPSK IQ stream using Costas/timing recovery and Viterbi decoding
+    (G1=0x79, G2=0x5B) + NRZ-M differential decode.
+  - Lock onto 0x1ACFFC1D ASM sync, CCSDS-derandomize frames, and apply Reed-Solomon
+    RS(255,223) error correction across interleaves.
+  - Reconstruct MSU-MR JPEG strips from image APIDs (64/65/66) to extract the embedded
+    visual passphrase/sequence.
+  - Parse auxiliary APIDs (e.g. ASN.1 DER PBES2 PBKDF2-HMAC-SHA256 + AES-256-GCM parameters)
+    and authenticate-decrypt the target APID payload.
+verification:
+- Confirm zero uncorrectable RS blocks and successful AES-GCM authentication tag verification.
+failure_modes:
+- Phase ambiguity or inverted I/Q branch sign before Viterbi decoding
+- Skipping CCSDS pseudo-randomizer XOR before Reed-Solomon decoding
+version_constraints: []
+tool_hints:
+- python3
+- scipy
+- reedsolo
+- cryptography
+reusable_snippets: []
+source_refs:
+- https://ctf.bi0s.in
+last_verified: '2026-12-06'
+quality:
+  confidence: high
+  reusable: true

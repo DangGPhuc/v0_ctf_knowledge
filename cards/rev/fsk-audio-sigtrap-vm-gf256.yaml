@@ -1,0 +1,52 @@
+schema_version: 1
+id: rev.fsk-audio-sigtrap-vm-gf256
+title: 'Technique: 4-FSK Audio Demodulation + Multi-Process SIGTRAP SplitMix64 VM
+  Inversion'
+kind: technique
+category: rev
+tags:
+- rev
+- audio-fsk
+- goertzel
+- sigtrap
+- custom-vm
+- gf256
+status: active
+summary: Demodulate multi-tone 4-FSK audio streams into binary VM records and invert
+  a multi-process SplitMix64 SIGTRAP dispatcher with a GF(2^8) S-box.
+signals:
+- WAV audio attachment paired with ELF binary using fork/ptrace/SIGTRAP across parent
+  and child processes
+- Symbol timing aligns with 4 discrete FSK tone frequencies encoding fixed-size bit
+  records
+- Verification VM runs SplitMix64 state updates and custom GF(2^8) substitution tables
+preconditions:
+- WAV IQ/PCM sample rate and symbol period measurable via FFT or Goertzel power bins
+technique:
+  steps:
+  - Measure tone frequencies and symbol cadence in the WAV file using Goertzel DFT
+    energy bins per symbol window.
+  - Map decoded dibits into the packed binary record structure consumed by the ELF
+    verifier.
+  - Reverse parent, child, and SIGTRAP handler branches to extract each process SplitMix64
+    seed and GF(2^8) S-box inverse.
+  - Invert the VM execution trace backward from the final state check (e.g., reg ==
+    0) and confirm against the native binary.
+verification:
+- Forward-simulate the recovered input through the VM model and verify native binary
+  exit code 0 / success output.
+failure_modes:
+- Symbol boundary drift or bit-order / endianness inversion in 4-FSK dibit packing
+- Missing SIGTRAP side-effect updates from secondary child process
+version_constraints: []
+tool_hints:
+- python3
+- objdump
+- gdb
+reusable_snippets: []
+source_refs:
+- https://ctf.bi0s.in
+last_verified: '2026-12-06'
+quality:
+  confidence: high
+  reusable: true
