@@ -1,0 +1,49 @@
+schema_version: 1
+id: hardware.zephyr-mmio-sbox-timing-handshake
+title: 'Technique: Zephyr Cortex-M3 Firmware MMIO Fingerprinting & Time-Windowed Handshake'
+kind: technique
+category: hardware
+tags:
+- hardware
+- zephyr
+- arm-cortex-m
+- qemu
+- mmio
+- sbox
+status: active
+summary: Reverse Zephyr RTOS ARM Cortex-M3 firmware running on QEMU Stellaris (lm3s6965evb)
+  to reconstruct hardware MMIO-seeded S-box shuffles and pass multi-task timing handshakes.
+signals:
+- Zephyr ELF targeting Stellaris lm3s6965evb with multiple cooperating threads/message
+  queues
+- Firmware hashes peripheral ID MMIO addresses (0x400FE000 / 0x4000xFE0) into a 256-byte
+  Fisher-Yates S-box
+preconditions:
+- Static Zephyr ELF image plus QEMU Stellaris/SoC peripheral ID register constants
+technique:
+  steps:
+  - Locate kernel threads and message queue producers/consumers in the Zephyr ELF
+    disassembly.
+  - Extract the exact MMIO register addresses hashed at boot (QEMU Stellaris DID/PeriphID
+    values) and verify locally in Unicorn.
+  - Reconstruct the Fisher-Yates S-box and FNV/mix32 command validation checks.
+  - Execute the multi-step command handshake within the firmware millisecond timing
+    window so the collector emits the true fragment.
+verification:
+- Validate MMIO hash and S-box output in Unicorn Cortex-M3 emulation before connecting
+  to remote instance.
+failure_modes:
+- Clock skew or exceeding the thread deadline window causing fallback to decoy fragment
+version_constraints: []
+tool_hints:
+- python3
+- unicorn
+- arm-none-eabi-objdump
+- ghidra
+reusable_snippets: []
+source_refs:
+- https://ctf.bi0s.in
+last_verified: '2026-12-06'
+quality:
+  confidence: high
+  reusable: true

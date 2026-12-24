@@ -1,0 +1,63 @@
+schema_version: 2
+id: rev.wasm.go-pratt-linear-memory
+title: 'Technique: Go WebAssembly Linear Memory Key Extraction & Certificate Tree
+  Synthesis'
+kind: technique
+category: rev
+tags:
+- rev
+- wasm
+- go
+- pratt-primality
+- aes-cbc
+- chrome-extension
+status: active
+summary: 'Chrome extension WebAssembly Go runtime reversal: Recovering Pratt primality
+  tree verification and AES-256-CBC payload generation.'
+signals:
+- Chrome extension with main.wasm and wasm_exec.js compiled from Go
+- Exported check function taking base64 encoded input
+- WASM functions performing recursive Pratt primality verification on tree structures
+- AES-256-CBC decryption with static key and IV in WASM linear memory
+preconditions:
+- wabt (wasm2wat) or Node.js for WASM runtime execution
+- pycryptodome for AES-256-CBC payload synthesis
+technique:
+  steps:
+  - Inspect ext/main.wasm using wasm2wat and isolate functions interacting with check(b64)
+  - Extract AES-256-CBC key (32 bytes) and IV (16 bytes) from linear memory initialization
+  - Identify Pratt primality certificate schema (prime p, witness x, factor decomposition
+    of p-1)
+  - Synthesize recursive certificate nodes and encrypt via AES-256-CBC to produce
+    candidate_payload.txt
+  - Evaluate payload through Go wasm_exec.js harness to extract flag
+verification:
+- Synthesized certificate payload passes exported WASM check() function in Node.js
+failure_modes: []
+tool_hints: []
+source_refs:
+- https://flare-on.com
+last_verified: '2026-10-01'
+quality:
+  confidence: high
+  reusable: true
+secondary_categories:
+- crypto
+reasoning:
+  initial_questions:
+  - What is the entrypoint and signature of the WebAssembly check export?
+  - How does the Go runtime validate the decrypted certificate tree?
+  confirming_evidence:
+  - Compiled Go WASM embeds decryption keys inside linear memory and validates recursive
+    mathematical certificate trees
+  contradicting_evidence:
+  - Supplying invalid padding or corrupted tree immediately returns false in WASM
+  pivot_triggers:
+  - Large WAT function disassembly indicates standard Go big.Int arithmetic for primality
+    testing
+  stop_conditions:
+  - Flag output matching @flare-on.com recovered
+  progress_signals:
+  - Node traversal depth correlates with byte block count in trace
+  failure_recovery:
+  - Dump memory state after AES decryption to inspect expected struct layout

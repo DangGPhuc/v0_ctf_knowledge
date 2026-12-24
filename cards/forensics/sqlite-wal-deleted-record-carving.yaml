@@ -1,0 +1,50 @@
+schema_version: 2
+id: forensics.sqlite.wal-deleted-record-carving
+title: 'Technique: SQLite Write-Ahead Log (WAL) Deleted Record B-Tree Carving'
+kind: technique
+category: forensics
+tags:
+- forensics
+- sqlite
+- wal
+- deleted-records
+status: active
+summary: Recovery of deleted records and uncommitted transactions from SQLite Write-Ahead
+  Logs.
+signals:
+- SQLite database with accompanying -wal and -shm files
+- Empty or sanitized main database table
+preconditions: []
+technique:
+  steps:
+  - Analyze WAL header and frame markers
+  - Carve raw SQLite B-tree leaf cells from uncommitted WAL pages
+  - Recover deleted record content and extract token
+verification:
+- Verify deterministic reproduction against target test harness
+failure_modes:
+- Misaligned offsets or unverified state assumptions
+tool_hints:
+- sqlite3
+- strings
+- python3
+source_refs:
+- https://blackhat.com
+last_verified: '2026-11-30'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - What root-cause invariant enables verification in Quarantine Ledger?
+  confirming_evidence:
+  - Verified deterministic solution against challenge Quarantine Ledger
+  contradicting_evidence: []
+  pivot_triggers:
+  - Constraint mismatch or boundary failure
+  stop_conditions:
+  - Expected verification output obtained
+  progress_signals:
+  - WAL frame header parsing and carving uncheckpointed page fragments
+  failure_recovery:
+  - Re-check static offsets, alignments, and state transitions

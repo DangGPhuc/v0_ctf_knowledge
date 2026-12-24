@@ -1,0 +1,51 @@
+schema_version: 1
+id: rev.android-frida-quickjs-bytehook-plt
+title: 'Technique: Android Dual-Layer Frida QuickJS & ByteHook PLT Hooked Verification
+  Recovery'
+kind: technique
+category: rev
+tags:
+- rev
+- android
+- frida
+- quickjs
+- bytehook
+- plt-hook
+status: active
+summary: Inspect APKs embedding libfridagadget.script.so (QuickJS bytecode) and native
+  ByteHook PLT tables to invert the true hooked execution rather than unhooked Java/C
+  decoys.
+signals:
+- APK contains libfridagadget.so / libfridagadget.script.so alongside native JNI library
+  calling ByteHook registration
+- Unhooked Java or C verification routines produce plausible fake/decoy strings
+preconditions:
+- Unpacked APK DEX classes and native .so libraries (x86_64 / arm64-v8a)
+technique:
+  steps:
+  - Decompile DEX classes to extract initial Java permutation/mask tables and note
+    static decoy outputs.
+  - Inspect libfridagadget.script.so QuickJS bytecode strings/functions to identify
+    hooked Java methods and replacement transforms.
+  - Disassemble native JNI_OnLoad for ByteHook PLT hook targets (srand, rand, srandom,
+    random, memcmp) and static lookup tables.
+  - Combine the Frida-hooked Java half and ByteHook-hooked native half and verify
+    forward equivalence.
+verification:
+- Cross-check native lookup tables across x86_64 and arm64-v8a libraries and run forward
+  check on combined candidate.
+failure_modes:
+- Evaluating unhooked Java/C functions directly and trusting the built-in decoy string
+version_constraints: []
+tool_hints:
+- python3
+- jadx
+- objdump
+- radare2
+reusable_snippets: []
+source_refs:
+- https://ctf.bi0s.in
+last_verified: '2026-12-06'
+quality:
+  confidence: high
+  reusable: true

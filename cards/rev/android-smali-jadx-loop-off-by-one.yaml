@@ -1,0 +1,61 @@
+schema_version: 2
+id: rev.android.smali-vs-jadx-loop-off-by-one
+title: 'Technique: Android APK Smali Bytecode Audit for JADX Decompiler Loop Off-by-One
+  Bugs'
+kind: technique
+category: rev
+tags:
+- rev
+- android
+- apk
+- jadx
+- string-decryptor
+status: active
+summary: Distilled lesson on Android APK string deobfuscation and post-mortem on decompilation
+  indexing off-by-one errors
+signals:
+- Android application APK with obfuscated game score and validation routine
+- JADX decompiler decompilation output
+preconditions:
+- APK decompiled via JADX / apktool
+technique:
+  steps:
+  - Decompile APK using jadx to locate flag checking logic
+  - Locate encryption keys and ciphertext byte arrays in resources or static initializers
+  - Check smali bytecode to verify exact array lengths and loop termination conditions
+  - Re-implement decryption logic in standalone Python script to avoid decompiler
+    interpretation bugs
+  - Verify flag format and submit
+verification:
+- Verify decrypted string matches flag format specification
+failure_modes:
+- Trusting high-level decompiled Java loop conditions without inspecting underlying
+  bytecode
+tool_hints:
+- jadx
+- apktool
+- python
+source_refs:
+- https://play.l3m0nctf.xyz
+last_verified: '2026-11-29'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - Where is the flag decrypted in the APK?
+  - Did decompilation introduce off-by-one errors in loop boundaries?
+  confirming_evidence:
+  - Smali bytecode shows array length register count differs from high-level JADX
+    loop limit by 1
+  contradicting_evidence:
+  - First submission ending in a failed on CTFd platform
+  pivot_triggers:
+  - Incorrect verdict on decompiler-derived string triggers smali bytecode audit
+  stop_conditions:
+  - Flag accepted on platform
+  progress_signals:
+  - Smali loop boundaries accurately mapped
+  failure_recovery:
+  - Extract raw hex byte arrays and recreate decryption loop in Python directly from
+    smali instructions

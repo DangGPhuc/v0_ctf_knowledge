@@ -1,0 +1,50 @@
+schema_version: 1
+id: crypto.ecdsa-short-blinder-lll-shamir
+title: 'Technique: Multi-Round LLL Recovery of Shamir Polynomials from Short Curve
+  Blinders'
+kind: technique
+category: crypto
+tags:
+- crypto
+- lll
+- lattice
+- shamir
+- ecdsa
+- p256
+status: active
+summary: Recover secret degree-t Shamir share polynomials when a threshold DKG protocol
+  samples short blinders (e.g., 184-bit) over a 256-bit elliptic curve order.
+signals:
+- Threshold signing/DKG oracle generates blinder scalars smaller than curve order
+  q (e.g. urandom(23) vs 256-bit P-256)
+- Multiple signing rounds reveal combined blinded polynomial shares across parties
+preconditions:
+- Bit-length deficit between blinder bound and modulus q across multiple collected
+  appeals/sessions
+technique:
+  steps:
+  - Collect share tuples across multiple independent sessions/appeals to form linear
+    modular congruences.
+  - Eliminate common secret polynomial terms across evaluation points to isolate small
+    blinder combinations.
+  - Construct a scaled orthogonal/CVP lattice matrix in fpylll and run LLL reduction
+    to recover short blinders.
+  - Solve the linear system over the curve order and reconstruct a valid uncorrupted
+    share for target verification.
+verification:
+- Re-verify every collected share equation against the recovered polynomials before
+  submitting forged share.
+failure_modes:
+- Insufficient number of appeals/shares leaving the lattice under-constrained
+version_constraints: []
+tool_hints:
+- python3
+- fpylll
+- sagemath
+reusable_snippets: []
+source_refs:
+- https://ctf.bi0s.in
+last_verified: '2026-12-06'
+quality:
+  confidence: high
+  reusable: true

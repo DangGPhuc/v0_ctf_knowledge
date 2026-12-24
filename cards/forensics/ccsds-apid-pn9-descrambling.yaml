@@ -1,0 +1,48 @@
+schema_version: 2
+id: forensics.ccsds.apid-pn9-descrambling
+title: 'Technique: CCSDS Space Packet APID Demultiplexing & PN9 LFSR Descrambling'
+kind: technique
+category: forensics
+tags:
+- forensics
+- ccsds
+- rf
+- lfsr
+status: active
+summary: CCSDS Space Packet APID demultiplexing paired with hardware PN9 LFSR descrambling
+signals:
+- Raw RF downlink bitstream containing CCSDS frames
+- Hardware PN9 linear feedback shift register scrambling
+preconditions: []
+technique:
+  steps:
+  - Generate CCSDS PN9 whitening sequence and XOR over bitstream
+  - Parse 6-byte CCSDS primary headers to extract APID and length
+  - Reassemble target APID payload bytes
+verification:
+- Verify deterministic reproduction against target test harness
+failure_modes:
+- Misaligned offsets or unverified state assumptions
+tool_hints:
+- python3
+source_refs:
+- https://blackhat.com
+last_verified: '2026-11-30'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - What root-cause invariant enables verification in Aether Satellite Telemetry?
+  confirming_evidence:
+  - CCSDS standard uses 9-bit polynomial x^9 + x^5 + 1 for frame randomization
+  - Filtering demultiplexed packets by target APID isolates payload
+  contradicting_evidence: []
+  pivot_triggers:
+  - Constraint mismatch or boundary failure
+  stop_conditions:
+  - Expected verification output obtained
+  progress_signals:
+  - PN9 LFSR descrambling followed by CCSDS APID packet reassembly
+  failure_recovery:
+  - Re-check static offsets, alignments, and state transitions

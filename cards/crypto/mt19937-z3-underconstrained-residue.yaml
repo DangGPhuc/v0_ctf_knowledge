@@ -1,0 +1,66 @@
+schema_version: 2
+id: crypto.prng.mt19937-z3-underconstrained-residue
+title: 'Technique: MT19937 Z3 Twist Inversion with Underconstrained Tail Residues'
+kind: technique
+category: crypto
+tags:
+- crypto
+- prng
+- mersenne-twister
+- z3
+- vigenere
+status: active
+summary: Distilled lesson on MT19937 unconstrained residue analysis and post-mortem
+  on 7 failed tail-byte submissions
+signals:
+- Python random module randbytes(2536) XORed with 48-byte key
+- Z3 MT19937 untwisting
+preconditions:
+- Ciphertext length >= 624 words
+- Key length L=48 known
+technique:
+  steps:
+  - Formulate Z3 BitVec variables for the 48-byte key with printable ASCII constraints
+  - Untemper ciphertext words using inverse MT19937 bitwise operations
+  - 'Express Mersenne Twister twist recurrence relations: mt1[k] == mt0[k+397] ^ (y
+    >> 1) ^ mag01'
+  - 'Check modular coverage: count distinct (word_idx * 4 + byte_offset) % L present
+    in relations'
+  - Extract deterministic prefix and apply linguistic/leetspeak pattern matching to
+    resolve tail ambiguities (al1)
+verification:
+- Verify recovered key produces valid PRNG state that generates identical 2536-byte
+  keystream
+failure_modes:
+- Blindly accepting arbitrary SAT solutions when key length does not divide or align
+  with twist coverage
+- Oracle penalty lockouts caused by submitting raw underconstrained model tails
+tool_hints:
+- z3-solver
+- numpy
+source_refs:
+- https://play.glacierctf.com
+last_verified: '2026-11-29'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - Does MT19937 output length provide sufficient state coverage to constrain all
+    key byte residues mod L?
+  confirming_evidence:
+  - MT19937 state spans 624 32-bit words; twist equations from words 624+ may not
+    cover every key byte modulo key length L
+  - Inspect modular residue coverage before trusting arbitrary SAT models for unconstrained
+    tail offsets
+  contradicting_evidence:
+  - SAT solver generates multiple valid models with different tail characters
+  pivot_triggers:
+  - Underconstrained tail bytes detected in PRNG residue mapping
+  stop_conditions:
+  - Flag candidate verified or oracle confirms correct submission
+  progress_signals:
+  - 44 out of 48 bytes algebraically fixed
+  failure_recovery:
+  - Perform mathematical residue analysis before submitting candidate tails; do not
+    spam oracle with unconstrained SAT models

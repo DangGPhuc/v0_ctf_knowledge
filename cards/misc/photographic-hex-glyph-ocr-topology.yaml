@@ -1,0 +1,58 @@
+schema_version: 2
+id: misc.ocr.photographic-hex-glyph-ocr-topology
+title: 'Technique: Photographic OCR Disambiguation via Sub-Pixel Glyph Stroke Topology'
+kind: technique
+category: misc
+tags:
+- misc
+- ocr-correction
+- evidence-photo
+- hex-disambiguation
+status: active
+summary: Distilled lesson on photographic OCR character disambiguation (hex digit
+  4 vs c and 3 vs 9) in evidence logs
+signals:
+- High-contrast evidence log photograph with stamped hex hash
+- OCR result ending in ...c}
+preconditions:
+- Visual evidence photograph containing alphanumeric hash string
+technique:
+  steps:
+  - 'Preprocess evidence image: apply adaptive thresholding and perspective correction'
+  - Perform initial OCR pass to extract candidate text
+  - Isolate characters with low OCR confidence scores or frequent confusion pairs
+    (c/4, 8/B, 0/D, 1/7)
+  - Inspect raw image crops at 400% zoom to verify stroke topology
+  - Submit verified string
+verification:
+- Verify hexadecimal string validity and check against challenge criteria
+failure_modes:
+- Uncritical reliance on single-pass OCR on angled or noisy photographs
+tool_hints:
+- opencv
+- pillow
+- tesseract
+source_refs:
+- https://play.l3m0nctf.xyz
+last_verified: '2026-11-29'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - Does the photographed glyph match valid hexadecimal character sets and font stroke
+    weights?
+  confirming_evidence:
+  - Sub-pixel image magnification confirms top junction of vertical and horizontal
+    strokes forming digit 4
+  contradicting_evidence:
+  - Submission with char c returned incorrect verdict
+  pivot_triggers:
+  - Failed submission on high-confidence OCR text prompts manual inspection of ambiguous
+    characters
+  stop_conditions:
+  - Flag verified correct on platform
+  progress_signals:
+  - High-resolution crop of ambiguous glyph generated
+  failure_recovery:
+  - 'Inspect glyph topology: open curve vs closed triangular junction'

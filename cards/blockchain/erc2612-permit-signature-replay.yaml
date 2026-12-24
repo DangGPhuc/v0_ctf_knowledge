@@ -1,0 +1,50 @@
+schema_version: 2
+id: blockchain.erc2612.permit-signature-replay
+title: 'Technique: ERC2612 Permit Signature Replay & Malleability'
+kind: technique
+category: blockchain
+tags:
+- blockchain
+- eip712
+- permit
+- signature-replay
+status: active
+summary: ERC2612 permit signature malleability or replay across unconstrained contract
+  scopes.
+signals:
+- Permit signature verification lacks chainId or nonce binding
+- Malleable ECDSA signature recovery
+preconditions: []
+technique:
+  steps:
+  - Analyze signature verification routine for missing nonce/deadline validation
+  - Construct or replay valid permit signature to approve spender balance
+  - Transfer target tokens to player address
+verification:
+- Verify deterministic reproduction against target test harness
+failure_modes:
+- Misaligned offsets or unverified state assumptions
+tool_hints:
+- cast
+- web3.py
+- eth_account
+source_refs:
+- https://blackhat.com
+last_verified: '2026-11-30'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - What root-cause invariant enables verification in Phishing Wallet?
+  confirming_evidence:
+  - Verified deterministic solution against challenge Phishing Wallet
+  contradicting_evidence: []
+  pivot_triggers:
+  - Constraint mismatch or boundary failure
+  stop_conditions:
+  - Expected verification output obtained
+  progress_signals:
+  - Replayed permit authorization to transfer token allowances
+  failure_recovery:
+  - Re-check static offsets, alignments, and state transitions

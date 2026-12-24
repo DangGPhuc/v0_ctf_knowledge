@@ -1,0 +1,55 @@
+schema_version: 2
+id: forensics.stego.rgb-bitplane-channel-differential
+title: 'Technique: Multi-Channel RGB Bit-Plane Slicing & Cross-Channel Differential
+  Stego'
+kind: technique
+category: forensics
+tags:
+- forensics
+- steganography
+- bit-plane
+- rgb-differential
+- numpy
+- pillow
+status: active
+summary: 'Multi-channel bit-plane decomposition and differential thresholding: Isolating
+  steganographic visual layers hidden across composite RGB wavelengths.'
+signals:
+- Steganographic challenge image referencing Isaac Newton splitting light into composite
+  wavelengths
+- Visual inspection shows subtle color aberration and banding across RGB channels
+preconditions:
+- Python Pillow (PIL), NumPy, and OpenCV (cv2) or Matplotlib
+technique:
+  steps:
+  - Load image using Pillow and convert to NumPy array
+  - Split array into Red, Green, and Blue channels
+  - 'For each channel, isolate bits 0 through 7: (channel >> bit) & 1 * 255'
+  - Save each plane as a high-contrast monochrome PNG
+  - Perform cross-channel arithmetic (diff = abs(plane_R - plane_G)) to highlight
+    hidden edges
+verification:
+- Verified text recovery in plane_R_0.png and text_R.png
+failure_modes: []
+tool_hints:
+- pillow
+- numpy
+source_refs:
+- https://ctf.cybersecurity.sydney
+last_verified: '2026-10-01'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - Which color channels contain modified high-frequency data?
+  - Are the bits organized as raw text or an embedded raster image?
+  confirming_evidence:
+  - Bit-plane 0 and 2 on the Red channel exhibit distinct high-contrast letterforms
+  contradicting_evidence:
+  - Blue channel contains pure photographic noise without structured patterns
+  pivot_triggers:
+  - Standard zsteg fails to detect sequential text strings; pivot to visual bit-plane
+    rendering
+  stop_conditions:
+  - Legible text visible in extracted bit-plane slice

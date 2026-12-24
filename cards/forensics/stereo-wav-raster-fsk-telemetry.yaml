@@ -1,0 +1,60 @@
+schema_version: 2
+id: forensics.audio.stereo-raster-fsk-telemetry
+title: 'Technique: Stereo Audio Channel Splitting, Raster Scanline Rendering & FSK
+  Telemetry'
+kind: technique
+category: forensics
+tags:
+- forensics
+- audio-forensics
+- dual-channel-wav
+- spectrogram
+- raster-alignment
+- telemetry-demodulation
+status: active
+summary: 'Dual-channel audio signal forensics: Decoupling visual raster diagnostics
+  from low-rate telemetry carriers and recovering aligned scanline imagery.'
+signals:
+- Stereo WAV recording from a maintenance black box with dual independent channels
+- Challenge prompt describing one channel for visual diagnostics and the other for
+  telemetry packets
+- Right channel audio contains FSK/SSTV tonal carriers; Left channel contains synchronous
+  scanline pulses
+preconditions:
+- Python SciPy (scipy.io.wavfile), NumPy, and Matplotlib
+- SoX or FFmpeg for audio preprocessing
+technique:
+  steps:
+  - Separate stereo WAV into independent mono channels (left.wav and right.wav) using
+    SciPy
+  - Generate spectrogram of telemetry channel to identify modulation frequencies
+  - Demodulate tone transitions into binary stream (decoded_stream.bin)
+  - For visual channel, calculate line period by finding peak autocorrelation of horizontal
+    sync pulses
+  - Reshape sample array into a 2D matrix (height x width) and render as grayscale
+    image
+  - Fine-tune raster width by +/- 1 pixel until scanlines align without tilt
+verification:
+- Generated aligned raster images (raster_aligned.png, raster_w4800.png) displaying
+  legible diagnostics
+failure_modes: []
+tool_hints:
+- scipy
+- numpy
+- matplotlib
+source_refs:
+- https://ctf.cybersecurity.sydney
+last_verified: '2026-10-01'
+quality:
+  confidence: high
+  reusable: true
+secondary_categories:
+- misc
+reasoning:
+  initial_questions:
+  - What is the scanline period or horizontal sync frequency of the visual channel?
+  - What modulation scheme (FSK, AFSK, PSK) is utilized on the telemetry channel?
+  confirming_evidence:
+  - Spectrogram of right channel reveals discrete binary frequency shift keying (Mark/Space
+    frequencies)
+  - Rasterizing left channel samples at width 4800 produces sharp alphanumeric glyphs

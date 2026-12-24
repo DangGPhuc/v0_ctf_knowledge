@@ -1,0 +1,48 @@
+schema_version: 2
+id: hardware.logic-gate.latch-timing-simulation
+title: 'Technique: Digital Logic Gate Trace Analysis & Latch Timing Simulation'
+kind: technique
+category: hardware
+tags:
+- hardware
+- verilog
+- logic-gates
+- simulation
+status: active
+summary: Timing and state analysis of hardware logic gate lock transitions.
+signals:
+- Verilog netlist or VCD waveform file
+- Multiple sequential logic stages
+preconditions: []
+technique:
+  steps:
+  - Parse logic gate simulation file or signal trace
+  - Determine lock condition inputs and solve input sequence
+  - Verify trigger sequence satisfies gate latch conditions
+verification:
+- Verify deterministic reproduction against target test harness
+failure_modes:
+- Misaligned offsets or unverified state assumptions
+tool_hints:
+- gtkwave
+- iverilog
+source_refs:
+- https://blackhat.com
+last_verified: '2026-11-30'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - What root-cause invariant enables verification in Rampart Gate?
+  confirming_evidence:
+  - Verified deterministic solution against challenge Rampart Gate
+  contradicting_evidence: []
+  pivot_triggers:
+  - Constraint mismatch or boundary failure
+  stop_conditions:
+  - Expected verification output obtained
+  progress_signals:
+  - Waveform signal trace analysis and combinational logic inversion
+  failure_recovery:
+  - Re-check static offsets, alignments, and state transitions

@@ -1,0 +1,71 @@
+schema_version: 2
+id: web.multi-stage.waf-json-sqli-toctou-ast-chain
+title: 'Technique: WAF JSON Body SQLi Bypass, Asyncio TOCTOU Race & JS Array-Rotation
+  Deobfuscation'
+kind: technique
+category: web
+tags:
+- web
+- idor
+- sqli
+- jwt
+- race-condition
+- toctou
+- reverse-engineering
+- js-deobfuscation
+status: active
+summary: Multi-stage web challenge chaining information disclosure, IDOR, JWT payload
+  analysis, WAF-bypassing JSON SQLi, TOCTOU balance race condition, and minified JS
+  polyfill reversing.
+signals:
+- Robots.txt exposing administrative internal note path
+- Sequential user IDs leading to IDOR on API endpoints
+- Registration response embedding JWT claims with fragment
+- Cloudflare/Render WAF blocking URL query parameter SQLi but permitting JSON body
+  injection
+- Concurrency vulnerability on credit redemption allowing vault purchase
+- Polyfill JavaScript containing array-rotation string lookup table
+preconditions:
+- Public web application with REST API backend and client-side single-page app
+technique:
+  steps:
+  - Check /robots.txt and extract /internal-notes/ for Frag 1
+  - Enumerate /api/users/<id> to exploit IDOR with auth token for Frag 2
+  - Inspect register endpoint payload structure for Frag 3
+  - Inject SQL syntax into /api/staff-login JSON body for Frag 4
+  - Execute concurrent asyncio requests against /api/redeem to exploit TOCTOU for
+    Frag 5
+  - Extract array rotation function from polyfill.min.js and compute string decode
+    for Frag 6
+verification:
+- Each stage deterministically returns expected token/state transition
+failure_modes:
+- WAF blocking special characters in URLs
+- Strict submission rate limits (require >= 2.0s delay between attempts)
+tool_hints:
+- httpx / aiohttp for high-speed race condition triggers
+- Node.js for running local deobfuscated JS functions
+source_refs:
+- https://ctftime.org
+last_verified: '2026-11-29'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - What endpoints and assets are exposed publicly?
+  - Does the WAF inspect JSON request bodies identically to URL query parameters?
+  - Is balance redemption guarded by database transactions or row-level locks?
+  confirming_evidence:
+  - WAF rules inspecting GET query strings strictly may inspect JSON POST bodies leniently,
+    permitting SQL injection
+  - Concurrent asyncio POST requests trigger TOCTOU races on non-atomic balance checks
+  contradicting_evidence: []
+  pivot_triggers:
+  - HTTP 403 Forbidden from WAF on GET queries -> pivot to JSON POST endpoints
+  stop_conditions:
+  - All 6 fragments combined into valid flag format d4rk{...}
+  progress_signals:
+  - Each fragment clearly labelled with leetspeak vulnerability name
+  failure_recovery:
+  - Switch from query-string payloads to JSON body payloads to bypass WAF

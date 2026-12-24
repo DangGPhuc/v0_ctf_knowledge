@@ -1,0 +1,50 @@
+schema_version: 2
+id: pwn.heap.unsorted-bin-bk-relink
+title: 'Technique: Glibc Unsorted-Bin bk Pointer Relink Arbitrary Write'
+kind: technique
+category: pwn
+tags:
+- pwn
+- heap
+- unsorted-bin
+- no-pie
+status: active
+summary: Glibc allocator unsorted-bin pointer relink verification updating global
+  threshold value
+signals:
+- Allocator menu allowing create/delete/edit on unsorted-bin sized chunks
+- Non-PIE binary with global clearance check (> 2^36)
+preconditions: []
+technique:
+  steps:
+  - Allocate target chunk (1056B) and guard chunk
+  - Release target chunk into unsorted bin
+  - Overwrite bk field with target_addr - 0x10
+  - Request matching size to trigger unlink write and pass check
+verification:
+- Verify deterministic reproduction against target test harness
+failure_modes:
+- Misaligned offsets or unverified state assumptions
+tool_hints:
+- pwntools
+source_refs:
+- https://blackhat.com
+last_verified: '2026-11-30'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - What root-cause invariant enables verification in Sort Yourself Out?
+  confirming_evidence:
+  - Freeing 1056-byte chunk followed by guard chunk places chunk in unsorted bin
+  - Updating bk pointer to target - 0x10 writes arena pointer on next allocation
+  contradicting_evidence: []
+  pivot_triggers:
+  - Constraint mismatch or boundary failure
+  stop_conditions:
+  - Expected verification output obtained
+  progress_signals:
+  - Unsorted bin bk pointer adjustment to write main_arena address above threshold
+  failure_recovery:
+  - Re-check static offsets, alignments, and state transitions

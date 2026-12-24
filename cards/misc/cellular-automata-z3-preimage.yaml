@@ -1,0 +1,49 @@
+schema_version: 2
+id: misc.z3.cellular-automata-preimage
+title: 'Technique: Z3 Pre-Image Inversion of Cellular Automata Transitions'
+kind: technique
+category: misc
+tags:
+- misc
+- cellular-automata
+- z3
+- inversion
+status: active
+summary: Reverse stepping of cellular automata state transitions from final state
+  to seed.
+signals:
+- 1D or 2D cellular automata transition rule specified
+- Final output bit vector provided
+preconditions: []
+technique:
+  steps:
+  - Encode automata local transition rule in Z3 boolean clauses
+  - Apply boundary constraints for each generation step
+  - Solve inverse pre-image satisfying initial state seed
+verification:
+- Verify deterministic reproduction against target test harness
+failure_modes:
+- Misaligned offsets or unverified state assumptions
+tool_hints:
+- z3-solver
+- python3-numpy
+source_refs:
+- https://blackhat.com
+last_verified: '2026-11-30'
+quality:
+  confidence: high
+  reusable: true
+reasoning:
+  initial_questions:
+  - What root-cause invariant enables verification in Rule Zero?
+  confirming_evidence:
+  - Verified deterministic solution against challenge Rule Zero
+  contradicting_evidence: []
+  pivot_triggers:
+  - Constraint mismatch or boundary failure
+  stop_conditions:
+  - Expected verification output obtained
+  progress_signals:
+  - Z3 SMT boolean constraint encoding of cellular transition function
+  failure_recovery:
+  - Re-check static offsets, alignments, and state transitions

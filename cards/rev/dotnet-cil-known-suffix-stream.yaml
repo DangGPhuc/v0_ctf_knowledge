@@ -1,0 +1,66 @@
+schema_version: 2
+id: rev.dotnet.cil-known-suffix-stream
+title: 'Technique: .NET CIL Embedded Resource Extraction & Known-Suffix Stream Cryptanalysis'
+kind: technique
+category: rev
+tags:
+- rev
+- dotnet-reversing
+- cil-bytecode
+- embedded-pe
+- known-plaintext-attack
+- stream-cipher
+status: active
+summary: '.NET CIL bytecode analysis with embedded PE resources: Deriving stream cipher
+  internal state via known-suffix algebraic cryptanalysis.'
+signals:
+- .NET C# game binary (ThreatInvaders) containing embedded native PE payloads
+- CIL bytecode using reflection to load native DLLs and query machine GUID/session
+  tokens
+- 46-byte ciphertext with mandatory suffix ending in '@flare-on.com'
+preconditions:
+- ilspycmd or monodis for .NET disassembly
+- Python environment for byte-level XOR and stream cipher state rollback
+technique:
+  steps:
+  - Decompile .NET binary using ilspycmd or monodis to inspect game handlers
+  - Identify resource extraction loading embedded native PE executable
+  - Extract encryption parameters (MachineGuid, SessionId, ApiKey, target ciphertext)
+  - Compute keystream suffix by XORing ciphertext tail with '@flare-on.com'
+  - Invert the PRNG state / stream cipher generator to expand remaining 33 keystream
+    bytes
+  - Decrypt complete 46-byte flag string
+verification:
+- Expanded keystream decrypts full payload to expected printable format
+failure_modes:
+- Attempting to reverse GUI controls instead of core crypto logic
+tool_hints:
+- ilspycmd
+- python3
+source_refs:
+- https://flare-on.com
+last_verified: '2026-10-01'
+quality:
+  confidence: high
+  reusable: true
+secondary_categories:
+- crypto
+reasoning:
+  initial_questions:
+  - Where is the core encryption logic located (managed .NET code or unmanaged native
+    PE)?
+  - Can the keystream be recovered without full PRNG state simulation?
+  confirming_evidence:
+  - Known plaintext flag suffixes enable direct recovery of keystream tails via XOR
+    without full RNG simulation
+  contradicting_evidence:
+  - Direct search for flag in game strings yields fake decoy flags
+  pivot_triggers:
+  - Game logic branches into unmanaged payload invocation when certain score conditions
+    are met
+  stop_conditions:
+  - Recovered flag matches standard CTF email format
+  progress_signals:
+  - Keystream suffix cleanly decrypts into valid ASCII words
+  failure_recovery:
+  - Extract embedded native PE using ilspycmd or resource dumper
